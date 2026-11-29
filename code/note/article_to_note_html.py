@@ -13,11 +13,15 @@
     - `## ` は h2、`### ` は h3(note の小見出し)
     - 空行で区切った塊を1つの段落にし、塊の中の改行は <br> にする
     - `> ` は引用
+    - すべての行が `- ` で始まる塊は、箇条書き(ul)にする
+    - `…` はインラインのコード(code)にする。中の ** を太字と取り違えないよう、先に処理する
     - `**太字**` は strong、`*斜体*` は記号を外して地の文にする
     - `[文字](URL)` は文字にリンクを張る。それ以外の URL はそのままリンクにする
     - ``` で囲んだ塊はコードブロック(pre)にする
     - 画像の行 `![...](...)` は、目印の段落 [[FIG1]]、[[FIG2]]… に置き換える。
       画像は貼り付けた後に、目印の段落へ1枚ずつアップロードする
+    - 音声の行 `[音声: タイトル](assets/….mp3)` は、目印の段落 [[AUDIO1]]、[[AUDIO2]]… に置き換える。
+      音声は「＋」→「音声」で、目印の段落へ1つずつアップロードする(MP3 か AAC)
 """
 import html
 import json
@@ -27,6 +31,14 @@ import sys
 
 def inline(text):
     text = html.escape(text, quote=False)
+    codes = []
+
+    def keep_code(m):
+        codes.append(f"<code>{m.group(1)}</code>")
+        return f"\x01{len(codes) - 1}\x01"
+
+    # `…` の中の ** などを、太字の記号と取り違えないように、先によけておく
+    text = re.sub(r"`([^`]+)`", keep_code, text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"\1", text)
     links = []
@@ -37,7 +49,8 @@ def inline(text):
 
     text = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", keep, text)
     text = re.sub(r"(https://[^\s\0]+)", r'<a href="\1">\1</a>', text)
-    return re.sub(r"\0(\d+)\0", lambda m: links[int(m.group(1))], text)
+    text = re.sub(r"\0(\d+)\0", lambda m: links[int(m.group(1))], text)
+    return re.sub("\x01(\\d+)\x01", lambda m: codes[int(m.group(1))], text)
 
 
 def convert(markdown):
@@ -68,7 +81,7 @@ def convert(markdown):
     if cur:
         blocks.append(cur)
 
-    out, figs = [], 0
+    out, figs, audios = [], 0, 0
     for b in blocks:
         if b[0].startswith("```"):
             code = "\n".join(b[1:-1] if b[-1].startswith("```") else b[1:])
@@ -80,6 +93,11 @@ def convert(markdown):
         elif b[0].startswith("!["):
             figs += 1
             out.append(f"<p>[[FIG{figs}]]</p>")
+        elif b[0].startswith("[音声"):
+            audios += 1
+            out.append(f"<p>[[AUDIO{audios}]]</p>")
+        elif all(x.startswith("- ") for x in b):
+            out.append("<ul>" + "".join(f"<li>{inline(x[2:])}</li>" for x in b) + "</ul>")
         elif b[0].startswith("> "):
             out.append("<blockquote><p>" + "<br>".join(inline(x[2:]) for x in b) + "</p></blockquote>")
         else:

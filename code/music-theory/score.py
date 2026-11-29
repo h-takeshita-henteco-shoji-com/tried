@@ -15,6 +15,8 @@ import shutil
 import subprocess
 
 MSCORE = shutil.which("mscore") or "/Applications/MuseScore 4.app/Contents/MacOS/mscore"
+# 行末の予告の拍子記号と小節番号を出さない書式。拍子の変わる聖歌などで要る
+STYLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "score_style.mss")
 
 
 def export(s, base: str, title: str = "", png: bool = True) -> list[str]:
@@ -29,7 +31,7 @@ def export(s, base: str, title: str = "", png: bool = True) -> list[str]:
     if png:
         # -T で余白を切り詰め、-r で解像度を下げる。
         # mscore は複数ページのとき base-1.png, base-2.png … を作る
-        subprocess.run([MSCORE, "-T", "20", "-r", "200", "-o", base + ".png", str(xml)],
+        subprocess.run([MSCORE, "-S", STYLE, "-T", "20", "-r", "200", "-o", base + ".png", str(xml)],
                        check=True, capture_output=True)
         out += sorted(glob.glob(base + "*.png"))
     return out

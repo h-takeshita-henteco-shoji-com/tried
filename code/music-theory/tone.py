@@ -15,6 +15,7 @@ import wave
 import numpy as np
 
 RATE = 44100
+HARMONICS = (1, 2, 3, 4, 5, 6)
 
 
 def cents_to_ratio(cents: float) -> float:
@@ -25,8 +26,9 @@ def cents_to_ratio(cents: float) -> float:
 def _note(freqs, sec: float) -> np.ndarray:
     t = np.arange(int(RATE * sec)) / RATE
     freqs = freqs if isinstance(freqs, (list, tuple)) else [freqs]
-    # 倍音を少し足して、純正と平均律のうなりを聴き取りやすくする
-    y = sum(sum(np.sin(2 * np.pi * f * k * t) / k ** 1.5 for k in (1, 2, 3)) for f in freqs)
+    # 倍音を足して、純正と平均律のうなりを聴き取りやすくする。
+    # 長3度のうなりは、下の音の5倍音と上の音の4倍音のずれで起きるので、6倍音まで足す(#190)
+    y = sum(sum(np.sin(2 * np.pi * f * k * t) / k ** 1.5 for k in HARMONICS) for f in freqs)
     env = np.minimum(1, t / 0.02) * np.minimum(1, (sec - t) / 0.05)  # 立ち上がりと終わりのクリック音を消す
     return y * env / max(len(freqs), 1)
 
