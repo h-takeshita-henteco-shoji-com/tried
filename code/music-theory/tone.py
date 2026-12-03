@@ -35,7 +35,21 @@ def _note(freqs, sec: float) -> np.ndarray:
 
 def write_wav(path: str, notes, gain: float = 0.3) -> str:
     """notes は (周波数 または 周波数のリスト, 秒) の並び。休符は周波数に [] を渡す。"""
-    y = np.concatenate([_note(f, sec) for f, sec in notes])
+    return _save(path, np.concatenate([_note(f, sec) for f, sec in notes]), gain)
+
+
+def write_events(path: str, events, gain: float = 0.3) -> str:
+    """events は (始まりの秒, 周波数, 長さの秒, 音量) の並び。右手と左手のように、重なる声部を鳴らすとき使う(#191)。"""
+    end = max(s + d for s, _, d, _ in events) + 0.5
+    y = np.zeros(int(end * RATE))
+    for start, f, sec, vol in events:
+        x = _note(f, sec) * vol
+        i = int(start * RATE)
+        y[i:i + len(x)] += x
+    return _save(path, y, gain)
+
+
+def _save(path: str, y: np.ndarray, gain: float) -> str:
     y = y / (np.abs(y).max() or 1) * gain
     with wave.open(path, "wb") as w:
         w.setnchannels(1)

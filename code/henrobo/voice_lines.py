@@ -2,6 +2,8 @@
 
 #106 の voice_lines.py を、へんロボ1人用に直したもの。
 - 声: assets/voice-design/B_en_calm_1.wav を、Qwen3-TTS の Base モデルで複製する。加工はしない
+- モデルは bfloat16 で読み込む(#191)。float32 では16GBのMacでメモリが足りず、1行に約2分かかった。
+  bfloat16 ではメモリが約11.6GBから約6.0GBになり、1行約5秒。読み方は float32 と変わらなかった
 - 「(間)」「(キラリ)」は読ませない。間は pauseBefore、キラリは glint として lines.json に残す
 - 声を作るときだけ、読みの表(tts-readings.tsv)で誤りやすい語をかなに置き換える。text は台本のまま(字幕用)
 
@@ -58,7 +60,7 @@ def main():
     readings = load_readings(sys.argv[3] if len(sys.argv) > 3 else None)
     os.makedirs(out, exist_ok=True)
     scenes = parse(script)
-    model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="mps", dtype=torch.float32)
+    model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="mps", dtype=torch.bfloat16)
     prompt = model.create_voice_clone_prompt(ref_audio=REF[0], ref_text=REF[1])
     for sc in scenes:
         for i, ln in enumerate(sc["lines"]):

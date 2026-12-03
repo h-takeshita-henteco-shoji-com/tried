@@ -35,6 +35,8 @@
 ## 2. 声を作る
 
 声は、Qwen3-TTS で作った声の見本(`B_en_calm_1.wav`)を元に、1行ずつ複製します。
+モデルは 1.7B 版を bfloat16 で読み込みます(#191 で float32 から変えた。メモリが約半分になり、1行約2分が約5秒になった)。
+0.6B 版は読み間違え方が 1.7B 版と違い、読みの表を作り直すことになるため使いません。
 
 ```bash
 ~/.venvs/tried-audio/bin/python code/henrobo/voice_lines.py <台本.md> <voice フォルダ> <tts-readings.tsv>
