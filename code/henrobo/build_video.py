@@ -6,6 +6,9 @@
 - 場面の長さは、声の長さで決める（台詞の間 0.5秒、「(間)」は 1.5秒）
 - 字幕は1行で出す。台本の台詞は30字までにしてある
 - 先頭に、サムネイルと同じタイトル画面（thumbnail.py）を音なしで TITLE_SEC 秒だけ置く
+- 台詞の合間に、音のファイル(WAV)を鳴らせる(#190)。henrobo_scenes.py の SOUNDS に、場面の番号ごとに
+  (何行目の台詞の後か, assets からのパス, 字幕に出す名前) を書く。0 は場面の最初の台詞の前。
+  音の間は、字幕に「♪ 名前」を出し、へんロボの口は閉じたままにする。場面は音の分だけ長くなる
 
 場面の図とカード、タイトル画面の文言は、その日のフォルダの henrobo_scenes.py に書く(SCENES と THUMB)。
 作業フォルダ（~/henrobo-video/<Issue番号>/）に途中の映像を置く。動画はリポジトリに置かない（.gitignore）。
@@ -31,7 +34,7 @@ import thumbnail  # noqa: E402
 # へんロボの立ち絵は #132 で作ったものを、どの回でも使う
 CHAR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../2026/10-29-AIと図面のコラボレーション-01-AIに図面が何を表すか説明させる/assets/charactor/henrobo-front.png"))
 DAY = A = VOICE = WORK = ISSUE = None
-SCENES, THUMB = {}, {}
+SCENES, THUMB, SOUNDS = {}, {}, {}
 FF = "ffmpeg"
 
 FPS = 30
@@ -78,7 +81,7 @@ def play(path):
 
 def configure(day):
     """その日のフォルダを読み込む。場面とタイトルは <day>/henrobo_scenes.py に書く。"""
-    global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB
+    global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB, SOUNDS
     DAY = os.path.abspath(day)
     A = f"{DAY}/assets"
     VOICE = f"{A}/voice"
@@ -86,7 +89,7 @@ def configure(day):
     WORK = os.path.expanduser(f"~/henrobo-video/{ISSUE}")
     ns = runpy.run_path(f"{DAY}/henrobo_scenes.py", init_globals={"A": A, "still": still, "card": card, "code": code,
                                                                     "clip": clip, "play": play})
-    SCENES, THUMB = ns["SCENES"], ns["THUMB"]
+    SCENES, THUMB, SOUNDS = ns["SCENES"], ns["THUMB"], ns.get("SOUNDS", {})
 
 
 def run(cmd):
@@ -101,6 +104,14 @@ def load(path):
     return x
 
 
+def load_sound(rel):
+    """assets の音のファイルを、声と同じ形(SR、モノラル)にして読む。"""
+    src = f"{A}/{rel}"
+    dst = f"{WORK}/snd-{os.path.basename(rel)}"
+    run(["-i", src, "-ac", "1", "-ar", str(SR), dst])
+    return load(dst)
+
+
 # ---- 1. 台詞を並べる ----
 
 def place():
@@ -108,13 +119,27 @@ def place():
     t, spans, clips = 0.0, {}, []
     for sc in scenes:
         pos, first = t + HEAD, True
-        for ln in sc["lines"]:
+        sounds = SOUNDS.get(sc["no"], [])
+
+        def add_sounds(k):
+            nonlocal pos, first
+            for after, rel, label in sounds:
+                if after == k:
+                    if not first:
+                        pos += GAP_LINE
+                    first = False
+                    x = load_sound(rel)
+                    clips.append((pos, x, f"♪ {label}", False, True))
+                    pos += len(x) / SR
+        add_sounds(0)
+        for k, ln in enumerate(sc["lines"], 1):
             if not first:
                 pos += GAP_PAUSE if ln["pauseBefore"] else GAP_LINE
             first = False
             x = load(f"{VOICE}/{ln['file']}")
-            clips.append((pos, x, ln["text"], ln.get("glint", False)))
+            clips.append((pos, x, ln["text"], ln.get("glint", False), False))
             pos += len(x) / SR
+            add_sounds(k)
         end = pos + TAIL
         full = sum(it["end"] - it["start"] for it in SCENES.get(sc["no"], []) if it.get("full"))
         end = max(end, t + full)          # 等速で流す録画(play)は、切らずに最後まで流す
@@ -286,18 +311,19 @@ def layers(clips, total):
     ch = Image.open(CHAR)
     CHAR_W = round(ch.width * CHAR_H / ch.height)  # 字幕を、へんロボと重ならない位置に置くため
     n = int(total * SR)
-    mix = np.zeros(n)
+    mix = np.zeros(n)        # 声
+    smix = np.zeros(n)       # 音のファイル。口の動きには使わない
     nf = round(total * FPS)
     subs = np.zeros(nf, dtype=int)
     sub_files = [f"{WORK}/sub-blank.png"]
     Image.new("RGBA", (W, H - BAND_Y), (0, 0, 0, 0)).save(sub_files[0])
     glint_at = []
-    for k, (p, x, text, glint) in enumerate(clips, 1):
+    for k, (p, x, text, glint, is_sound) in enumerate(clips, 1):
         if p < 0 or p >= total:
             continue
         i = int(p * SR)
         seg = x[:max(0, n - i)]
-        mix[i:i + len(seg)] += seg
+        (smix if is_sound else mix)[i:i + len(seg)] += seg
         f = f"{WORK}/sub-{k:03d}.png"
         subtitle_png(text, f)
         sub_files.append(f)
@@ -306,7 +332,8 @@ def layers(clips, total):
         if glint:
             glint_at.append(end + GLINT_DELAY)
     mix = mix / (np.max(np.abs(mix)) or 1) * 0.9
-    sf.write(f"{WORK}/voice.wav", mix, SR)
+    smix = smix / (np.max(np.abs(smix)) or 1) * 0.7
+    sf.write(f"{WORK}/voice.wav", np.clip(mix + smix, -1, 1), SR)
     runs_list(f"{WORK}/subs.txt", subs, sub_files)
     # へんロボの絵: 0〜3 は口の段階、4 から先はキラリの途中（口は閉じたまま）
     base = Image.open(CHAR).convert("RGBA")
@@ -346,7 +373,7 @@ def write_srt(clips, offset, out):
         ms = round(t * 1000)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
     with open(out, "w", encoding="utf-8") as f:
-        for i, (p, x, text, _) in enumerate(clips, 1):
+        for i, (p, x, text, *_) in enumerate(clips, 1):
             a = p + offset
             f.write(f"{i}\n{ts(a)} --> {ts(a + len(x) / SR + 0.25)}\n{text}\n\n")
 
@@ -380,7 +407,7 @@ def main():
         shifted, t = [], 0.0
         for no in nos:
             a, d = spans[no]
-            shifted += [(p - a + t, x, tx, g) for p, x, tx, g in clips if a <= p < a + d]
+            shifted += [(p - a + t, x, tx, g, s) for p, x, tx, g, s in clips if a <= p < a + d]
             t += d
         clips, total = shifted, t
         out = f"{WORK}/preview-{'-'.join(map(str, nos))}.mp4"
