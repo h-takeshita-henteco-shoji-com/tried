@@ -34,7 +34,7 @@ AIが楽譜と音を作り、私が聴いて良し悪しを決めました。動
 
 題材は、八橋検校「六段の調」です。動画では録音を使わず、箏の音もAIが合成した音です。記事では、箏奏者の礼奈さんの演奏を紹介しています。
 
-記事(note): (投稿後に書く)
+記事(note): https://note.com/tried_hs/n/n76b0bd5e8537
 コードと記録: https://github.com/h-takeshita-henteco-shoji-com/tried/tree/main/code/music-theory
 
 チャプター
