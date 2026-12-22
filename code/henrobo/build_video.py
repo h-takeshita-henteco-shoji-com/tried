@@ -296,10 +296,23 @@ def subtitle_png(text, path):
     size = 44
     while size > 30 and d.textlength(text, font=font(size)) > 1400:
         size -= 2
+    rows = [text]
+    if d.textlength(text, font=font(size)) > 1400:
+        # 小さくしても入らない字幕は、真ん中に近い読点で2行に分ける(#207。長い台詞が、へんロボに重なったため)
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "、。"]
+        if cuts:
+            k = min(cuts, key=lambda i: abs(i - len(text) / 2))
+            rows = [text[:k], text[k:]]
+            size = 40
+            while size > 30 and max(d.textlength(r, font=font(size)) for r in rows) > 1400:
+                size -= 2
     f = font(size)
-    w = d.textlength(text, font=f)
-    d.text(((W - CHAR_W - w) / 2 + 20, (H - BAND_Y - size) / 2 - 4), text, font=f, fill=SUB_COLOR,
-           stroke_width=4, stroke_fill=(0, 0, 0))
+    gap = size + 10
+    top = (H - BAND_Y - gap * len(rows)) / 2 + 2
+    for n, r in enumerate(rows):
+        w = d.textlength(r, font=f)
+        d.text(((W - CHAR_W - w) / 2 + 20, top + gap * n), r, font=f, fill=SUB_COLOR,
+               stroke_width=4, stroke_fill=(0, 0, 0))
     im.save(path)
 
 
