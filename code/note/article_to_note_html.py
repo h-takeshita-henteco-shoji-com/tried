@@ -47,7 +47,8 @@ def inline(text):
         links.append(f'<a href="{m.group(2)}">{m.group(1)}</a>')
         return f"\0{len(links) - 1}\0"
 
-    text = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", keep, text)
+    # URL の中の (…) は1段までリンクに含める(Wikipedia の「Monk's_Dream_(…_album)」など。#208 で切れていた)
+    text = re.sub(r"\[([^\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)", keep, text)
     text = re.sub(r"(https://[^\s\0]+)", r'<a href="\1">\1</a>', text)
     text = re.sub(r"\0(\d+)\0", lambda m: links[int(m.group(1))], text)
     return re.sub("\x01(\\d+)\x01", lambda m: codes[int(m.group(1))], text)
