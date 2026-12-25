@@ -1,5 +1,7 @@
 """台本(henrobo-script.md)の台詞を、へんロボの声で1行ずつ読ませる(#132)。
 
+【前の方法】新しい回の声は voice_lines_irodori.py で作る(#210 から)。手順は README.md の「2. 声を作る」。
+
 #106 の voice_lines.py を、へんロボ1人用に直したもの。
 - 声: assets/voice-design/B_en_calm_1.wav を、Qwen3-TTS の Base モデルで複製する。加工はしない
 - モデルは bfloat16 で読み込む(#191)。float32 では16GBのMacでメモリが足りず、1行に約2分かかった。
