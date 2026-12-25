@@ -81,7 +81,7 @@ def play(path):
 
 def configure(day):
     """その日のフォルダを読み込む。場面とタイトルは <day>/henrobo_scenes.py に書く。"""
-    global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB, SOUNDS
+    global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB, SOUNDS, GAP_LINE, GAP_PAUSE, HEAD, TAIL
     DAY = os.path.abspath(day)
     A = f"{DAY}/assets"
     VOICE = f"{A}/voice"
@@ -90,6 +90,9 @@ def configure(day):
     ns = runpy.run_path(f"{DAY}/henrobo_scenes.py", init_globals={"A": A, "still": still, "card": card, "code": code,
                                                                     "clip": clip, "play": play})
     SCENES, THUMB, SOUNDS = ns["SCENES"], ns["THUMB"], ns.get("SOUNDS", {})
+    # 間を変える日は henrobo_scenes.py に GAP_SCALE を書く(#210。Irodori の声で間を1.5倍にした)
+    k = ns.get("GAP_SCALE", 1.0)
+    GAP_LINE, GAP_PAUSE, HEAD, TAIL = 0.5 * k, 1.5 * k, 0.6 * k, 0.8 * k
 
 
 def run(cmd):
@@ -97,6 +100,11 @@ def run(cmd):
 
 
 def load(path):
+    if sf.info(path).samplerate != SR:
+        # Irodori-TTS の声は 48kHz(#210)。声と音を同じ SR にそろえてから並べる
+        dst = f"{WORK}/sr-{os.path.basename(path)}"
+        run(["-i", path, "-ac", "1", "-ar", str(SR), dst])  # 声を作り直したときに古い変換を使わないよう、毎回変換する
+        path = dst
     x, sr = sf.read(path)
     if x.ndim > 1:
         x = x.mean(axis=1)

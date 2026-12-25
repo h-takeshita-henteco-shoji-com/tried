@@ -19,7 +19,6 @@ import time
 import numpy as np
 import soundfile as sf
 import torch
-from qwen_tts import Qwen3TTSModel
 
 DAY = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../2026/10-29-AIと図面のコラボレーション-01-AIに図面が何を表すか説明させる"))
 REF = (f"{DAY}/assets/voice-design/B_en_calm_1.wav",
@@ -60,6 +59,7 @@ def main():
     readings = load_readings(sys.argv[3] if len(sys.argv) > 3 else None)
     os.makedirs(out, exist_ok=True)
     scenes = parse(script)
+    from qwen_tts import Qwen3TTSModel  # Irodori 用の voice_lines_irodori.py から parse などを使えるよう、ここで読む
     model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="mps", dtype=torch.bfloat16)
     prompt = model.create_voice_clone_prompt(ref_audio=REF[0], ref_text=REF[1])
     for sc in scenes:
