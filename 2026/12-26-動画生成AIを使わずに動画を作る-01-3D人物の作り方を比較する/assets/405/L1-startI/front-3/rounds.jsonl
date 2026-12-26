@@ -1,0 +1,7 @@
+{"round": 0, "objective": 0.21085142816120264, "used_iou": {"front": 68.36}, "generated": 1, "seconds": 0.1, "params": {"arm_out": 10.0, "leg_out": 4.0, "skel_arm": 0.0}}
+{"round": 1, "objective": 0.1560704024860857, "used_iou": {"front": 73.32}, "generated": 5, "seconds": 0.24, "params": {"arm_out": 10.117465153393514, "leg_out": 2.664595585031641, "skel_arm": -0.011174649181166627}}
+{"round": 2, "objective": 0.10924950806853533, "used_iou": {"front": 78.44}, "generated": 9, "seconds": 0.4, "params": {"arm_out": 10.274442017151555, "leg_out": 1.30506368269402, "skel_arm": -0.011131359823146012}}
+{"round": 3, "objective": 0.08754098998791211, "used_iou": {"front": 81.96}, "generated": 13, "seconds": 0.53, "params": {"arm_out": 10.384309038322247, "leg_out": 0.24475515638029344, "skel_arm": -0.010071909816537234}}
+{"round": 4, "objective": 0.08485534543006566, "used_iou": {"front": 82.7}, "generated": 17, "seconds": 0.66, "params": {"arm_out": 10.400767864761274, "leg_out": -0.1780509419594136, "skel_arm": -0.011755828975086398}}
+{"round": 5, "objective": 0.08479599684267122, "used_iou": {"front": 82.71}, "generated": 26, "seconds": 0.99, "params": {"arm_out": 10.441990988252932, "leg_out": -0.22052096751130784, "skel_arm": -0.010618089623164621}}
+{"round": 6, "objective": 0.08474530349385974, "used_iou": {"front": 82.72}, "generated": 30, "seconds": 1.18, "params": {"arm_out": 10.434870794005231, "leg_out": -0.24484849705101766, "skel_arm": -0.011752382853889824}}

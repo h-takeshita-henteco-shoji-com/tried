@@ -1,0 +1,10 @@
+{"round": 0, "objective": 0.09495776253463002, "used_iou": {"front": 81.13}, "generated": 1, "seconds": 0.04, "params": {"arm_out": 12.0, "leg_out": 0.0, "skel_arm": 0.0}}
+{"round": 1, "objective": 0.0909177925919378, "used_iou": {"front": 81.79}, "generated": 5, "seconds": 0.15, "params": {"arm_out": 11.561325374696626, "leg_out": -0.21782897422059916, "skel_arm": -0.004260499127601025}}
+{"round": 2, "objective": 0.08880258704754884, "used_iou": {"front": 82.09}, "generated": 9, "seconds": 0.25, "params": {"arm_out": 11.247233202324136, "leg_out": -0.23091541946159103, "skel_arm": -0.0051281398759020725}}
+{"round": 3, "objective": 0.08734874398310381, "used_iou": {"front": 82.31}, "generated": 13, "seconds": 0.35, "params": {"arm_out": 10.998579413174754, "leg_out": -0.24228644560204476, "skel_arm": -0.006361047373270794}}
+{"round": 4, "objective": 0.0863198697287611, "used_iou": {"front": 82.44}, "generated": 17, "seconds": 0.44, "params": {"arm_out": 10.841524321894115, "leg_out": -0.2495344134318574, "skel_arm": -0.007194529537167961}}
+{"round": 5, "objective": 0.0858690086838314, "used_iou": {"front": 82.54}, "generated": 21, "seconds": 0.59, "params": {"arm_out": 10.691291339455155, "leg_out": -0.25186690284298097, "skel_arm": -0.009755821041896923}}
+{"round": 6, "objective": 0.08533142236005894, "used_iou": {"front": 82.6}, "generated": 25, "seconds": 0.71, "params": {"arm_out": 10.636334926975998, "leg_out": -0.237370938488635, "skel_arm": -0.009167444322426254}}
+{"round": 7, "objective": 0.08514815596200724, "used_iou": {"front": 82.66}, "generated": 29, "seconds": 0.83, "params": {"arm_out": 10.537877579158199, "leg_out": -0.2435098495016964, "skel_arm": -0.01206144454370682}}
+{"round": 8, "objective": 0.08514076996559189, "used_iou": {"front": 82.64}, "generated": 33, "seconds": 0.93, "params": {"arm_out": 10.547843797306946, "leg_out": -0.2493121890890112, "skel_arm": -0.00990478035163894}}
+{"round": 9, "objective": 0.08512043805460925, "used_iou": {"front": 82.66}, "generated": 37, "seconds": 1.09, "params": {"arm_out": 10.524286964561664, "leg_out": -0.2494842600721418, "skel_arm": -0.010508556129838642}}
