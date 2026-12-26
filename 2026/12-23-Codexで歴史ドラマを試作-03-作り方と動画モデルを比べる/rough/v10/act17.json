@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Bill",
+      "text": "[curious] せいきち、このたんものはいくらじゃ。"
+    },
+    {
+      "voice": "Chris",
+      "text": "[matter-of-fact] じゅうもんめでございます。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[questioning] はちもんめに負けてくれと言われたらどうする？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[confident] はちもんめでお売りいたします。"
+    }
+  ],
+  "language_code": "ja"
+}

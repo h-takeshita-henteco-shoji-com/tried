@@ -1,0 +1,31 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>清吉の一礼｜8本の見比べ</title>
+<style>
+*{box-sizing:border-box}body{background:#10191e;color:#f9f1e1;font:15px/1.55 system-ui;margin:0 auto;max-width:1500px;padding:2vw}h1{margin:0;font:600 31px/1.4 "YuMincho",serif;letter-spacing:.08em}small{color:#d4b47b;letter-spacing:.14em}p{margin:.4em 0;color:#c9d2d5}header,.controls,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}.controls{padding:12px 0;position:sticky;top:0;background:#10191ef5;z-index:5}button,select,input{border:1px solid #52636b;background:#213139;color:inherit;padding:7px 10px;border-radius:5px;font:inherit}button,select{cursor:pointer}button:hover,button:focus{border-color:#ebc887}button.main{background:#ebc887;color:#1e2629;font-weight:bold}#time{flex:1;min-width:100px;accent-color:#ebc887}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{background:#1b282e;min-width:0;border:1px solid #33424a;border-radius:8px;overflow:hidden}figure{margin:0;position:relative}b{font:600 14px system-ui;background:#121b21df;color:#ffda9d;padding:3px 10px;position:absolute;left:6px;top:6px;border-radius:4px;pointer-events:none}img,video{width:100%;aspect-ratio:16/9;display:block;background:black}section{padding:8px;gap:6px;font-size:13px}section select{padding:4px}section label{white-space:nowrap}strong{margin-left:auto;color:#f3d297}input.note{width:100%;font-size:13px}footer{margin:18px 0}h3{margin:0;color:#eac68a}#status{font-size:13px}@media(max-width:960px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){main{grid-template-columns:1fr}}
+</style>
+<header><div><small>越後屋　／　映像比較　01</small><h1>清吉の一礼</h1></div><span>9種類中8本生成　｜　各6秒　｜　音声なし</span></header>
+<p>布へ目を落とし、左の相手に視線を戻し、一度だけうなずく。顔や衣装が途中で変わらないか、動きが自然かを見比べます。</p>
+<div class="controls"><button class="main" id="play">一斉再生</button><button id="pause">停止</button><button id="reset">先頭へ</button><input type="range" id="time" min="0" max="6" step=".01" value="0" aria-label="全映像の再生位置"><output id="sec">0.00秒</output><select id="speed" aria-label="再生速度"><option value="1">通常</option><option value=".5">半速</option></select></div>
+<main></main>
+<footer><a style="color:#ebc887" href="cloth/compare.html">反物の場面を見る →</a><button id="save">採点結果を保存</button><span id="status">各5点、合計15点。未採点は「−」。</span></footer>
+<script>
+const $=s=>document.querySelector(s), models={"I": "PixVerse V7", "B": "Wan 3.0", "H": "Kling V4", "D": "Veo 3.1", "C": "Seedance 2.6", "A": "MiniMax Hailuo 2.3", "G": "HappyHorse", "E": "Grok Imagine 1.5", "F": "LTX-2.3 Fast"}, keys=Object.keys(models).sort(), fields=['顔・衣装','動き','指示通り'];
+const storeKey='tried-268-v1';let scores={};try{scores=JSON.parse(localStorage.getItem(storeKey))||{}}catch{}
+for(const id of keys){
+ const a=document.createElement('article');
+ if(!["A", "B", "D", "E", "F", "G", "H", "I"].includes(id)){a.innerHTML='<figure><img src="../12-22-Codexで歴史ドラマを試作-02-史料をもとに脚本と絵コンテを作る/assets/cast/seikichi-solo-nb3.png" alt="清吉の元画像"><b>元画像</b></figure><div style="padding:8px"><small>'+id+'　／　対象外</small><h3>'+models[id]+'</h3><p>参照画像の判定で生成できませんでした。採点対象から除外します。</p></div>';$('main').append(a);continue}
+a.innerHTML='<figure><video muted playsinline controls preload="auto" src="assets/'+id+'.mp4"></video><b>'+id+' ・ '+models[id]+'</b></figure><section>'+fields.map(x=>'<label>'+x+' <select aria-label="'+id+x+'"><option value="">−</option>'+[1,2,3,4,5].map(i=>'<option>'+i+'</option>').join('')+'</select></label>').join('')+'<strong></strong><input class="note" aria-label="'+id+' メモ" placeholder="気づいたこと"></section>';
+ $('main').append(a);let inputs=[...a.querySelectorAll('select,input')];inputs.forEach((e,i)=>e.value=scores[id]?.[i]??'');
+ function update(){let v=inputs.map(e=>e.value);scores[id]=v;a.querySelector('strong').textContent=v.slice(0,3).every(Boolean)?+v[0]+(+v[1])+(+v[2])+'/15':'—';try{localStorage.setItem(storeKey,JSON.stringify(scores))}catch{}}
+ a.oninput=update;update()
+}
+const vs=[...document.querySelectorAll('video')];let raf=0,running=false,start=0,pos=0;
+function show(t){$('#time').value=t;$('#sec').textContent=t.toFixed(2)+'秒'}
+function stop(){running=false;cancelAnimationFrame(raf);vs.forEach(v=>v.pause())}
+function seek(t){stop();vs.forEach(v=>v.currentTime=t);show(t)}
+function frame(){if(!running)return;let t=pos+(performance.now()-start)/1000*Number($('#speed').value);if(t>=6){seek(6);return}show(t);for(const v of vs)if(!v.seeking&&Math.abs(v.currentTime-t)>.14)v.currentTime=t;raf=requestAnimationFrame(frame)}
+$('#play').onclick=()=>{pos=Number($('#time').value);if(pos>5.95)pos=0;seek(pos);vs.forEach(v=>{v.muted=true;v.playbackRate=Number($('#speed').value);v.play().catch(()=>{})});start=performance.now();running=true;raf=requestAnimationFrame(frame)};
+$('#pause').onclick=stop;$('#reset').onclick=()=>seek(0);$('#time').oninput=e=>seek(+e.target.value);$('#speed').onchange=()=>seek(+$('#time').value);
+
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fields:[...fields,'メモ'],scores},null,2)],{type:'application/json'}));a.download='seikichi-scores.json';a.click()};
+</script></html>

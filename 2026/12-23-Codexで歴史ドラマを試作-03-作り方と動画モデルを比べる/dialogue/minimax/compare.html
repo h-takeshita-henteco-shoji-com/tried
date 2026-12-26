@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2場　ほどけないひも｜店の者とおきぬの掛け合い</title>
+<style>
+*{box-sizing:border-box}body{max-width:1050px;margin:0 auto;background:#10191e;color:#f8efdd;font:16px/1.6 system-ui;padding:16px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}small,a{color:#edc488}h1{font:600 24px YuMincho,serif;margin:4px 0}video{display:block;width:100%;max-height:57vh;margin:12px 0;background:black}button{font:inherit;font-size:14px;border:1px solid #60717d;background:#1a2b33;color:inherit;border-radius:6px;padding:6px 12px;cursor:pointer}button:hover,button.on{background:#edc488;color:#10191e}p{margin:5px 0;padding:7px 10px;border-left:3px solid transparent;color:#bdcdd3}b{display:inline-block;min-width:78px}p.on{background:#26353c;color:#fff6de;border-color:#edc488}p.on b{color:#edc488}footer{justify-content:start;font-size:14px;gap:18px}
+</style>
+<header><div><small>越後屋　／　第2場　　MiniMax H3 Max</small><h1>店の者とおきぬの掛け合い</h1></div><nav><button data-t="0">最初から</button><button data-t="3.6">声の交代</button><button data-t="5.4">おきぬの返事</button><button id="slow">半速</button></nav></header>
+<nav style="margin-top:9px;justify-content:flex-start"><button data-file="pair.mp4" class="on">二人を一度に生成</button><button data-file="split.mp4">一人ずつ生成</button><button data-file="both.mp4">上下で比較</button><small>上が二人、下が一人ずつ</small></nav>
+<video controls playsinline preload="auto" src="pair.mp4"></video>
+<p><b>店の者</b>お嬢さんの晴れ着で？　ほら、お天道様にかざすと、いい色でしょう。</p>
+<p><b>おきぬ</b>あの子、この色に目がなくってねえ。これだけありゃ、袖も長めに取れるね。</p>
+<footer><a href="pair.mp4" download>表示中の動画を保存</a><a href="../scene/start.png">二人の元画像</a><a href="okinu.png">おきぬの元画像</a><a href="../audio/v3.mp3">元の声</a><a href="results.md">費用と所感</a></footer>
+<script>
+const v=document.querySelector('video'),ps=document.querySelectorAll('p');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{v.currentTime=+b.dataset.t;v.play()});
+document.querySelector('#slow').onclick=e=>{v.playbackRate=v.playbackRate===1?.5:1;e.target.classList.toggle('on',v.playbackRate!==1);e.target.textContent=v.playbackRate===1?'半速':'通常速度'};
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{
+ const t=v.currentTime,rate=v.playbackRate,run=!v.paused;
+ document.querySelectorAll('[data-file]').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelector('a[download]').href=b.dataset.file;v.style.maxHeight=b.dataset.file==='both.mp4'?'68vh':'57vh';v.src=b.dataset.file;v.playbackRate=rate;v.currentTime=t>11.3?0:t;
+ if(run)v.play()
+});
+v.ontimeupdate=()=>{ps[0].classList.toggle('on',v.currentTime<4.56);ps[1].classList.toggle('on',v.currentTime>=5.40&&!v.ended)}
+</script></html>

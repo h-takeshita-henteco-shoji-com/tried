@@ -1,0 +1,49 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="final/"><title>値切らなくていい店｜完成版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10232b;color:#f9f0da;font:16px/1.6 system-ui}main{width:min(96%,1260px);margin:auto;padding:20px 2%}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,a,time{color:#e9c684;font-size:14px}h1{margin:0;font:clamp(24px,3vw,38px)/1.6 YuMincho,serif}section{margin:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px}video{width:100%;aspect-ratio:16/9;display:block;background:black}button{font:inherit;color:inherit;background:none;cursor:pointer;text-align:left;border:none}nav button{border-top:1px solid #37505a;width:100%;display:block;padding:12px;font-size:14px}button:hover,button:focus-visible{background:#294450}nav button.on{background:#e9c684;color:#10232b}nav button.on time{color:#10232b}time{font-variant-numeric:tabular-nums;margin-right:13px}.bar{margin-top:14px}.bar button{border:1px solid #68808b;padding:6px 12px;border-radius:6px;font-size:14px}p,footer{color:#baced0;font-size:14px}footer{padding:16px 0;border-top:1px solid #37505a}#current{color:#e9c684}#start{background:#e9c684;color:#10232b;font-weight:600;padding:8px 18px;border-radius:5px}@media(max-width:900px){section{display:block}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:10px 5px}time{display:block}main{padding-top:12px}.bar{gap:6px}.bar button{padding:4px 8px}}
+#caption{background:#08151a;color:white;text-shadow:0 1px 3px black;white-space:pre-line;display:flex;align-items:center;justify-content:center;text-align:center;font:clamp(14px,2.05vw,27px)/1.6 YuMincho,serif;min-height:4.1em}#caption[hidden]{display:none}rt{font-size:50%}#duo{color:#e9c684;border:1px solid;padding:6px 12px;border-radius:5px}video::cue{font-family:YuMincho,serif;color:white;background-color:rgba(0,0,0,.75)}
+.tip{color:#bed0d2;font-size:.9rem}footer a:first-child{color:#f8db9b}nav button:last-child{border-top:1px solid #56717a}button:focus-visible,a:focus-visible{outline:2px solid #f8db9b;outline-offset:3px}#words{max-width:98%;font-size:clamp(14px,2vw,26px)}@media(max-width:600px){#words{font-size:3.9vw}#caption{min-height:5em}.bar button{font-size:13px}}</style>
+<main><header><div><small>完成版　／　全10場　・　10分20秒</small><h1>値切らなくていい店</h1></div><button id="start">▶ 最初から見る</button></header>
+<section><div><video controls playsinline preload="metadata" src="feature.mp4"></video><div id="caption"><span id="words"></span></div>
+<div class="bar"><span id="current"></span><div><button id="sound" title="押すと音声を切り替えます">音楽と環境音あり</button> <button id="sub" aria-pressed="true">字幕あり</button> <button id="back">10秒戻る</button> <button id="next">次の場面へ</button></div></div>
+<p class="tip">音声ボタンで音楽や環境音の有無を切り替えられます。字幕には人名や地名の読みを添えました。</p></div><nav aria-label="場面を選ぶ"></nav></section>
+<footer><a href="feature.mp4" download="値切らなくていい店.mp4">完成版を保存</a><a href="ja.srt" download="値切らなくていい店.ja.srt">日本語字幕を保存</a><a href="ending.mp4">結末とクレジットを見る</a><a href="sources.html">史実と創作について</a><a href="../v11/index.html">第11版の試写</a></footer></main>
+<script src="ja.js"></script><script>
+const v=document.querySelector('video'),times=[0,45,105,165,258,323,417,450,528,555,600],names=['値札','ほどけないひも','三つの町','なぜ、同じ値で売らぬのじゃ','江戸で評判の呉服屋','変えるのは、店の場所じゃ','駿河町へ','最初の客','晴れ着','越後屋の、その後','資料と制作'];
+const play=t=>{v.currentTime=t;v.play().catch(e=>{if(e.name!=="AbortError")throw e})},num=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),scene=()=>times.findLastIndex(x=>x<=v.currentTime);
+const controls=times.map((t,i)=>{const b=document.createElement('button');b.innerHTML='<time>'+num(t)+'</time>'+names[i];b.onclick=()=>play(t);document.querySelector('nav').append(b);return b});
+function update(){const i=scene();controls.forEach((b,k)=>b.classList.toggle('on',i===k));document.querySelector('#current').textContent=i===10?names[i]:'第'+(i+1)+'場　'+names[i];document.querySelector('#next').disabled=i===10}
+
+document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>play(Number(b.dataset.at)));
+v.ontimeupdate=update;v.onseeked=update;update();
+document.querySelector('#start').onclick=()=>play(0);document.querySelector('#back').onclick=()=>play(Math.max(0,v.currentTime-10));document.querySelector('#next').onclick=()=>play(times[scene()+1]??600);
+if(location.hash==='#duo')v.currentTime=45;
+const cap=document.querySelector('#caption'),sub=document.querySelector('#sub'),track=v.addTextTrack('subtitles','日本語','ja');
+for(const [a,z,line] of japanese)track.addCue(new VTTCue(a,z,line));
+const readings={匁:'もんめ',反物:'たんもの',厠:'かわや',駿河町:'するがちょう',高平:'たかひら',高利:'たかとし',高富:'たかとみ',掛け値:'かけね',天和:'てんな'};
+function syncText(){const cue=track.activeCues?.[0];document.querySelector("#words").innerHTML=(cue?.text||'').replace(/駿河町|掛け値|反物|高平|高利|高富|天和|匁|厠/g,x=>'<ruby>'+x+'<rt>'+readings[x]+'</rt></ruby>')}
+function subtitleMode(){track.mode=cap.hidden?'disabled':document.fullscreenElement===v?'showing':'hidden';syncText()}
+sub.onclick=()=>{cap.hidden=!cap.hidden;sub.textContent=cap.hidden?'字幕なし':'字幕あり';sub.setAttribute('aria-pressed',!cap.hidden);subtitleMode()};
+// MP4の内蔵字幕とページ側の字幕が二重に出ないようにする。
+function hideEmbedded(){for(const t of v.textTracks)if(t!==track && t.kind==='subtitles')t.mode='disabled'}
+v.textTracks.addEventListener('addtrack',hideEmbedded);v.addEventListener('loadedmetadata',hideEmbedded);hideEmbedded();
+track.oncuechange=syncText;document.addEventListener('fullscreenchange',subtitleMode);subtitleMode();
+const sound=document.querySelector('#sound');
+const choices=['feature.mp4','ambient.mp4','voice.mp4'],labels=['音楽と環境音あり','環境音あり','台詞と語りのみ'];
+let mode=0;
+sound.onclick=()=>{
+ mode=(mode+1)%3;swap()
+};
+function swap(){
+ const t=v.currentTime,playing=!v.paused,rate=v.playbackRate;
+ sound.disabled=true;
+ v.addEventListener('loadedmetadata',()=>{
+   v.currentTime=t;v.playbackRate=rate;subtitleMode();
+   sound.textContent=labels[mode];
+   sound.disabled=false;
+   if(playing)v.play().catch(e=>{if(e.name!=='AbortError')throw e});
+ },{once:true});
+ v.src=choices[mode];
+};
+</script></html>

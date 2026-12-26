@@ -1,0 +1,137 @@
+0 now1 東京・日本橋
+6 now2
+12 now1@1.38,0.69,0.49
+18 now2@1.55,0.66,0.56
+24 now3
+28 silk@1.85,0.368,0.62 約三百五十年前の江戸
+32 early3
+36 !notice
+40 !title
+45 early1 江戸の呉服屋
+51 early1@1.55,0.70,0.38 おきぬ
+57 purse
+61 early3
+67 early2
+71 purse
+74.5 early1@1.55,0.70,0.38
+78 early1
+81 early2
+86 purse
+90 early4
+93 home1 おはる
+96 home2
+101 early4
+105 sisters2
+110 street1
+115 !price
+125 elder 三井高利　みつい・たかとし
+131 !life
+138 street2
+145 !towns
+154 !roles
+165 pair 伊勢・松坂
+169 silk@1.85,0.368,0.62 #unit
+173 pair #unit
+177 clerk
+180 elder
+182.5 pair
+186 clerk
+190 !compare
+195 elder
+199 purse
+202 clerk
+206 pair
+210 !eight
+214 clerk
+218 elder
+222 pair
+227 clerk
+231 pair
+236 !rules
+243 !pay
+249 !fair
+258 sisters2 #fiction
+262 sisters1 江戸・本町　越後屋
+266 sisters1@1.55,0.74,0.38
+269 sisters1@1.48,0.28,0.39
+273 sisters2
+276 sisters1
+279 sisters3 数日後
+284 sisters4
+288 sisters3@1.32,0.41,0.44
+292 sisters4
+295 street1
+300 street2
+304 street3
+308 street2@1.38,0.62,0.48
+311 street4
+315 street4@1.4,0.74,0.49
+319 street2
+323 trouble1 江戸・本町
+327 trouble1@1.42,0.34,0.38 高富　高利の次男
+330 trouble1@1.5,0.66,0.40
+334 young
+337 trouble2
+342 trouble2 #record
+349 young
+355 street1
+358 pair@1.6,0.46,0.68 後日　伊勢・松坂
+363 pair
+367 clerk
+372 elder
+374 pair
+379 elder
+383 clerk
+386 pair
+390 clerk
+393 elder
+398 clerk
+400 pair
+405 clerk
+408 elder
+413 pair
+417 trouble3 天和二年の暮れ
+424 !move
+431 trouble4
+435 !sales
+444 trouble4 江戸・駿河町
+450 buy1
+455 buy1@1.42,0.5,0.57
+459 buy2
+464 buy2@1.52,0.62,0.66
+468 purse
+471 buy2@1.36,0.64,0.43
+475 buy2
+479 buy2@1.50,0.74,0.42
+484 trouble4
+488 buy3
+492 buy3@1.58,0.32,0.41
+497 buy3
+501 buy3@1.56,0.56,0.42
+505 buy3@1.42,0.37,0.45
+509 buy4
+512.5 hands1
+516 hands2
+519 hands3
+523 hands4
+528 home3
+532 family 後日
+535 family@1.45,0.69,0.36
+538 family
+541 family@1.48,0.33,0.36
+544 family
+548 home4
+552 family
+555 now4
+559 end1
+562 end2
+565 trouble4
+570 street2
+575 !names
+577 !names2
+579 !names3
+580.5 !reveal
+582 end3 #lion
+585 end4
+589 elder #last
+597 !title

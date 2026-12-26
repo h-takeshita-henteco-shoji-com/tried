@@ -1,0 +1,43 @@
+<!doctype html><html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高利と清吉｜12秒の会話</title>
+<style>
+*{box-sizing:border-box}body{background:#10232c;color:#f6f0e2;font:16px/1.7 -apple-system,sans-serif;margin:auto;max-width:1250px;padding:20px}a,small,b{color:#f1cb8e}h1{font:500 clamp(24px,4vw,35px) serif}p{margin:8px 0 16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}video,img{width:100%;aspect-ratio:16/9;background:#09181e;display:block;border-radius:6px;object-fit:contain}button{font:inherit;cursor:pointer;padding:8px 14px;color:inherit;border:1px solid #587381;background:#1c3542;border-radius:4px;margin:4px 5px 4px 0}button[aria-pressed=true],button:hover,#start{background:#f1cb8e;color:#10232c}#words{min-height:3em;padding:10px 0;color:#ffe0aa}summary{cursor:pointer}li{margin:8px 0}header{display:flex;justify-content:space-between;flex-wrap:wrap}input{width:100%;accent-color:#f1cb8e}#clock{font-variant-numeric:tabular-nums}section{border-top:1px solid #45606b;margin-top:18px;padding-top:16px}@media(max-width:740px){.pair{grid-template-columns:1fr;gap:4px}body{padding:12px}button{font-size:14px}}
+</style>
+<header><small>第6場　6:19〜6:31</small><a href="../index.html">全体の確認へ</a></header>
+<h1>客は喜んでおるか？</h1>
+<div><button id="raw" aria-pressed="true">試作①　撮りっぱなし</button><button id="cut" aria-pressed="false">編集案　高利の問いだけ切り替え</button></div>
+<div class="pair"><div><small>第9版　／　人物を切り替える</small><video id="old" preload="auto" playsinline src="current.mp4"></video></div>
+<div><small id="tag">試作①　／　二人の構図を維持</small><div id="right"><video id="newtake" preload="auto" playsinline muted src="pair.mp4"></video></div></div></div>
+<p id="status">第9版と試作を同じ音声で同時に再生します。口の動きは無音や半分の速さでも確認できます。</p>
+<input id="seek" aria-label="再生位置" type="range" min="0" max="12" step="0.01" value="0">
+<div><button id="start">▶ 再生</button><button id="again">最初から</button><button id="mute" aria-pressed="false">無音</button><button id="slow" aria-pressed="false">半分の速さ</button> <span id="clock">0.00 / 12秒</span></div>
+<div id="words"></div>
+<p id="result">試作①は4発言中3発言で話者が一致しました。6.83秒からの問いは高利の声ですが、清吉の口が動きます。</p><details open><summary>話者の交代を確認する</summary>
+<p>台詞を選ぶと、直前から語尾の少し後まで再生します。</p><div id="lines"></div></details>
+<section><a href="emotion/index.html">次の試作　清吉の表情と声を比較する</a><p>聞き手の表情、視線と口の動き、机と反物の位置を確認します。<p><a href="pair.mp4">試作だけを見る</a>　<a href="mixed.mp4">編集案を見る</a>　<a href="pair.png">原画</a>　<a href="README.md">判定の手順</a>　<a href="dialogue.wav">会話音声</a>　<a href="turns.csv">話者の切り替え表</a></p></section>
+<script>
+const $=id=>document.getElementById(id),v=$('old'),st=$('start'),seek=$('seek')
+const lines=[[0,4.48,'高利','清吉。わしらは、何か悪いことをしたか？'],[4.48,6.83,'清吉','いえ、滅相もございません。'],[6.83,8.93,'高利','客は喜んでおるか？'],[8.93,11.729,'清吉','それはもう、大変な評判でございます。']]
+let end=12,alt=$('newtake')
+function switchTake(cut){
+ const x=v.currentTime,playing=!v.paused;pause();
+ $('cut').setAttribute('aria-pressed',cut);$('raw').setAttribute('aria-pressed',!cut);
+ $('tag').textContent=cut?'編集案　／　約2秒だけ第9版の高利':'試作①　／　二人の構図を維持';
+ $('result').textContent=cut?'6.83〜8.88秒を第9版の高利に差し替えました。二人のまま4発言を通す検証には含めません。':'試作①は4発言中3発言で話者が一致しました。6.83秒からの問いは高利の声ですが、清吉の口が動きます。';
+ alt.onloadedmetadata=()=>{alt.currentTime=x;alt.playbackRate=v.playbackRate;if(playing)play()};
+ alt.src=cut?'mixed.mp4':'pair.mp4'
+}
+$('raw').onclick=()=>switchTake(false);$('cut').onclick=()=>switchTake(true)
+function go(x){v.currentTime=x;if(alt)alt.currentTime=x}
+function pause(){v.pause();if(alt)alt.pause();st.textContent='▶ 再生'}
+function play(){if(v.currentTime>=end-.03 && !v.seeking){go(0);end=12}v.play();if(alt)alt.play();st.textContent='一時停止'}
+st.onclick=()=>v.paused?play():pause()
+$('again').onclick=()=>{end=12;go(0);play()}
+$('mute').onclick=()=>{v.muted=!v.muted;$('mute').setAttribute('aria-pressed',v.muted)}
+$('slow').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:1;if(alt)alt.playbackRate=v.playbackRate;$('slow').setAttribute('aria-pressed',v.playbackRate===.5)}
+seek.oninput=()=>{end=12;go(+seek.value)}
+for(const [a,b,name,t] of lines){const btn=document.createElement('button');btn.textContent=name+'　'+t;btn.onclick=()=>{end=Math.min(12,b+.22);go(Math.max(0,a-.22));play()};$('lines').append(btn)}
+function tick(){const s=v.currentTime;seek.value=s;$('clock').textContent=s.toFixed(2)+' / 12秒';const l=lines.find(([a,b])=>a<=s&&s<b);$('words').textContent=l&&!v.muted?l[2]+'　'+l[3]:'';if(s>=end&&!v.paused)pause();if(alt&&!alt.seeking&&Math.abs(alt.currentTime-s)>.12)alt.currentTime=s;requestAnimationFrame(tick)}
+v.onended=pause;tick()
+</script></html>

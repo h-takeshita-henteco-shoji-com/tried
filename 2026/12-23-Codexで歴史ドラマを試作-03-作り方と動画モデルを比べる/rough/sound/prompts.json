@@ -1,0 +1,116 @@
+{
+  "bundle": {
+    "text": "One single gentle low soft fwump of a neatly folded bundle of heavy cloth landing in two open palms, followed by silence. Quiet realistic indoor tactile foley on a dry soundstage. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 4,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "thread": {
+    "text": "ASMR Foley. In a silent studio, two delicate short quiet thin swishes of cotton thread pulled through cloth by hand, widely spaced. No other sounds. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 4,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "floor": {
+    "text": "Inside a refined modern Tokyo department store clothes floor, very quiet diffuse distant shoppers and muted soft footsteps on a polished wooden floor. A little spacious indoor air. No announcements, no intelligible words. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 22,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "city": {
+    "text": "Calm modern Tokyo sidewalk distant gentle traffic rolling on asphalt, occasional pedestrians in the distance, daytime, no horn. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 12,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "room": {
+    "text": "Very quiet traditional Japanese wooden room with paper screens open onto a distant garden. Subtle steady soft airy room tone and a faint breeze moving leaves far away. No distinct events, no voices. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 24,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "market": {
+    "text": "Busy preindustrial Japanese textile market street in Edo, many people shuffling and walking on packed dirt, distant indistinct crowd murmur and soft wood clacks, a layered medium distant outdoor ambience. No vehicles, no individual words or calls. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 24,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "lane": {
+    "text": "Quiet preindustrial residential lane in Japan, birds high in trees, faint moving leaves, a few light distant footsteps. Warm and sparse. No vehicles, no voices. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 23,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "store": {
+    "text": "Inside a preindustrial Japanese drapery shop, low muffled murmur of distant customers, occasional very soft shuffle and cloth rustle. Subdued, woody open front interior, no machinery, no clear speech. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 25,
+    "loop": true,
+    "prompt_influence": 0.45
+  },
+  "fire": {
+    "text": "Distant wooden roofs burning across a wide river. Low muffled windy roar and faint dry crackling. No people, no sirens or explosions. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 8,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "cloth": {
+    "text": "Close dry studio foley: lifting and unfolding a length of soft heavy woven cotton cloth, airy flutters and then gently settling. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 6,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "fold": {
+    "text": "Soft tactile folded silk bundle passed from hand to hand, several gentle short fabric rustles, quiet close dry foley. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 5,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "tag": {
+    "text": "Gentle small paper price tag flick and handling on a cotton garment, very light dry close up. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 3,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "shears": {
+    "text": "Close up traditional steel tailor shears cutting thick woven fabric on a wooden work table in four measured strokes. Distinct sharp metal snips interspersed with soft tearing fibers. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 5,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "shutter": {
+    "text": "Old wooden sliding window shutter pushed sideways by hand along a rough wooden track and stopping with a soft wooden knock. A single movement, dry close up. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 3,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "steps": {
+    "text": "One woman walking briskly away on a hard packed dirt path wearing flat traditional Japanese sandals. Regular light footfalls with a subtle dusty scuff, no other sounds. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 8,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "tatami": {
+    "text": "Measured light footsteps in socks on tatami straw mats, very close soft swishing sole contacts in a quiet interior. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 6,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "wood": {
+    "text": "Two light footsteps stepping up onto a raised wooden shop floor, muffled thumps and a gentle wooden creak. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 4,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "shoes": {
+    "text": "A pair of little leather shoes twirls lightly on polished hardwood, a soft scuff and two small taps. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 4,
+    "loop": false,
+    "prompt_influence": 0.45
+  },
+  "sew": {
+    "text": "A needle drawing a long cotton thread through stretched silk by hand twice. Very delicate short zipping thread and fabric friction, dry close foley. Naturalistic film sound effect only. No music, no dialogue.",
+    "duration_seconds": 4,
+    "loop": false,
+    "prompt_influence": 0.45
+  }
+}

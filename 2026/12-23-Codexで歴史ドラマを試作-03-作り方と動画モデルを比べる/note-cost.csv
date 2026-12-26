@@ -1,0 +1,24 @@
+区分,作業,概算円,記録
+比較,一礼と反物,1650,results.md と cloth/results.md
+比較,日本語つき映像,446,speech/results.md
+比較,7種類の音声,72,voices/results.md
+比較,二人の声の録音,2,log.md（0.80円と1.01円）
+比較,声と映像を同時に作る,350,log.md（LTX）
+比較,一人の台詞,256,dialogue/solo/results.md
+比較,二人の掛け合い,228,dialogue/minimax/results.md
+比較,声の候補51本,22,audition/README.md
+比較,高利の声を設計,54,audition/takatoshi/README.md
+比較,声の再利用,376,audition/takatoshi/transfer/README.md
+比較,第4場の試作,111,pilot04/README.md
+音声,仮音声,38,reading/README.md
+音声,台詞と配役の改訂,119,log.md
+画像,試写用の静止画,100,rough/README.md
+画像,三つの町の図解,22,log.md
+画像,目線の修正用,22,rough/README.md
+音声,効果音と環境音,58,rough/README.md
+映像,第9版までの累計,7593,rough/README.md
+会話,二人をまとめて処理,144,rough/audit9/pilot/README.md
+会話,感情の比較2案,704,rough/audit9/pilot/emotion/README.md
+会話,三人の会話,901,rough/audit9/trio/cost.csv
+改訂,第10版,3253,rough/v10/cost.csv
+改訂,第11版,2600,rough/v11/cost.csv

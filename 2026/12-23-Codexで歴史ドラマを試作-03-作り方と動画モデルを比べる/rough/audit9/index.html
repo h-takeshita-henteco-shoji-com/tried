@@ -1,0 +1,61 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>値切らなくていい店｜第9版の演出確認</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:22px;background:#101f26;color:#f6f2e8;font:16px/1.75 -apple-system,BlinkMacSystemFont,sans-serif}h1,h2{font-family:"Hiragino Mincho ProN",serif;font-weight:500;margin:.35em 0}h1{font-size:clamp(23px,3vw,38px)}h2{font-size:24px}a,small,.accent{color:#edc989}header,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}section{border-top:1px solid #44616b;margin-top:26px;padding-top:16px}button,input,select{font:inherit;color:inherit;background:#213944;border:1px solid #48616c;padding:7px 12px;border-radius:5px;cursor:pointer}button:hover,button:focus,button.active{border-color:#edc989;color:#ffe4b7}button.active{background:#443e30}button.primary{background:#edc989;color:#15232c}p{margin:7px 0 15px}video,img{width:100%;display:block;border-radius:5px}video{aspect-ratio:16/9;background:black}.two,.triple,.entry{display:grid;gap:16px;grid-template-columns:1fr 1fr}.triple{grid-template-columns:repeat(3,1fr)}figure{margin:0}figcaption,footer,.muted{font-size:14px;color:#b3cbd1;margin:6px 0 10px}#tabs{margin-bottom:15px}#tabs button{text-align:left;font-size:14px;flex:auto}#subs{min-height:3.8em;font-size:16px;line-height:1.45;padding-top:8px}#note{font-size:16px}.entry{padding:18px 0;border-bottom:1px solid #344b56;grid-template-columns:1.05fr 1fr;align-items:center}.entry p{margin:3px 0;font-size:15px}.entry button{font-size:14px;margin:6px 0}.entry b{color:#edc989}#filter{position:sticky;top:0;background:#101f26;padding:10px 0;z-index:1}#filter input{min-width:0;max-width:100%}#list img{aspect-ratio:16/3}#main{scroll-margin-top:10px}.tag{background:#2e4c55;padding:2px 8px;font-size:13px;border-radius:3px}.urgent{background:#7a4436}summary{cursor:pointer;color:#edc989}#board{aspect-ratio:16/9;object-fit:contain;background:#071319}#plan{border-left:2px solid #edc989;padding-left:14px}#tabs button span{display:block;color:#edc989;font-size:12px}
+@media(max-width:760px){body{padding:13px}.two,.triple,.entry{grid-template-columns:1fr;gap:6px}button,input,select{font-size:14px}#filter{position:static}#tabs button{width:46%}h2{font-size:20px}#subs{min-height:0}}
+</style>
+<header><small>値切らなくていい店　／　第9版　演出確認</small><div><a href="../index.html">本編へ</a>　<a href="#all">全136区間</a></div></header>
+<h1>値段を聞いたとき、誰の顔を見たいか</h1>
+<p>手代が二人に同じ値を告げる。隣の客は驚き、おきぬはほっとする。三人を一緒に映せば、同じ言葉が二人にどう届いたかを一度に見せられます。</p>
+<p><a href="trio/index.html">▶ 三人を同時に映した試作と第9版を比較する</a></p><div class="flex" id="tabs"></div>
+<div id="main" class="two">
+<div><small id="here"></small><video id="v" playsinline controls preload="metadata" src="../feature.mp4"></video>
+<div id="subs"></div><div class="flex"><button id="play" class="primary">▶ 区間を再生</button><button id="slow">半分の速さ</button><button id="back" hidden>一覧に戻る</button></div></div>
+<div><small id="caption"></small><img id="board" alt="構図の参考画"><div id="note"></div></div></div>
+<p class="muted">本編を再生しながら参考画と見比べられます。参考画は静止した絵コンテです。新しい演技や口の動きはまだ生成していません。</p>
+<section><h2>台所で失われた奥行き　<span class="accent">5:37〜5:49</span></h2>
+<div class="triple"><figure><img src="before.jpg"><figcaption>修正前の5:41。元の絵にいなかった人物が中央に現れます。</figcaption></figure><figure><img src="after.jpg"><figcaption>修正後の同じ時刻。人物は消えましたが、かまどが見えず、湯気が小屋を覆います。</figcaption></figure><figure><img src="wide337.jpg"><figcaption>元の絵。左手前のかまどと、窓の向こうの小屋が同時に見えます。</figcaption></figure></div>
+<p>嫌がらせの意味を伝えるには、台所と隣の小屋の近さが必要です。最初の7秒は横幅1,280のうち672だけを使っています。もう一度作るときは元の広さを保ち、窓を閉める人を初めから左に置きます。湯気が窓を隠す前に雨戸を引きます。</p></section>
+<section><h2>大火は町の広さを残す　<span class="accent">6:57〜7:04</span></h2>
+<div class="triple"><figure><img src="fire-before.jpg"><figcaption>生成した素材の終盤。屋根の高さに人と馬が入ります。</figcaption></figure><figure><img src="fire-after.jpg"><figcaption>本編の7:03.2。人馬を外すため、横幅1,280のうち768を使っています。</figcaption></figure><figure><img src="wide417.jpg"><figcaption>元の絵。家並みの奥に火元があり、町の規模を想像できます。</figcaption></figure></div>
+<p>ここは店を移すきっかけを伝える場面です。空と屋根の境界を固定し、奥の煙と炎だけが動く遠景を撮り直す候補です。</p>
+<details><summary>ほかに気になった映り込みと衣装のつながり</summary>
+<div class="triple"><figure><img src="edge.jpg"><figcaption>2:46.7。左端の人物に黒いかぶり物が見えます。次に映る高利の頭とつながりません。</figcaption></figure><figure><img src="116.jpg"><figcaption>8:16.6〜8:24.5。客に応じる手代は茶色の着物です。</figcaption></figure><figure><img src="119.jpg"><figcaption>8:32.5〜8:36.8。布を裁つ袖は紺色です。別の奉公人なら交代を画面で示します。</figcaption></figure></div></details></section>
+<section><h2>次に試す二つの会話</h2>
+<p><strong>まずは6:19〜6:31の二人。</strong> 高利の「何か悪いことをしたか？」から清吉の「大変な評判でございます」まで、四つの発言を一つの画面でつなぎます。高利が待つ間に清吉が表情を緩めるか、聞き手の口が動かないかを確認します。</p>
+<p><strong>次は8:16.7〜8:29.4の三人。</strong> 手代は二人を順に見て同じ値を告げます。隣の客が笑い、おきぬが反物に手を置きます。「じゃ、あたしも」で初めておきぬに寄ります。</p>
+<p class="muted">どちらも今の台詞と間を維持します。話す人を取り違える場合は、同じ構図で話者ごとに口元を合わせます。不要な人物が入り込んだ素材は撮り直します。</p></section>
+<section id="all"><h2>全136区間の確認記録</h2>
+<p>各区間の序盤・中盤・終盤の計408枚を抽出しました。会話の要所は音声と映像でも確認しました。所見は連続する場面ごとに付けています。優先の38区間は6場面にまとまります。</p>
+<div class="flex" id="filter"><select id="level"><option value="">全区間</option><option>優先</option><option>見直し</option><option>維持</option></select><input id="q" type="search" placeholder="役名・台詞・所見を検索"><small id="count"></small><a download href="cuts.csv">一覧を保存</a></div>
+<div id="list"></div></section>
+<footer>音声の全音節と口の一致、瞬間的な指の崩れ、衣装や道具の史料との一致は未判定です。編集表の区間数には同じ映像を続けて扱う箇所も含みます。<a href="../review.html">73発言の確認画面</a></footer>
+<script src="data.js"></script><script src="../ja.js"></script>
+<script>
+const scenes=[
+[488,512.5,'三人の買い物',497,'「お二人おんなじ」の時は手代一人です。','隣の客を左、おきぬを右に置き、同じ反物を間に広げます。三人を映したまま、二人の違う反応を見せます。'],
+[379,391,'高利と清吉',166,'6:07から6:53.5まで、16区間が一人ずつの構図です。','この二往復は二人を映し続けます。清吉が安心して答える表情を高利が見届けます。6:47.6の決断で高利に寄ります。'],
+[165,190,'値段の問答',166,'25秒に11区間。反物と二人の位置が一緒に見えません。','高利が無地の藍を指し、清吉が答えるところまで同じ構図にします。十匁と聞いた直後、高利の表情を見せます。'],
+[323,337,'高富と手代',323,'手代は通り、高富は障子を背にしています。','入口から駆け込んだ手代が身を乗り出し、高富が顔を上げます。5:49の移転の決意は高富一人に戻します。'],
+[337,349,'台所',337,'かまどが画面から外れ、小屋の位置が伝わりにくくなりました。','下の三枚で修正前後を比較できます。台所の内と外を一つの画面で見せます。'],
+[417,424,'江戸の大火',417,'前景に現れた人馬を避けた結果、元幅の60％を使用しています。','手前に人を入れず、屋根が連なる町と奥の火元が同時に分かる遠景に戻します。'],
+[471,484,'残す二人の会話',477,'13秒間、二人の間に反物が見えます。','おきぬの問い、手代の返事、再度の問いが同じ画面で続きます。この距離を次の会話の基準にします。']]
+const $=id=>document.getElementById(id),v=$('v'),fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).replace(/\.0$/,'').padStart(s%1?4:2,'0');
+let start,end,anchor;
+function show(k){v.pause();let [a,b,title,img,obs,plan]=scenes[k];start=a;end=b;v.currentTime=a;$('here').textContent='本編　'+fmt(a)+' – '+fmt(b);$('board').src='wide'+img+'.jpg';$('caption').textContent=k===6?'本編の参考フレーム':'元の絵コンテ　／　'+title;$('note').innerHTML='<p>'+obs+'</p><p id="plan">'+plan+'</p>';[...$('tabs').children].forEach((el,i)=>el.classList.toggle('active',i===k));$('back').hidden=true}
+scenes.forEach(([a,b,t],i)=>{let btn=document.createElement('button');btn.innerHTML='<span>'+fmt(a)+'</span>'+t;btn.onclick=()=>show(i);$('tabs').append(btn)})
+function play(rate){v.playbackRate=rate;v.currentTime=start;v.play().catch(()=>{})}
+$('play').onclick=()=>play(1);$('slow').onclick=()=>play(.5)
+v.ontimeupdate=()=>{if(v.currentTime>=end&&!v.paused)v.pause();$('subs').textContent=japanese.find(([a,b])=>v.currentTime>=a&&v.currentTime<b)?.[2]||''}
+$('back').onclick=()=>anchor.scrollIntoView({block:'center'})
+function draw(){
+ let selected=records.filter(r=>(!$('level').value||r[5]===$('level').value)&&r.join(' ').includes($('q').value.trim()))
+ $('count').textContent=selected.length+' / 136';$('list').replaceChildren()
+ for(let [id,a,b,s,e,l,obs,fix,line] of selected){
+ let row=document.createElement('div');row.className='entry';let file=String(id).padStart(3,'0')+'.jpg'
+ row.innerHTML='<div><img loading="lazy" src="'+file+'" alt="区間'+id+'の序盤・中盤・終盤"><button>▶ '+s+' – '+e+'</button>　<small>区間 '+id+'</small></div><div><span class="tag '+(l==='優先'?'urgent':'')+'">'+l+'</span><p>'+obs+'</p><p><b>演出案　</b>'+fix+'</p>'+(line?'<details><summary>この区間の字幕</summary>'+line+'</details>':'')+'</div>'
+ row.querySelector('button').onclick=()=>{anchor=row;let i=scenes.findIndex(([lo,hi])=>a<hi&&b>lo);if(i<0&&id>=87&&id<=103)i=1;if(i>=0)show(i);else{$('board').src=file;$('caption').textContent='序盤・中盤・終盤';[...$('tabs').children].forEach(el=>el.classList.remove('active'))}
+ start=Math.max(0,a-1);end=b+.5;$('back').hidden=false;$('here').textContent='区間 '+id+'　'+s+' – '+e+'　前後を含めて再生';$('note').innerHTML='<p>'+obs+'</p><p id="plan">'+fix+'</p>';$('main').scrollIntoView();play(1)}
+ $('list').append(row)}}
+$('q').oninput=draw;$('level').onchange=draw;draw();show(0)
+</script></html>

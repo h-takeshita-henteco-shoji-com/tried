@@ -1,0 +1,16 @@
+from pathlib import Path
+import re,sys
+s=Path('v11/index.html').read_text()
+s=s.replace('第11版の試写','完成版').replace('第11版　／　全10場　・　10分','完成版　／　全10場　・　10分20秒')
+s=s.replace('528,555]', '528,555,600]').replace("その後'];","その後','資料と制作'];")
+s=s.replace("'第'+(i+1)+'場　'+names[i]","i===10?names[i]:'第'+(i+1)+'場　'+names[i]").replace('disabled=i===9','disabled=i===10').replace('??555','??600')
+s=s.replace('<button id="compare" aria-pressed="false">第10版と比べる</button> ','')
+s=re.sub('<p><button id="duo".*?</section>',"""<p class="tip">音声ボタンで音楽や環境音の有無を切り替えられます。字幕には人名や地名の読みを添えました。</p></div><nav aria-label="場面を選ぶ"></nav></section>""",s)
+s=re.sub('<footer>.*?</footer>',"""<footer><a href="feature.mp4" download="値切らなくていい店.mp4">完成版を保存</a><a href="ja.srt" download="値切らなくていい店.ja.srt">日本語字幕を保存</a><a href="ending.mp4">結末とクレジットを見る</a><a href="sources.html">史実と創作について</a><a href="../v11/index.html">第11版の試写</a></footer>""",s)
+s=s.replace("document.querySelector('#duo').onclick=()=>play(45);","")
+s=re.sub(r"const compare=.*?sound.onclick", "let mode=0;\nsound.onclick",s,flags=re.S)
+s=s.replace('compare.disabled=sound.disabled','sound.disabled').replace("v.src=(previous?'../v10/':'')+choices[mode];","v.src=choices[mode];")
+s=re.sub(r'   (?:compare\.|document.querySelector\(\x27header small).*?\n','',s)
+s=s.replace('</style>',""".tip{color:#bed0d2;font-size:.9rem}footer a:first-child{color:#f8db9b}nav button:last-child{border-top:1px solid #56717a}button:focus-visible,a:focus-visible{outline:2px solid #f8db9b;outline-offset:3px}#words{max-width:98%;font-size:clamp(14px,2vw,26px)}@media(max-width:600px){#words{font-size:3.9vw}#caption{min-height:5em}.bar button{font-size:13px}}</style>""")
+Path('final/index.html').write_text(s)
+if 'main' in sys.argv:Path('index.html').write_text(s.replace('<title>','<base href="final/"><title>'))

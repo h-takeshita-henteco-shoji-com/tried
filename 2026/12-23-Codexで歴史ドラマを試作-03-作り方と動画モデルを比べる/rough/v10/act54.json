@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "voice": "Chris",
+      "text": "[worried] 旦那様、江戸の店は、ずいぶんと難儀しておるようでございます。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[thoughtful] うむ。"
+    },
+    {
+      "voice": "Chris",
+      "text": "[pleading] いっそ、以前の商いに戻されてはいかがでしょう。"
+    }
+  ],
+  "language_code": "ja"
+}

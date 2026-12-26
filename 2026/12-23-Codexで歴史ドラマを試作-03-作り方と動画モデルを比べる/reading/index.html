@@ -1,0 +1,35 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>値切らなくていい店 ｜ 全編を聴く</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f5f1e7;color:#172e36;font:16px/1.68 system-ui}main{max-width:1080px;margin:auto;padding:22px 4% 50px}header,footer,.tools{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}h1,h2,#direction,.line{font-family:YuMincho,"Hiragino Mincho ProN",serif}h1{margin:6px 0;font-size:clamp(25px,4vw,38px)}h2{font-size:24px;margin:6px 0 12px}small,time,b{font-size:14px;color:#85511c;font-weight:600}time{font-variant-numeric:tabular-nums}a{color:#135c63}audio{display:block;width:100%;height:46px}button{cursor:pointer;background:transparent;color:inherit;text-align:left;font:inherit;border:0}button:hover,button:focus-visible{background:#e7decb}.tools button{border:1px solid #a69a83;border-radius:6px;padding:5px 12px}#go{background:#173740;color:white;padding:6px 20px}.dock{position:sticky;top:0;background:#f5f1e7;padding:8px 0;z-index:1}.tools{justify-content:flex-start;margin-top:8px}section{display:grid;grid-template-columns:26% 1fr;gap:24px;margin:18px 0}nav button{display:block;border-top:1px solid #cec6b6;width:100%;padding:9px 8px;font-size:15px}nav time{display:block}nav .now{background:#173740;color:white}nav .now time,article small{color:#eec786}article{background:#173740;color:#fff8e5;padding:20px 5%;border-radius:6px}#direction{font-size:19px;margin:5px 0 8px}#sound{color:#bcdbd7;font-size:14px}#lines{padding:10px 0}#lines button{display:block;width:100%;border-bottom:1px solid #cfc6b7;padding:14px 4%;border-left:4px solid transparent}#lines .active{background:#fffdf6;border-left-color:#b77838}.line{display:block;margin:6px 0;font-size:18px}.line b{margin-right:14px;font-family:system-ui}footer{justify-content:flex-start;font-size:14px}details{margin:16px 0}summary{cursor:pointer}#note{font-size:14px;color:#526367}select{display:none}@media(max-width:720px){nav{display:none}section{display:block}select{display:block;width:100%;padding:9px;font:inherit;margin-bottom:12px;background:#fffaf1}article{padding:14px}#direction{font-size:17px}.tools{gap:6px}.tools button,#go{font-size:14px;padding:5px 8px}.line{font-size:16px}}
+</style>
+<main><header><a href="../rough/index.html">静止画の試写へ</a><a href="compare.html">母娘と台詞の変更を聴く</a><small>脚本 第7稿　／　全10場　・　音声の仮編集</small><a href="../production.html">制作フロー</a></header>
+<h1>値切らなくていい店</h1>
+<div class="dock"><audio controls preload="metadata" src="reading.mp3"></audio>
+<div class="tools"><button id="go">▶ 全編を聴く</button><button id="back">5秒戻る</button><button id="next">次の台詞へ</button><span id="clock"></span></div></div>
+<section><nav></nav><div><select aria-label="場面を選ぶ"></select><h2 id="title"></h2>
+<article><small id="mark"></small><div id="direction"></div><div id="sound"></div></article>
+<div id="note">絵コンテの予定を表示しています。無音の間は表情や手元を見せる時間です。台詞を押すと、その会話から再生します。第10場は語りに合わせて台詞が現れます。</div>
+<div id="lines"></div></div></section>
+<details><summary>人物の見本を見る</summary><p>第2場の店員は清吉と別人です。おはるの晴れ着は第9場で使います。</p><figure style="margin:10px 0"><img loading="lazy" style="width:100%" src="../../12-22-Codexで歴史ドラマを試作-02-史料をもとに脚本と絵コンテを作る/assets/cast/pair-nb3.png" alt="第4場　高利と清吉"><figcaption>第4場　高利と清吉</figcaption></figure><figure style="margin:10px 0"><img loading="lazy" style="width:100%" src="../../12-22-Codexで歴史ドラマを試作-02-史料をもとに脚本と絵コンテを作る/assets/cast/takatomi-nb3.png" alt="第6場　高富"><figcaption>第6場　高富</figcaption></figure><figure style="margin:10px 0"><img loading="lazy" style="width:100%" src="../../12-22-Codexで歴史ドラマを試作-02-史料をもとに脚本と絵コンテを作る/assets/cast/okinu-oharu-nb3.png" alt="第9場　おきぬとおはる"><figcaption>第9場　おきぬとおはる</figcaption></figure></details><details><summary>仮配役と聴き比べ</summary><p>おはるは子どもの声、おきぬは少し高めで遠慮がちな声に変更しました。高利はBillの声をそのまま使用。清吉はChris、商人乙はAdamに替えています。保存済みの配役は変更していません。</p><footer><a href="cast.csv">配役表を保存</a><a href="../audition/index.html">全候補</a><a href="../pilot04/index.html">高利の声を変えた試写版</a></footer></details>
+<footer><a href="v6/index.html">第6稿の全編</a><a href="reading.mp3" download>全編の音声を保存</a><a href="README.md">制作記録</a></footer>
+</main><script src="cues.js"></script><script>
+const $=s=>document.querySelector(s),player=$('audio'),sel=$('select'),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const starts=titles.map(t=>{const [m,s]=t.split('｜')[1].split('〜')[0].split(':');return 60*Number(m)+Number(s)});
+function seek(t){player.currentTime=t;player.play();update()}
+titles.forEach((t,i)=>{const name=t.split('｜')[0],b=document.createElement('button');b.innerHTML='<time>'+fmt(starts[i])+'</time>'+name;b.onclick=()=>seek(starts[i]);$('nav').append(b);sel.add(new Option(name,i))});
+sel.onchange=()=>seek(starts[+sel.value]);let scene=-1,shot=-1;
+function update(){
+ const t=player.currentTime,i=starts.findLastIndex(s=>s<=t),k=shots.findLastIndex(s=>s[0]<=t);
+ $('#clock').textContent=fmt(t)+' / 10:00';
+ if(scene!==i){
+ scene=i;sel.value=i;$('nav').childNodes.forEach((n,j)=>n.classList.toggle('now',j===i));$('#title').textContent=titles[i].split('｜')[0];$('#lines').replaceChildren();
+ for(const [start,end,num,group] of tracks.filter(a=>a[3][0].scene===i+1)){
+ const b=document.createElement('button');b.dataset.start=start;b.dataset.end=end;b.onclick=()=>seek(start);
+ b.innerHTML='<time>'+fmt(start)+'</time>'+group.map(x=>'<span class="line"><b>'+x.role+'　'+x.voice+'</b>'+x.text+'</span>').join('');$('#lines').append(b)}
+ }
+ if(shot!==k){shot=k;const [at,m,v,u]=shots[k];$('#mark').textContent=fmt(at)+'　／　'+m;$('#direction').textContent=v;$('#sound').textContent='音　'+u}
+ document.querySelectorAll('#lines button').forEach(n=>{n.classList.toggle('active',t>=+n.dataset.start&&t<+n.dataset.end);n.hidden=scene===9&&t<+n.dataset.start});
+}
+player.ontimeupdate=update;player.onseeked=update;$('#go').onclick=()=>seek(0);$('#back').onclick=()=>seek(Math.max(0,player.currentTime-5));$('#next').onclick=()=>{const n=tracks.find(a=>a[0]>player.currentTime+.15);if(n)seek(n[0]);else player.pause()};update()
+</script></html>

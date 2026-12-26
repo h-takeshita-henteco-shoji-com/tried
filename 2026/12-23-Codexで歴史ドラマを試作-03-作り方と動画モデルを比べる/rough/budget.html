@@ -1,0 +1,26 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>値切らなくていい店｜動画の制作費</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f5f1e7;color:#183740;max-width:1120px;margin:auto;padding:24px 4%}a{color:#07606d}h1,h2{font-family:YuMincho,serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}section{padding:24px;background:#142f39;color:white}strong{color:#ffdb97;font-size:32px}select,input{color:#143741;background:white;border:1px solid #abc0bc;font:inherit;padding:6px}input{width:84px}button{border:0;border-radius:4px;color:inherit;background:#fdfbf4;font:inherit;padding:8px;cursor:pointer;text-align:left}button:hover,button.on{background:#d6e1db}#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(167px,1fr));gap:8px}i{display:block;background:#28636a;height:6px;margin:6px 0}small{font-size:14px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:8px;border-bottom:1px solid #c7cac4;vertical-align:top}th{background:#193944;color:white;white-space:nowrap}td:last-child{min-width:170px}td:first-child,td:nth-child(2){white-space:nowrap}.scroll{overflow:auto;margin:12px 0}h2{margin-bottom:10px}footer{margin:25px 0}#total{font-size:16px}
+</style>
+<header><small>第7稿　／　全10場　・　137カット</small><a href="index.html">字幕付きの試写へ</a></header>
+<h1>本編の動画生成費</h1><p>第9版までの動画生成費は約7,593円です。初回に加え、第3版に約60円、第4版に約492円、第5版に約396円、第6版に約288円、第8版に約684円、第9版に約1,761円を使いました。別途、第5版の参照画は約22円、第7版の環境音と効果音は約58円です。以下は初回の見積もりです。</p><section><div class="row"><div>初回の47本<br><strong id="base"></strong></div><div>予備費を含む全編<br><strong id="cost"></strong></div><label>作り直しの予備費<br><select id="reserve"><option value="0">なし</option><option value=".25" selected>25％</option><option value=".5">50％</option><option value="1">100％</option></select></label><label>1ドルあたりの円<br><input type="number" min="1" max="999" value="150" id="rate"></label></div></section>
+<p><a href="index.html#duo">第2場の冒頭</a>を含め、47本を生成しました。<a href="motion/record.csv">生成記録を保存</a>。下の表は編集前の計画です。</p><p>会話はMiniMax H3 Max、手元や町の動きはWan 3.0で試算しました。同じ生成番号のカットは1本の素材から切り出します。表の金額は最初の行にまとめています。</p>
+<h2>場面を選ぶ</h2><div id="scenes"></div>
+<h2>カットごとの使い方</h2>
+<div class="row"><select id="kind"><option value="">すべての方式</option><option>会話</option><option>動作</option><option>再利用</option><option>静止画</option><option>図解</option></select><button id="reset">全10場に戻す</button><b id="total"></b></div>
+<div class="scroll"><table><thead><tr><th>番号</th><th>開始</th><th>秒数</th><th>方式</th><th>生成番号</th><th>初回</th><th>使い方</th></tr></thead><tbody></tbody></table></div>
+<p>初回の費用には、過去の試作、人物画の描き直し、編集、音楽、効果音を含めていません。条件を変えると画面の概算が変わります。ファイルは1ドル150円の初回見積もりです。</p>
+<footer><a href="cuts.csv">137カットの一覧</a><a href="jobs.csv">生成する47本の一覧</a><a href="estimate.md">試算の根拠</a></footer>
+<script src="budget.js"></script><script>
+const $=q=>document.querySelector(q),sum=a=>a.reduce((s,j)=>s+j[8],0);let scene=0;
+function draw(){
+ const fx=Math.max(1,Number($('#rate').value)||150)/150,y=x=>Math.round(x*fx).toLocaleString('ja-JP')+'円',mode=$('#kind').value;
+ $('#base').textContent=y(sum(jobs));$('#cost').textContent=y(sum(jobs)*(1+Number($('#reserve').value)));
+ $('#scenes').replaceChildren();
+ titles.forEach((title,j)=>{const amount=sum(jobs.filter(k=>k[1]===j+1));const b=document.createElement('button');b.classList.toggle('on',scene===j+1);b.innerHTML='<small>'+title.split('｜')[0]+'</small><i style="width:'+amount/963*100+'%"></i>'+y(amount);b.onclick=()=>{scene=j+1;draw()};$('#scenes').append(b)});
+ const fits=r=>(!scene||r[1]===scene)&&(!mode||mode===r[5]),shown=rows.filter(fits);
+ $('#total').textContent=shown.length+'カット　'+shown.reduce((a,r)=>a+r[4],0)+'秒　'+y(sum(jobs.filter(fits)));
+ $('tbody').innerHTML=shown.map(([id,n,t,z,sec,m,g,roles,src,note])=>{const fee=jobs.find(k=>k[0]===g);return '<tr>'+[id,'<a href="preview.mp4#t='+t.split(':').reduce((a,x)=>a*60+Number(x),0)+'">'+t+'</a>',sec,m,g||'—',fee?(id==+g?y(fee[8]):'同上'):'—',note].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('');
+}
+$('#reset').onclick=()=>{scene=0;$('#kind').value='';draw()};for(const key of ['#kind','#rate','#reserve'])$(key).oninput=draw;draw()
+</script></html>

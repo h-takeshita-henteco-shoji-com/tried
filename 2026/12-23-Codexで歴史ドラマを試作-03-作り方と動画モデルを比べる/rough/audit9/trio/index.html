@@ -1,0 +1,37 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お二人おんなじ｜三人の会話</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:20px;background:#0e202a;color:#fcf3dd;font:16px/1.65 -apple-system,sans-serif}
+h1{font-family:"Hiragino Mincho ProN",serif;font-size:clamp(26px,4vw,38px);font-weight:500;line-height:1.4;margin:12px 0}small,b,a{color:#edc98c}header,.bar,footer{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;background:#1e3643;color:#f8f2df;border:1px solid #526c78;cursor:pointer;border-radius:5px;padding:8px 14px}button:hover,button[aria-pressed=true]{background:#edc98c;color:#102633}
+nav,.range{display:flex;gap:5px;flex-wrap:wrap}video{aspect-ratio:16/9;width:100%;display:block;background:#061419;max-height:56vh;margin:12px 0 2px}#subtitle{min-height:2.3em;font-size:clamp(16px,1.7vw,19px);text-align:center;padding:6px 0 9px}
+#subtitle b{margin-right:1em;font-size:.8em}.range{display:grid;grid-template-columns:repeat(4,1fr)}.range button{text-align:left}.range small{display:block}button:hover small{color:#123}p{margin:10px 0}.hint{color:#b6cbd1;font-size:14px}
+footer{margin-top:16px;border-top:1px solid #465b63;padding-top:13px;font-size:14px}
+@media(max-width:680px){body{padding:12px}.range{grid-template-columns:repeat(2,1fr)}button{font-size:14px;padding:7px 10px}#subtitle{min-height:3.8em}.bar{gap:6px}header{font-size:14px}}
+</style>
+<header><small>値切らなくていい店　／　第8場　24.5秒</small><a href="../index.html">絵コンテと第9版を見る</a></header>
+<h1>お値も、お二人おんなじでございます。</h1>
+<div class="bar"><nav><button data-file="trio.mp4" aria-pressed="true">試作　｜　三人を映す</button><button data-file="current.mp4" aria-pressed="false">第9版　｜　切り替え</button></nav>
+<nav><button id="focus">▶ 同じ値を告げるところから</button><button id="silent" aria-pressed="false">無音で見る</button></nav></div>
+<video id="v" controls playsinline preload="auto" src="trio.mp4"></video>
+<div id="subtitle" aria-live="off"></div>
+<div class="range"><button data-s="0"><small>0:00　隣の客</small>ちっとは負けとくれ</button><button data-s="8.45"><small>0:08　手代</small>そいつはご勘弁を</button><button data-s="16.35"><small>0:16　隣の客</small>おやまあ！</button><button data-s="21.2"><small>0:21　おきぬ</small>じゃ、あたしも</button></div>
+<p id="guide">左は隣の客、中央は手代、右はおきぬ。手代が同じ値を告げるとき、右のおきぬの表情に注目してください。</p>
+<p class="hint">試作では声と演技を新しくしました。第9版は本編の8:08〜8:32.5です。切り替えると同じ時刻から続きます。読み上げの間と環境音は異なります。無音では台詞表示も消えます。</p>
+<footer><a href="trio.mp4">試作だけを見る</a><a href="current.mp4">第9版の抜粋</a><a href="store.png">元の三人の絵</a><a href="README.md">制作記録</a></footer>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),m=$('silent'),buttons=[...document.querySelectorAll('[data-file]')];
+let trial=true;
+const cues=[
+[.25,1.47,'隣の客','いい藍だねえ。'],[1.55,4.67,'隣の客','あたしにも、そちらさんと同じだけおくれよ。'],[4.8,6.68,'隣の客','二人分いっぺんに切るんだ。'],[6.78,8.35,'隣の客','ちっとは負けとくれ。'],
+[8.76,10.46,'手代','そいつはご勘弁を。'],[10.56,13,'手代','同じ反物から、同じだけ。'],[13.1,16.24,'手代','お値も、お二人おんなじでございます。'],
+[16.8,17.89,'隣の客','おやまあ！'],[17.94,20.94,'隣の客','そいつじゃ、あたしの出る幕がないねえ。'],
+[21.56,22.86,'おきぬ','じゃ、あたしも。'],[23,24.38,'おきぬ','これで頼むよ。']]
+const original=[[0, 4.68, "隣の客", "いい藍だねえ。あたしにも、そちらさんと同じだけおくれよ。"], [4.68, 8.71, "隣の客", "二人分いっぺんに切るんだ。ちっとは負けとくれ。"], [8.71, 13.21, "手代", "そいつはご勘弁を。同じ反物から、同じだけ。"], [13.21, 16.49, "手代", "お値も、お二人おんなじでございます。"], [16.49, 21.42, "隣の客", "おやまあ。そいつじゃ、あたしの出る幕がないねえ。"], [21.42, 24.336, "おきぬ", "じゃ、あたしも。これで頼むよ。"]];
+function play(){v.play().catch(e=>{if(e.name!=='AbortError')$('guide').textContent='動画の再生ボタンを押してください。'})}
+function seek(s){v.currentTime=s;play()}
+for(const btn of buttons)btn.onclick=()=>{let pos=v.ended?0:v.currentTime,active=!v.paused,rate=v.playbackRate;trial=btn===buttons[0];buttons.forEach(x=>x.setAttribute('aria-pressed',x===btn));v.pause();v.onloadedmetadata=()=>{v.currentTime=pos;v.playbackRate=rate;if(active)play()};v.src=btn.dataset.file}
+function show(){let r=(trial?cues:original).find(([a,b])=>a<=v.currentTime&&b>v.currentTime);$('subtitle').innerHTML=(!r||v.muted||v.volume===0)?'':'<b>'+r[2]+'</b>'+r[3];m.setAttribute('aria-pressed',v.muted)}
+m.onclick=()=>v.muted=!v.muted;v.ontimeupdate=show;v.onvolumechange=show;v.onseeked=show;
+$('focus').onclick=()=>seek(12.45);document.querySelectorAll('[data-s]').forEach(btn=>btn.onclick=()=>seek(+btn.dataset.s))
+</script></html>
