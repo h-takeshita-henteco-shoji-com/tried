@@ -1,0 +1,26 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>越後屋 ｜ 7つの声を聴き比べる</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:24px 3%;background:#10191e;color:#fcf3e4;font:16px/1.55 system-ui}small,a{color:#edc683}small{letter-spacing:.15em}h1{font:600 28px YuMincho,serif;margin:6px 0 16px}nav,footer,header,.player,.row{display:flex;align-items:center;gap:10px}header{justify-content:space-between}nav,footer,header{flex-wrap:wrap}button,select{background:#20313c;color:inherit;font:inherit;border:1px solid #49606b;padding:8px 14px;border-radius:6px;cursor:pointer}button:hover{border-color:#efc582}button.active,#all{color:#10191e;background:#efc582}blockquote{font:600 20px/1.6 YuMincho,serif;margin:16px 0;border-left:3px solid #efc582;padding:4px 16px}.player{padding:10px;background:#15242c;position:sticky;top:0;flex-wrap:wrap;z-index:2}audio{height:36px;flex:1;min-width:190px}#title{font-size:14px;min-width:180px}.row{border-bottom:1px solid #314650;padding:10px 6px;display:grid;grid-template-columns:2fr 1.9fr 1fr 56px}.row.on{background:#253a44}.row button{text-align:left}.row span,footer{font-size:14px;color:#bdcdd3}.row a{text-align:center;font-size:14px}footer{margin:15px 0}#all{font-weight:600}.row .meter{height:8px;border-radius:4px;background:#334953;overflow:hidden}.meter i{display:block;height:100%;background:#c8a56d}.on .meter i{background:#87dec4}.timing{display:flex;align-items:center;gap:8px}.timing div{flex:1}
+@media(max-width:720px){body{padding:12px}h1{font-size:24px}button,select{padding:7px;font-size:14px}.row{grid-template-columns:1fr auto 40px;gap:4px}.row>span:nth-child(2),.meter{display:none}.player{gap:6px}#title{min-width:0}audio{flex-basis:100%}nav{gap:6px}blockquote{font-size:18px}}
+</style>
+<header><div><small>越後屋　／　音声比較　01</small><h1>7つの声を聴き比べる</h1></div><a href="all.mp3">全28本をまとめて聴く ↗</a></header>
+<nav></nav><blockquote></blockquote>
+<div class="player"><button id="all">▶ 7本を順に聴く</button><button id="stop">停止</button><span id="title"></span><audio controls preload="none"></audio></div>
+<main></main>
+<footer>横棒は音声の長さを示します。各モデル名から個別に再生できます。<a href="results.md">声の設定と所感</a></footer>
+<script>
+const {names,voices,texts,seconds}={"names": ["Eleven v4", "Eleven v3 Dialogue", "Gemini 3.8 Flash TTS", "MiniMax Speech 2.8 HD", "Qwen3-TTS 1.7B", "Kotoba TTS v2", "Kokoro Japanese"], "voices": [["Liam", "Sarah", "George", "Brian"], ["Liam", "Sarah", "George", "Brian"], ["Puck", "Kore", "Charon", "Iapetus"], ["Japanese_GentleButler", "Japanese_DependableWoman", "Japanese_IntellectualSenior", "Japanese_GentleButler"], ["Ryan", "Ono_Anna", "Uncle_Fu", "Aiden"], ["male-01", "female-01", "male-01", "female-01"], ["jm_kumo", "jf_alpha", "jm_kumo", "jf_tebukuro"]], "texts": ["ほら、お天道様にかざすと、いい色でしょう。", "あの子、この色に目がなくってねえ。", "なぜ、同じ値で売らぬのじゃ。", "およそ三百五十年前の江戸では、同じ店で、同じ布を買っても、値切る腕で値段が変わることがありました。"], "seconds": [[3.317551020408163, 2.4293877551020406, 3.33, 4.00546485260771, 3.65687074829932, 2.96, 3.8750113378684805], [3.3959183673469386, 2.690612244897959, 2.8, 2.600657596371882, 4.777959183673469, 2.96, 3.025011337868481], [2.5861224489795918, 2.1942857142857144, 1.97, 2.600657596371882, 2.53687074829932, 2.08, 2.8750113378684805], [8.202448979591837, 8.672653061224489, 8.83045351473923, 8.185079365079366, 7.976870748299319, 8.24, 10.52501133786848]]};
+const $=s=>document.querySelector(s),audio=$('audio'),roles=['店員の呼びかけ','おきぬの返事','驚きと疑問','語り'];
+let scene=0,index=-1,chain=false;
+function file(i){return 'audio/'+(i+1)+'-'+(scene+1)+'.mp3'}
+function stop(){audio.pause();chain=false;index=-1;audio.removeAttribute('src');audio.load();$('#title').textContent='';document.querySelectorAll('.row').forEach(x=>x.classList.remove('on'))}
+function play(i,next){index=i;chain=next;audio.src=file(i);$('#title').textContent=names[i];document.querySelectorAll('.row').forEach((x,k)=>x.classList.toggle('on',k===i));audio.play().catch(e=>{if(e.name!=='AbortError')$('#title').textContent='再生ボタンを押してください'})}
+function show(j){stop();scene=j;document.querySelectorAll('nav button').forEach((x,k)=>x.classList.toggle('active',k===j));$('blockquote').textContent=texts[j];$('main').innerHTML='';names.forEach((name,i)=>{
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML='<button>▶ '+name+'</button><span>'+voices[i][j]+'</span><span class="timing"><div class="meter"><i style="width:'+100*seconds[j][i]/Math.max(...seconds[j])+'%"></i></div>'+seconds[j][i].toFixed(1)+'秒</span><a download href="'+file(i)+'">保存</a>';
+ row.querySelector('button').onclick=()=>play(i,false);$('main').append(row)
+})}
+roles.forEach((r,j)=>{let b=document.createElement('button');b.textContent=(j+1)+'　'+r;b.onclick=()=>show(j);$('nav').append(b)});
+$('#all').onclick=()=>play(0,true);$('#stop').onclick=stop;audio.onended=()=>{if(chain&&index<6)play(index+1,true);else stop()};show(0)
+</script></html>

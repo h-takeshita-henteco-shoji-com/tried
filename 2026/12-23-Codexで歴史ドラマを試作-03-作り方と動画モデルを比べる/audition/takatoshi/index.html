@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三井高利の声 ｜ 声のオーディション</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:28px 4%;background:#111c22;color:#fcf4e5;font:16px/1.55 system-ui}h1,h2,blockquote{font-family:YuMincho,serif;margin:5px 0}small,a{color:#edc683}h1{font-size:30px}h2{font-size:21px}blockquote{font-size:clamp(17px,2.5vw,22px);background:#1b2a31;padding:15px;border-left:3px solid #edc683;margin:18px 0}header,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}button{background:#20313c;color:inherit;font:inherit;border:1px solid #536772;padding:7px 12px;border-radius:6px;cursor:pointer}button:hover{border-color:#edc683}#start{color:#111c22;background:#edc683;font-weight:600}p,span{color:#bbccd3;font-size:14px}article{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:10px;background:#1a2b33;padding:12px 16px;border-radius:9px;border:1px solid transparent;margin:10px 0}article.on{border-color:#edc683}audio{width:100%;height:40px}footer{margin:18px 0;font-size:14px}.test{margin-top:26px}article b,article span{display:block}@media(max-width:680px){article{grid-template-columns:1fr}body{padding:15px}}
+</style>
+<header><div><small>越後屋　／　第4場　　fal.ai</small><h1>三井高利の声</h1></div><section><button id="start">▶ 4本を順に聴く</button><button id="stop">停止</button></section></header>
+<blockquote>「同じ品物じゃぞ。なぜ、買う人によって値が違うのじゃ。」</blockquote>
+<article><div><b>Bill　以前の候補</b><span>Eleven v3 Dialogue</span></div><audio controls preload="metadata" src="../assets/06-Bill.mp3"></audio></article>
+<article><div><b>第1案　重みのある低音</b><span>Qwen3　／　かすれた声で静かに問う</span></div><audio controls preload="metadata" src="design-1.mp3"></audio></article>
+<article><div><b>第2案　穏やかな主人</b><span>Qwen3　／　答えを待つ間を長めに取る</span></div><audio controls preload="metadata" src="design-2.mp3"></audio></article>
+<article><div><b>第3案　歯切れのよい商人</b><span>Qwen3　／　明るく、はっきり言い切る</span></div><audio controls preload="metadata" src="design-3.mp3"></audio></article>
+<div class="test"><h2>第2案で別の台詞を試す</h2>
+<p>最初の声から特徴を取り出し、同じ役の別の台詞に使いました。声の高さと語尾を聴き比べてください。</p>
+<article><div><b>一つ売って儲けが減るなら、二つ、三つと売ればよい。</b></div><audio controls preload="metadata" src="second.mp3"></audio></article></div>
+<footer><a href="transfer/index.html">第2案をほかのモデルで試す →</a><a href="../index.html">配役画面へ</a> <span>既存の選択は変えていません。</span></footer>
+<script>
+const clips=Array.from(document.querySelectorAll('audio'));let chain=false,expected=-1;
+function stop(){chain=false;expected=-1;clips.forEach(c=>{c.pause();c.currentTime=0})}
+function next(i){expected=i;clips[i].currentTime=0;clips[i].play()}
+clips.forEach((c,i)=>{
+ c.onplay=()=>{if(i!==expected)chain=false;clips.forEach(v=>{if(c!==v)v.pause();v.parentNode.classList.toggle('on',c===v)})};
+ c.onpause=()=>c.parentNode.classList.remove('on');
+ c.onended=()=>{if(chain&&i<3)next(i+1);else chain=false};
+});
+document.querySelector('#start').onclick=()=>{stop();chain=true;next(0)};
+document.querySelector('#stop').onclick=stop;
+</script></html>

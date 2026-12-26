@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Bill",
+      "text": "[thoughtful] せいきち。わしらは、何か悪いことをしたか？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[nervous] いえ、滅相もございません。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[warmly] 客は喜んでおるか？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[excited] それはもうっ！ [laughs softly] 大変な評判でございます！"
+    }
+  ],
+  "language_code": "ja"
+}

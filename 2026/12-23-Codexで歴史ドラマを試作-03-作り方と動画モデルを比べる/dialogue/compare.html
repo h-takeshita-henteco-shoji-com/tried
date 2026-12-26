@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>越後屋 ｜ 第2場の掛け合い</title>
+<style>
+*{box-sizing:border-box}body{background:#111b20;color:#f7edda;margin:auto;max-width:920px;padding:26px 4%;font:16px/1.6 system-ui}small,a{color:#ecc383}small{letter-spacing:.17em}h1{font:600 30px YuMincho,serif;margin:6px 0 18px}p{margin:6px 0}p b{display:inline-block;min-width:74px;color:#eac283}p+p b{color:#88d6ce}nav,header,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}nav{margin:20px 0 12px}button{background:#22333c;border:1px solid #536574;border-radius:6px;padding:8px 13px;color:inherit;font:inherit;cursor:pointer}button:hover,#seq{background:#efc886;color:#111b20}article{padding:14px 16px;background:#1a2b33;border:1px solid transparent;border-radius:10px;margin:10px 0}article.on{border-color:#edc280}header b{font-size:18px;margin-right:auto}span,footer{color:#c3d1d3;font-size:14px}svg{display:block;width:100%;height:56px;margin:6px 0}audio{height:34px;width:100%;display:block}footer{margin-top:12px}a{font-size:14px}#stop{margin-right:auto}i{font-style:normal;color:#edc280}
+</style>
+<small>越後屋　／　音声比較　02</small><h1>呉服店での掛け合い</h1>
+<p><b>店の者</b>お嬢さんの晴れ着で？　ほら、お天道様にかざすと、いい色でしょう。</p>
+<p><b>おきぬ</b>あの子、この色に目がなくってねえ。これだけありゃ、袖も長めに取れるね。</p>
+<nav><button id="seq">▶ v4 → v3 を聴く</button><button id="stop">停止</button><a href="audio/both.mp3" download>2本まとめて保存</a></nav>
+<main></main>
+<footer>波形の灰色の帯は、店の者からおきぬに交代する間です。<br>店の者は Liam、おきぬは Sarah。3本目は2本目の間を0.52秒短くしたものです。</footer>
+<script src="waves.js"></script>
+<script>
+const rows=[['Eleven v4','別々に生成して接続','v4',4.87,5.20],['Eleven v3 Dialogue','二人分を一度に生成','v3',4.56,5.40],['Eleven v3 Dialogue','間を短く編集','v3-short',4.56,4.88]];
+let chain=false;
+const players=rows.map(([name,how,id,x,y],i)=>{
+const a=document.createElement('article');
+let bars=waves[i].map((amp,k)=>{let h=24*Math.sqrt(amp/32768);return '<path stroke="'+(k*.03<x?'#eac283':'#88d6ce')+'" d="M'+k+' '+(27-h)+'v'+(2*h)+'"/>'}).join('');
+a.innerHTML='<header><b>'+name+'</b><span>'+how+'　｜　返事まで約'+(y-x).toFixed(2)+'秒</span><button>交代部分を聴く</button></header><svg aria-hidden="true" viewBox="0 0 390 54" preserveAspectRatio="none"><rect x="'+x/.03+'" width="'+(y-x)/.03+'" height="54" fill="#47565e"/>'+bars+'<path stroke="white" d="M0 0V54"/></svg><audio controls preload="auto" src="audio/'+id+'.mp3"></audio>';
+document.querySelector('main').append(a);
+const v=a.querySelector('audio');
+v.onplay=()=>{players.forEach(w=>{if(w!==v)w.pause();w.closest('article').classList.toggle('on',v===w)});if(i!==0)chain=false};
+v.ontimeupdate=()=>a.querySelector('svg').lastElementChild.setAttribute('transform','translate('+v.currentTime/.03+' 0)');
+v.onended=()=>{a.classList.remove('on');if(i===0&&chain){players[1].currentTime=0;players[1].play()}};
+a.querySelector('button').onclick=()=>{chain=false;v.currentTime=x-1.3;v.play()};
+return v});
+document.querySelector('#seq').onclick=()=>{chain=true;players[0].currentTime=0;players[0].play()};
+document.querySelector('#stop').onclick=()=>{chain=false;players.forEach(v=>{v.pause();v.currentTime=0;v.parentElement.classList.remove('on')})};
+</script></html>

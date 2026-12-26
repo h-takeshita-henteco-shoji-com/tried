@@ -1,0 +1,11 @@
+比較する台詞
+
+「ほら、お天道様にかざすと、いい色でしょう。」
+
+読みをそろえるため、台詞はひらがなで指定した。
+清吉が反物を顎より下で持ち、最後に客へ微笑む。
+口元が見えるようにし、客の声や字幕、音楽は入れない。
+
+4モデルに送った英文
+
+One continuous six-second locked medium close-up. Same fictional adult male Japanese textile clerk, gray kimono, topknot and Edo-period shop as in the image. A customer is offscreen left. The clerk himself speaks exactly one line in natural Japanese, in a warm, understated young male voice. Start at 0.5 seconds and finish by 5.5 seconds. He says: 「ほら、おてんとうさまにかざすと、いいいろでしょう。」 He lifts a narrow length of indigo silk with both hands toward the daylight on the left as he speaks. Keep the cloth below his chin. He looks back at the customer with a gentle smile on the last words. His mouth is clearly visible throughout and articulates the Japanese syllables in sync. No other visible people, no other voices, no music, no subtitles, no text, no cuts.

@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Alice",
+      "text": "[confident] いい藍だねえ。あたしにも、そちらさんと同じだけおくれよ。[playful] 二人分いっぺんに切るんだ。ちっとは負けとくれ。"
+    },
+    {
+      "voice": "Will",
+      "text": "[warmly] そいつはご勘弁を。同じたんものから、同じだけ。[reassuring] おねも、お二人おんなじでございます。"
+    },
+    {
+      "voice": "Alice",
+      "text": "[surprised] おやまあ！ [amused] そいつじゃ、あたしの出る幕がないねえ。"
+    },
+    {
+      "voice": "Matilda",
+      "text": "[relieved] じゃ、あたしも。[happily] これで頼むよ。"
+    }
+  ],
+  "language_code": "ja"
+}

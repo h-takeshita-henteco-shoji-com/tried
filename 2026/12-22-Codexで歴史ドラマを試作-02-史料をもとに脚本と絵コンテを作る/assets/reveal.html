@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>越後屋の、その後｜文字演出の試写</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c111b;color:#f8edda;display:grid;place-items:center;min-height:100dvh;font:14px system-ui}main{width:min(96vw,140vh,1180px)}
+svg{width:100%;display:block;background:radial-gradient(ellipse at center,#1d3757,#0c1e38);fill:#fff6e4;font:132px "YuKyokasho","Yu Kyokasho","Hiragino Mincho ProN","Yu Mincho",serif;text-anchor:middle}
+footer{display:flex;align-items:center;gap:14px;padding:16px 0}button{color:inherit;background:transparent;border:1px solid #998669;border-radius:5px;padding:8px 12px;cursor:pointer}input{flex:1;min-width:30px;accent-color:#e4bf8c}output{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<svg viewBox="0 0 1280 720" role="img" aria-label="三井と越後屋の最初の文字が中央で一つの店名になる">
+<text id="a" x="248" y="408">三</text><text id="b" x="392" y="408">井</text>
+<text id="c" x="744" y="408">越</text><text id="d" x="888" y="408">後</text><text id="e" x="1032" y="408">屋</text>
+</svg>
+<footer><button id="toggle">再生</button><input aria-label="再生位置" type="range" id="seek" min="0" max="7" step=".01" value="0"><output id="timer">9:35.0</output><span>無音</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), btn=el('toggle'),bar=el('seek');
+let t=0, start=0, frame=0;
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function show(v){
+ t=Math.min(v,7);bar.value=t;
+ el('timer').textContent='9:'+(35+t).toFixed(1);
+ el('b').style.opacity=1-ease((t-1.1)/.75);
+ for(const id of ['d','e'])el(id).style.opacity=1-ease((t-2.9)/.9);
+ const k=ease((t-4)/1.1);
+ el('a').setAttribute('x',248+320*k);el('c').setAttribute('x',744-32*k);
+}
+function pause(){cancelAnimationFrame(frame);frame=0;btn.textContent=t>=7?'もう一度':'再生'}
+function tick(now){show(Math.max(0,(now-start)/1000));if(t>=7)pause();else frame=requestAnimationFrame(tick)}
+btn.onclick=()=>{if(frame)return pause();if(t>=7)show(0);start=performance.now()-t*1000;btn.textContent='停止';frame=requestAnimationFrame(tick)};
+bar.oninput=()=>{show(+bar.value);pause()};
+show(0)
+</script></html>

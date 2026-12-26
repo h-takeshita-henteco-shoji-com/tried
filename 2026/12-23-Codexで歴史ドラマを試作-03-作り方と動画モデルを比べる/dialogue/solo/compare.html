@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>越後屋 ｜ 口の動きと台詞を聴き比べる</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:14px 2%;background:#10191e;color:#fcf3e4;font:15px/1.55 system-ui}small,a{color:#edc683}small{letter-spacing:.15em}h1{font:600 clamp(17px,2.1vw,25px) YuMincho,serif;margin:6px 0}nav,footer,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}nav{margin:7px 0}button,select{background:#20313c;color:inherit;font:inherit;border:1px solid #49606b;padding:6px 11px;border-radius:6px;cursor:pointer}button:hover{border-color:#efc582}button.active{color:#10191e;background:#efc582}video{display:block;width:100%;max-height:calc(100vh - 212px);min-height:200px;background:#080d10}footer{margin-top:10px;font-size:14px;color:#bfcfd3}output{font-variant-numeric:tabular-nums;color:#ffe2ac}#bar{flex:1;accent-color:#e7b466}a{margin-right:6px}section{margin-top:8px}p{margin:5px 0}
+</style>
+<header><div><small>越後屋　／　音声からの映像化　02</small><h1>「お嬢さんの晴れ着で？　ほら、お天道様にかざすと、いい色でしょう。」</h1></div></header>
+<nav><button data-src="four.mp4" class="active">4分割</button><button data-src="mouth.mp4">口元を拡大</button><button data-at="0">▶ 冒頭</button><button data-at="1.55">▶ ほら</button><button data-at="3.6">▶ いい色</button><select aria-label="再生速度"><option value="1">通常速度</option><option value=".5">半速</option><option value=".25">1/4 倍速</option></select><label><input type="checkbox" id="loop">繰り返す</label></nav>
+<video src="four.mp4" controls playsinline preload="auto"></video>
+<nav><button id="prev">−1コマ</button><input type="range" id="bar" min="0" max="5" step=".001" value="0" aria-label="再生位置"><output>0.00 秒</output><button id="next">＋1コマ</button></nav>
+<footer>元の動画　<a href="assets/minimax.mp4">MiniMax H3 Max</a><a href="assets/omni.mp4">OmniHuman V2</a><a href="assets/ltx.mp4">LTX 2.3</a><a href="assets/kling.mp4">Kling Avatar V2 Standard</a><a href="assets/line.wav">共通の声</a></footer>
+<script>
+const $=s=>document.querySelector(s),v=$('video'),bar=$('#bar');
+function seek(t){v.pause();v.currentTime=Math.max(0,Math.min(5,t))}
+bar.oninput=()=>seek(+bar.value);
+$('#prev').onclick=()=>seek((Math.round(v.currentTime*30)-1)/30);
+$('#next').onclick=()=>seek((Math.round(v.currentTime*30)+1)/30);
+$('select').onchange=()=>v.playbackRate=+$('select').value;
+$('#loop').onchange=()=>v.loop=$('#loop').checked;
+function tick(){bar.value=v.currentTime;$('output').value=v.currentTime.toFixed(2)+' 秒';requestAnimationFrame(tick)}tick();
+document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{seek(+b.dataset.at);v.play()});
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{
+const t=v.currentTime,r=!v.paused;
+document.querySelectorAll('[data-src]').forEach(z=>z.classList.toggle('active',z===b));v.src=b.dataset.src;v.currentTime=t;v.playbackRate=+$('select').value;if(r)v.play()
+})
+</script></html>

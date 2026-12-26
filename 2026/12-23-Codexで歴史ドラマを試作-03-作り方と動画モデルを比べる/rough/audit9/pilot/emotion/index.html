@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>清吉の笑顔｜三つの演技を比較</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1050px;background:#0b1d26;color:#f8f0dc;font:16px/1.65 -apple-system,sans-serif;padding:18px}header,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}a,small,b{color:#edc684}h1{margin:12px 0 8px;font:500 clamp(25px,4vw,37px) serif}p{margin:8px 0 16px}button{background:#193441;border:1px solid #3f606c;color:inherit;padding:8px 14px;font:inherit;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#edc684;color:#122631}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{text-align:left}video{display:block;width:100%;max-height:55vh;background:#040d11;margin:12px 0 6px;aspect-ratio:16/9}#words{text-align:center;min-height:2.2em;font-size:18px}section{border-top:1px solid #38505b;padding-top:15px;margin-top:16px}#help{font-size:14px;color:#aec5cd}#trial{display:flex;gap:16px;flex-wrap:wrap}button:disabled{opacity:.6} @media(max-width:620px){body{padding:10px}button{font-size:14px;padding:7px}nav button{text-align:center}nav span{display:block}#words{font-size:15px;min-height:3.6em}.controls{justify-content:start}}
+</style>
+<header><small>第6場　／　演技の比較　12秒</small><a href="../index.html">第9版との比較へ</a></header>
+<h1>「それはもう、大変な評判でございます」</h1>
+<p>清吉が恐縮していた顔から、客の評判を思い出して笑うまでを見比べます。</p>
+<nav id="tabs"><button data-key="A">A　<span>前の試作</span></button><button data-key="B">B　<span>演技を変更</span></button><button data-key="C" aria-pressed="true">C　<span>演技と声を変更</span></button></nav>
+<video id="v" controls playsinline preload="auto" src="C.mp4"></video>
+<div id="words"></div>
+<div class="controls"><button id="last">▶ 最後の問答から</button><button id="begin">▶ 最初から</button><button id="repeat" aria-pressed="false">問答を繰り返す</button><button id="mute" aria-pressed="false">無音で見る</button></div>
+<p id="help">A・B・Cを押すと同じ時刻から切り替わります。無音にすると台詞も隠れます。</p>
+<p id="note"></p>
+<section><b>比較するときの着眼点</b><p>初めにBを無音で見て、右の清吉の表情がいつ変わるかを確認します。次にBとCを音声付きで比べて、最後の声の弾み方を聞き比べます。</p>
+<p>Aは高利の二つ目の問いでも清吉が口を動かす前回の試作です。BとCでは話者ごとに口の動きを合わせています。演技と口を合わせる方式がともに変わるため、AとBの差には両方の影響があります。</p>
+<div id="trial"><a href="../pair.mp4">Aを開く</a><a href="B.mp4">Bを開く</a><a href="C.mp4">Cを開く</a><a href="README.md">検証記録</a></div></section>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),tabs=[...document.querySelectorAll('[data-key]')],files={A:'../pair.mp4',B:'B.mp4',C:'C.mp4'},notes={A:'A　原画と元の会話を一度に渡した試作です。',B:'B　新しい演技に元の声を合わせました。',C:'C　Bと同じ演技に、同じ配役で録り直した声を合わせました。'}
+function playNow(){v.play().catch(e=>{if(e.name!=='AbortError')$('help').textContent='映像の再生ボタンを押してください。'})}
+let key='C',repeat=false
+$('note').textContent=notes.C
+for(const t of tabs)t.onclick=()=>{const s=v.ended?0:v.currentTime,playing=!v.paused,rate=v.playbackRate;key=t.dataset.key;tabs.forEach(x=>x.setAttribute('aria-pressed',t===x));$('note').textContent=notes[key];v.pause();v.src=files[key];v.onloadedmetadata=()=>{v.currentTime=s;v.playbackRate=rate;if(playing)playNow()}}
+$('last').onclick=()=>{v.currentTime=6.55;playNow()}
+$('begin').onclick=()=>{v.currentTime=0;playNow()}
+$('repeat').onclick=()=>{repeat=!repeat;$('repeat').setAttribute('aria-pressed',repeat);if(repeat)$('last').click()}
+v.onended=()=>{if(repeat)$('last').click()}
+$('mute').onclick=()=>v.muted=!v.muted
+function show(){const s=v.currentTime;const row=[[0,4.48,'高利　清吉。わしらは、何か悪いことをしたか？'],[4.48,6.83,'清吉　いえ、滅相もございません。'],[6.83,8.93,'高利　客は喜んでおるか？'],[8.93,11.86,'清吉　それはもう、大変な評判でございます。']].find(([a,b])=>s>=a&&s<b);$('words').textContent=!row||v.muted||!v.volume?'':row[2];$('mute').setAttribute('aria-pressed',v.muted)}
+v.ontimeupdate=show;v.onvolumechange=show
+</script></html>

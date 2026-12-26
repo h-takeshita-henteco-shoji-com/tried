@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Bill",
+      "text": "[reassuring] ならば、なにゆえ商いを変えねばならん？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[hesitant] しかし、このままでは……。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[confident] たかとみが、するがちょうに良い場所を見つけたそうじゃ。"
+    },
+    {
+      "voice": "Chris",
+      "text": "[surprised] では、店を移されるので？"
+    }
+  ],
+  "language_code": "ja"
+}

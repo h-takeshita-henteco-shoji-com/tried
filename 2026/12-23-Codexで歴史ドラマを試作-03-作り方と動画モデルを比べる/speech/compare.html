@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反物を薦める清吉｜声の比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px;color:#f5ebd5;background:#10191e;font:16px/1.5 system-ui;max-width:1250px}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}small,a{color:#efd19e}h1{font:600 clamp(18px,2vw,27px) YuMincho,serif;margin:6px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px auto;max-width:max(800px,calc((100vh - 235px)*1.778))}video{width:100%;display:block;background:black;aspect-ratio:16/9}article{background:#203139;border-radius:7px;overflow:hidden;border:2px solid transparent}article.on{border-color:#f3c683}button{color:inherit;background:#213139;border:1px solid #51616a;font:inherit;border-radius:6px;padding:7px 13px;cursor:pointer}button:first-child,button:hover{color:#10191e;background:#f3c683}article button:first-child{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;color:inherit;border:none;font-size:15px}article button:hover{color:#f3c683}footer{font-size:14px;color:#c8d2d4}@media(max-width:740px){main{grid-template-columns:1fr}body{padding:10px}}
+</style>
+<header><div><small>越後屋　／　映像比較　03　　日本語の台詞</small><h1>「ほら、お天道様にかざすと、いい色でしょう。」</h1></div>
+<nav><button id="all">▶ 順に聴く</button><button id="stop">停止</button><button id="speed">半速</button></nav></header>
+<main></main>
+<footer>各映像の名前を押すと、その1本だけ再生します。<a href="mouth.mp4">口元の比較（左が元、右が調整後）</a><a href="assets/A.mp4">MiniMaxの元映像（無音）</a><a href="prompt.txt">共通の指示文</a><a href="../four.mp4">前回の比較</a></footer>
+<script>
+const models=[['B','Wan 3.0'],['H','Kling V4'],['E','Grok Imagine 1.5'],['S','MiniMax Hailuo 2.3']];
+const $=s=>document.querySelector(s);
+let seq=false,rate=1;
+const vs=models.map(([t,name],i)=>{
+ const card=document.createElement('article');
+ card.innerHTML='<button>▶ '+name+'<small>'+(t==='S'?'Grokの声を後付け':'同時生成')+'</small></button><video playsinline preload="auto" controls src="assets/'+t+'.mp4"></video>';
+ $('main').append(card);
+ const v=card.querySelector('video');
+ card.querySelector('button').onclick=()=>play(i,false);
+ v.onplay=()=>{vs.forEach(w=>{if(w!==v)w.pause();w.parentNode.classList.toggle('on',w===v)});v.playbackRate=rate};
+ v.onended=()=>{card.classList.remove('on');if(seq&&i<3)play(i+1,true);else seq=false};
+ return v;
+});
+function play(i,chain){seq=chain;vs[i].currentTime=0;vs[i].play();if(innerWidth<740)vs[i].scrollIntoView({block:'center'})}
+$('#all').onclick=()=>play(0,true);
+$('#stop').onclick=()=>{seq=false;vs.forEach(v=>v.pause())};
+$('#speed').onclick=e=>{rate=rate===1?.5:1;vs.forEach(v=>v.playbackRate=rate);e.target.textContent=rate===1?'半速':'通常速度'}
+</script></html>

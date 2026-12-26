@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Bill",
+      "text": "[curious] では、ねぎらぬ客には？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[confident] じゅうもんめでございます。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[skeptical] おかしいとは思わぬか？"
+    },
+    {
+      "voice": "Chris",
+      "text": "[confused] はて、何がでございましょう。"
+    }
+  ],
+  "language_code": "ja"
+}

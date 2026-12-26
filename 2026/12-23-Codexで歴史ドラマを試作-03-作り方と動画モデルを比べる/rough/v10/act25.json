@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "voice": "Bill",
+      "text": "[incredulous] 同じしなものじゃぞ。なぜ、買う人によってねが違うのじゃ。"
+    },
+    {
+      "voice": "Chris",
+      "text": "[hesitant] それは……商いとは、そういうものでございますから。"
+    },
+    {
+      "voice": "Bill",
+      "text": "[warmly] はちもんめで売れるものなら、初めからはちもんめで売ればよいではないか。"
+    }
+  ],
+  "language_code": "ja"
+}

@@ -1,0 +1,21 @@
+{
+  "inputs": [
+    {
+      "voice": "Will",
+      "text": "[urgent] わかだんな！ またでございます！"
+    },
+    {
+      "voice": "Eric",
+      "text": "[concerned] 今度は何だ？"
+    },
+    {
+      "voice": "Will",
+      "text": "[embarrassed] 隣の店が、うちの台所に向けてかわやをこしらえまして……"
+    },
+    {
+      "voice": "Eric",
+      "text": "[shocked] なんと、そこまでやるか……。"
+    }
+  ],
+  "language_code": "ja"
+}
