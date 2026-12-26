@@ -76,6 +76,9 @@ def read(path, uv, sides=(-1, 1), unit=None):
             r = r[good]
             if len(r) < 3:
                 continue
+            cx, cy, rr = float(np.median(r[:, 1])), float(r[r[:, 2] >= np.quantile(r[:, 2], 0.7), 0].mean()), float(np.quantile(r[:, 2], 0.8) / 2)
+            # 黒目の色をまつげの線と数えない。上まぶたの線が黒目に重なる所は残す
+            out["lash"][((xx - cx) ** 2 + (yy - cy) ** 2 < (rr * 1.05) ** 2) & (yy > cy - rr * 0.45)] = 0
             out["iris"][s] = (float(np.median(r[:, 1])), float(r[r[:, 2] >= np.quantile(r[:, 2], 0.7), 0].mean()), float(np.quantile(r[:, 2], 0.8) / 2), float(np.quantile(e[:, 0], 0.98) - np.quantile(e[:, 0], 0.02)))
     # 唇: 口のまわりの帯の中で、肌より赤みが強いか暗い所
     m = uv[LIP]

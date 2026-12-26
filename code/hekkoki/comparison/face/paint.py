@@ -17,6 +17,8 @@ import features
 import fit_photo as P
 from head import MEAN, QUADS, SKIN, g, normals, shape
 
+FAMILY = sys.argv[5] if len(sys.argv) > 5 else "gnm"
+
 F = 2070
 N = 4096
 CLAY, HAIR = np.array([0.68, 0.38, 0.234]), np.array([0.019, 0.011, 0.012])
@@ -28,10 +30,51 @@ linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.
 encode = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - 0.055)
 
 obs = P.observe(ref, ["front", "side"], 5)
-h = P.fit(obs, F, skull=0.008)
-np.save(out / "shape.npy", h["z"])
-neutral = shape(h["z"])
-posed = neutral + np.tensordot(h["e"], P.EXPR, 1)
+if FAMILY == "gnm":
+    h = P.fit(obs, F, skull=0.008)
+    np.save(out / "shape.npy", h["z"])
+    neutral = shape(h["z"])
+    posed = neutral + np.tensordot(h["e"], P.EXPR, 1)
+    TEX = np.asarray(g.quad_uvs, float)
+    EARS, EYES = g.vertex_group_mask("ears"), g.vertex_group_mask("eyes")
+    PUPILS = {s: g.vertex_group_mask("pupils") & (np.sign(MEAN[:, 0]) == s) for s in (-1, 1)}
+    pupil_at = lambda v, s: v[PUPILS[s]].mean(0)
+else:  # MakeHuman。点の番号は頭の部分だけに詰め直して使う
+    import fit_any
+
+    model = fit_any.load("mh")
+    h = fit_any.fit(model, obs, prior=0.01, prior_face=0.03)
+    np.savez(out / "shape.npz", z=h["z"] * 0.5, e=h["e"])
+    count0 = len(model.ids)
+    MEAN = model.mean[:count0]
+    neutral = MEAN + np.tensordot(h["z"], model.basis, 1)[:count0]
+    posed = neutral + np.tensordot(h["e"], model.expr, 1)[:count0]
+    raw = np.load(fit_any.CACHE / "mh.npz")
+    back = np.full(len(raw["mean"]), -1)
+    back[model.ids] = np.arange(count0)
+    use = (back[raw["quads"]] >= 0).all(1)
+    QUADS, TEX = back[raw["quads"][use]], raw["uv"][use]
+    SKIN, EYES = np.ones(count0, bool), np.zeros(count0, bool)
+    EARS = np.zeros(count0, bool)
+    for n, move in zip(raw["ident_names"], raw["ident"]):
+        if n.startswith("ears/") and "scale" in n and n.endswith("incr"):
+            size0 = np.linalg.norm(move[model.ids], axis=1)
+            EARS |= size0 > 0.4 * size0.max()
+    EARS |= cKDTree(MEAN[EARS]).query(MEAN)[0] < 0.009
+    # 目を閉じると大きく伸びる面。まつげの線を写すと、閉じた目に黒く広がる
+    shut = sum(raw["expr"][list(raw["names"]).index(f"eye-{s}-closure")] for s in ("left", "right"))[model.ids] * model.scale
+    area = lambda v: np.linalg.norm(np.cross(v[QUADS[:, 2]] - v[QUADS[:, 0]], v[QUADS[:, 3]] - v[QUADS[:, 1]]), axis=1) + 1e-9
+    STRETCH = area(neutral + shut) / area(neutral)
+    from head import normals as _normals
+
+    MH_TRI = np.concatenate([QUADS[:, [0, 1, 2]], QUADS[:, [0, 2, 3]]])
+    normals = lambda v: _normals(v, MH_TRI)
+    eye0 = np.array(json.loads((fit_any.CACHE / "neutral/mh/camera.json").read_text())["center"])
+
+    def pupil_at(v, s):
+        at = (eye0 * [0, 1, 1] + [s * 0.029, 0, 0]) * model.scale + model.shift
+        near = np.argsort(np.linalg.norm(MEAN - at, axis=1))[:60]
+        return at + (v - MEAN)[near].mean(0)
 z = np.load(ref / "landmarks.npz")
 im, feat = features.read(ref / "hair/front.png", z["front"])
 size = {v: obs[v]["size"] for v in obs}
@@ -107,12 +150,12 @@ for view in obs:
     spots[view] = (uv, w)
     weight += w
 prob = np.where(weight > 0.02, prob / np.maximum(weight, 1e-9), 0)
-allow = (~g.vertex_group_mask("ears") & (neutral[:, 2] >= 0.20) & SKIN).astype(float)
+allow = (~EARS & (neutral[:, 2] >= 0.20) & SKIN).astype(float)
 prob *= allow
 
 # 顔の表面に貼る画像を作る
 skin_q = SKIN[QUADS].all(1)
-quads, tex_uv = QUADS[skin_q], np.asarray(g.quad_uvs, float)[skin_q]
+quads, tex_uv = QUADS[skin_q], TEX[skin_q]
 layers = {k: np.zeros(N * N) for k in ("brow", "lash", "lip", "mole", "hair", "shade")}
 count = np.zeros(N * N)
 depth = np.full((size["front"][1], size["front"][0]), 9.0)
@@ -122,8 +165,19 @@ from head import dense  # noqa: E402
 p, d = pixel(dense(posed, tri, 0.0006), "front")
 ij = p.round().astype(int).clip(0, [size["front"][0] - 1, size["front"][1] - 1])
 np.minimum.at(depth, (ij[:, 1], ij[:, 0]), d)
+if FAMILY != "gnm":  # 眼球は別の部品なので、奥行きの判定に加える。まぶたの裏に黒目の色が写るのを防ぐ
+    a, b = [x.ravel() for x in np.meshgrid(np.linspace(-1.5, 1.5, 200), np.linspace(-1.5, 1.5, 200))]
+    globe = np.stack([np.sin(a) * np.cos(b) * 0.013, -np.cos(a) * np.cos(b) * 0.013 + 0.013, np.sin(b) * 0.012], 1)
+    for s in (-1, 1):
+        q, d2 = pixel(pupil_at(posed, s) + globe * model.scale, "front")
+        ij = q.round().astype(int).clip(0, [size["front"][0] - 1, size["front"][1] - 1])
+        np.minimum.at(depth, (ij[:, 1], ij[:, 0]), d2)
 depth = ndimage.minimum_filter(depth, 3)
 steps = np.ceil(np.ptp(tex_uv, 1).max(1) * N * 1.3).astype(int).clip(2, 60)
+if FAMILY != "gnm":
+    calm_quads = (STRETCH[skin_q] < 2.2).astype(float)
+else:
+    calm_quads = np.ones(len(quads))
 for k in np.unique(steps):
     t = (np.arange(k) + 0.5) / k
     a, b = [x.ravel() for x in np.meshgrid(t, t)]
@@ -139,7 +193,7 @@ for k in np.unique(steps):
     idx = (t2[:, 1] * N).astype(int).clip(0, N - 1) * N + (t2[:, 0] * N).astype(int).clip(0, N - 1)
     np.add.at(count, idx, 1)
     for name, a2 in (("brow", feat["brow"]), ("lash", feat["lash"]), ("shade", detail * around), ("lip", lip), ("mole", mole)):
-        np.add.at(layers[name], idx, sample(a2, uv) * see)
+        np.add.at(layers[name], idx, sample(a2, uv) * see * (np.repeat(calm_quads[sel], len(w)) if name == "lash" else 1))
     np.add.at(layers["hair"], idx, hp)
 near = ndimage.distance_transform_edt(count.reshape(N, N) == 0, return_distances=False, return_indices=True)
 L = {k: (v / np.maximum(count, 1)).reshape(N, N)[near[0], near[1]] for k, v in layers.items()}
@@ -199,7 +253,7 @@ r = room2.max() / F
 knot = [0.0, float(at[1]), float(at[2]), float(r * 1.15), float(r * 1.05), float(r)]
 uv, _ = pixel(posed, "front")
 toward = (normals(posed) @ Rotation.from_rotvec(h["pose"]["front"][:3]).as_matrix().T)[:, 1] < -0.2
-raised = nn * (sample(bump, uv) * (SKIN & toward & ~g.vertex_group_mask("eyes")))[:, None]
+raised = nn * (sample(bump, uv) * (SKIN & toward & ~EYES))[:, None]
 # 白目の色: 黒目の外側で、色みの少ない明るい所と肌の明るさの比。描くときに影が重なるので、影の分(約0.6倍)を戻す
 white = []
 for s, (x, y, r2, _) in feat["iris"].items():
@@ -212,8 +266,16 @@ white = CLAY.mean() * np.mean(white, 0) / skin_rgb.mean() / 0.6
 print("白目の色", white.round(3))
 iris = {}
 for s, (x, y, r, w) in feat["iris"].items():
-    q, _ = pixel(posed[g.vertex_group_mask("pupils") & (np.sign(MEAN[:, 0]) == s)].mean(0), "front")
+    q, _ = pixel(pupil_at(posed, s), "front")
     iris[s] = [(x - q[0]) / F, -(y - q[1]) / F, r / F]
 print("黒目の半径mm", {k: round(v[2] * 1000, 2) for k, v in iris.items()}, "まげ", knot, "髪の面", len(shell_f), "厚み最大mm", (thick.max() * 1000).round(1))
+if FAMILY != "gnm":  # 体の座標と番号に戻す
+    k = model.scale
+    shell_v, quads = (shell_v - model.shift) / k, model.ids[quads]
+    knot = [*((np.array(knot[:3]) - model.shift) / k), *(np.array(knot[3:]) / k)]
+    full = np.zeros((len(raw["mean"]), 3))
+    full[model.ids] = raised / k
+    raised = full
+    iris = {s: [x / k for x in v] for s, v in iris.items()}
 np.savez_compressed(out / "extra.npz", shell_v=shell_v, shell_f=shell_f, knot=np.array(knot or [0.0] * 6), quads=quads, uv=tex_uv, raised=raised, white=white, iris=np.array([np.mean([abs(v[0]) * np.sign(v[0]) * k for k, v in iris.items()]), np.mean([v[1] for v in iris.values()]), np.mean([v[2] for v in iris.values()])]))
 (out / "result.json").write_text(json.dumps({"last": h["last"], "rounds": h["rounds"], "over_2sd": int((abs(h["z"]) > 2).sum()), "iris_mm": {str(k): v[2] * 1000 for k, v in iris.items()}, "lip": lip_rgb.tolist(), "brow": brow_rgb.tolist(), "pose": {k: v.tolist() for k, v in h["pose"].items()}}, indent=1))

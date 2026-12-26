@@ -67,6 +67,21 @@ for name, used, key, pre in [
     lip = key != "MPFB5回目"  # 唇を肌と同じ色で描いたので、範囲を読み取れない
     four.append(dict(name=name, used=used, images=[img(f"{pre}face-{a}.png", (222 - (90 if a == 90 else 0), 170, 802 - (90 if a == 90 else 0), 847)) for a in (0, 45, 90)],
                      values=[eye.get(key, "—"), r["brow_iou_front"] + "%", r["brow_iou_oblique"] + "%", r["lip_iou_front"] + "%" if lip else "—", r["lip_iou_oblique"] + "%" if lip else "—", r["brow_tilt"] + "度", r["iris_width"], r["lip_height"] if lip else "—"]))
-data = dict(one=one, two=two, three=three, four=four)
+sf = {r["name"]: r for r in csv.DictReader((A / "face/likeness-family.csv").open())}
+spf = {r["name"]: r for r in csv.DictReader((A / "face/parts-family.csv").open())}
+ef = {r["name"]: r for r in csv.DictReader((A / "face/eyes-family.csv").open())}
+five = [dict(two[0])]
+wide = lambda a: (222 - (90 if a == 90 else 0), 170, 802 - (90 if a == 90 else 0), 847)
+for name, used, key, pre in [
+    ("GNM・形だけ", "数値170個", "GNM", str(N / "F2fam-")),
+    ("MakeHuman・形だけ", "変形データ258個", "MakeHuman", str(F / "famv/MakeHuman") + "/"),
+    ("MHR・形だけ", "数値20個", "MHR", str(F / "famv/MHR") + "/"),
+]:
+    r = sf[key]
+    five.append(dict(name=name, used=used, images=[img(f"{pre}face-{a}.png", wide(a)) for a in (0, 45, 90)], values=[r[k] + "mm" for k in ("front_mm", "oblique_mm", "side_mm", "front_mouth_mm")] + ["—", "—", "—"]))
+for name, key, pre in [("GNM・部位も写した", "GNM", str(F / "parts") + "/"), ("MakeHuman・部位も写した", "MakeHuman", str(F / "parts-mh") + "/")]:
+    r, q = ef[key], spf[key]
+    five.append(dict(name=name, used="眉・唇・目元・生え際を写した", images=[img(f"{pre}face-{a}.png", wide(a)) for a in (0, 45, 90)], values=[r["front_mm"] + "mm", r["oblique_mm"] + "mm", r["side_mm"] + "mm", r["mouth_mm"] + "mm", q["brow_iou_oblique"] + "%", q["lip_iou_oblique"] + "%", r["eye_oblique"]]))
+data = dict(one=one, two=two, three=three, four=four, five=five)
 html = Path(__file__).with_name("page.html").read_text()
 (A / "face/index.html").write_text(html.replace("/*DATA*/", json.dumps(data, ensure_ascii=False)))

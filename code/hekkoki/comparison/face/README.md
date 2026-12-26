@@ -37,3 +37,10 @@ LLMが直す方法は `named.py`。比較には `angles.py` で向きを変え�
 `attach.py` の最後に `extra.npz` を渡すと、髪と画像の座標も体に移る。`draw_yome.py` で描き、`parts_score.py` で部位ごとに見本と比べる。
 
 `paint.py` の最後の2つの数は、涙袋を動かす強さと、目元の明暗を写す濃さ。採用した値は 3 と 0.8。`eye_score.py` で目元の似かたを測る。
+
+## 別の人体に同じ手順を使う(family/)
+
+`mhr_export.py` と `mh_export.py` が、MHRとMakeHumanから頭の形と表情の動きを取り出す。
+`scene.py neutral` で標準の顔を描き、`detect.py` で特徴点を読み取ると、`fit_any.py` が面の上の位置に対応させる。
+`calibrate_any.py` で抑えの強さを選び、`run_family.py` で見本に合わせる。
+MakeHumanに部位を写すときは `paint.py` の最後に `mh` を付け、`draw_mh.py` で描く。
