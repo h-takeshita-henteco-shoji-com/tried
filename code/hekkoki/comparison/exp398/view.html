@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    人物の造形を比べる | 第1回
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1440px;
+      background: #f7f5ef;
+      color: #193537;
+      font: 16px/1.6 system-ui;
+      padding: 1.5vw 3vw 4vw;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0.3em 0;
+    }
+    h1 {
+      font: 700 clamp(24px, 3vw, 36px) serif;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    header,
+    nav,
+    .row,
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    figcaption {
+      justify-content: space-between;
+    }
+    nav {
+      padding: 14px 0;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #9aa7a4;
+      background: white;
+      border-radius: 7px;
+      padding: 7px 11px;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    button.on,
+    .main {
+      color: white;
+      background: #11675a;
+      border-color: #11675a;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    figure {
+      margin: 0;
+      background: #b7bbbc;
+      min-width: 0;
+    }
+    figcaption {
+      background: #1d393c;
+      color: white;
+      padding: 7px 12px;
+    }
+    figcaption select {
+      padding: 3px 7px;
+      color: #193537;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+    img[hidden],
+    figure[hidden] {
+      display: none;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    section.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .na {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 1em;
+      text-align: center;
+    }
+    .na[hidden] {
+      display: none;
+    }
+    small,
+    #guide {
+      color: #455e60;
+    }
+    form,
+    details {
+      background: #fff;
+      border: 1px solid #d7ded9;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      margin: 9px 0;
+    }
+    #guide {
+      margin-bottom: 0.7em;
+    }
+    #marks label {
+      display: block;
+    }
+    #marks select {
+      margin: 5px 2px;
+    }
+    output {
+      font-weight: bold;
+    }
+    summary {
+      font-weight: bold;
+    }
+    #names {
+      accent-color: #11675a;
+    }
+    #refnote {
+      font-size: 14px;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #ea9237;
+    }
+    @media (max-width: 760px) {
+      body {
+        font-size: 14px;
+      }
+      section.three {
+        grid-template-columns: 1fr 1fr;
+      }
+      section.three figure:last-child {
+        grid-column: span 2;
+      }
+      figcaption {
+        padding: 5px;
+      }
+      section {
+        gap: 6px;
+      }
+      nav {
+        gap: 6px;
+      }
+      select,
+      button {
+        padding: 6px;
+      }
+      figure span {
+        font-size: 12px;
+      }
+    }
+    dialog {
+      width: min(96vw, 1440px);
+      border: 0;
+      padding: 16px;
+      background: #f7f5ef;
+      color: inherit;
+      border-radius: 12px;
+    }
+    dialog::backdrop {
+      background: #102126ac;
+    }
+    #grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    #grid figcaption {
+      font-size: 14px;
+    }
+    #grid button {
+      font-size: 14px;
+      padding: 4px 10px;
+    }
+    #grid figure {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #grid .row {
+      padding: 6px;
+      justify-content: center;
+    }
+    @media (max-width: 820px) {
+      #grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    #walk {
+      padding-bottom: 20px;
+    }
+    #walk nav {
+      gap: 8px;
+    }
+    #walk header span {
+      font-weight: 600;
+    }
+    #walk progress {
+      width: 100%;
+      accent-color: #11675a;
+      height: 10px;
+    }
+    #task {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+      gap: 24px;
+      margin-top: 14px;
+      align-items: start;
+    }
+    #task.dual {
+      grid-template-columns: minmax(0, 2.6fr) minmax(300px, 1fr);
+    }
+    #presentation {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .dual #presentation {
+      grid-template-columns: 1fr 1fr;
+    }
+    #walk form {
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    #walk select {
+      max-width: 100%;
+    }
+    #walk #single {
+      max-height: 68vh;
+    }
+    #walk small {
+      line-height: 1.5;
+    }
+    #walk textarea {
+      margin: 0;
+    }
+    #steps {
+      font-weight: bold;
+      color: #11675a;
+      letter-spacing: 0.03em;
+    }
+    #walk h1 {
+      margin: 8px 0;
+    }
+    #walk .line {
+      border-top: 1px solid #bccccc;
+      padding-top: 10px;
+    }
+    #walk .warn {
+      font-weight: bold;
+      color: #a73414;
+    }
+    #walk .row {
+      margin: 6px 0;
+    }
+    @media (max-width: 920px) {
+      #task,
+      #task.dual {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      #walk #single {
+        max-height: 45vh;
+      }
+      #walk form {
+        gap: 7px;
+      }
+      #walk figure {
+        max-width: 100%;
+      }
+    }
+  </style>
+  <main id="walk">
+    <header>
+      <span id="steps"></span>
+      <div class="row">
+        <button id="exportGuide">記録を書き出す</button
+        ><button id="skipGuide">方式間の比較を見る</button>
+      </div>
+    </header>
+    <h1 id="prompt"></h1>
+    <div class="row">
+      <label
+        >評価者の記号
+        <input id="person" size="8" maxlength="24" value="P1" required
+      /></label>
+      <button id="switchPerson">記号を切り替える</button
+      ><span id="position"></span>
+    </div>
+    <progress max="28" value="0" id="bar"></progress>
+    <div id="task">
+      <div>
+        <div id="presentation">
+          <figure>
+            <figcaption id="frameName"></figcaption>
+            <img id="single" alt="評価する人物" />
+          </figure>
+          <figure hidden id="guidePhoto">
+            <figcaption>実写の見本</figcaption>
+            <img id="sample" alt="評価用の実写" />
+          </figure>
+        </div>
+        <p id="hint"></p>
+        <div id="notice"></div>
+      </div>
+      <form id="answer">
+        <div id="firstPass">
+          <h2>最初の印象を残す</h2>
+          <p>他の人物や実写は、14枚を見終えてから表示します。</p>
+          <label
+            >この画像を見たのは
+            <select id="encounter">
+              <option value="">選択</option>
+              <option>初めて</option>
+              <option>以前にも見た</option>
+            </select></label
+          >
+          <p>
+            <label
+              >印象
+              <select id="feel">
+                <option value="">選択</option>
+                <option>自然に見える</option>
+                <option>違和感がある</option>
+                <option>判断保留</option>
+              </select></label
+            >
+          </p>
+        </div>
+        <div id="secondPass" hidden>
+          <h2>実写と見比べて採点する</h2>
+          <p>顔立ちや服の一致は問いません。</p>
+          <div class="row">
+            <label
+              >形の自然さ
+              <select id="formScore"></select></label
+            ><label
+              >写実性
+              <select id="realScore"></select
+            ></label>
+          </div>
+          <small
+            >1 欠けや崩れがある　2 すぐ人工的に見える　3
+            自然だが気になる箇所がある　4 実写に近く差は小さい　5
+            明確な違和感がない</small
+          >
+          <p>
+            <label
+              >見直す箇所
+              <select id="focus">
+                <option value="">選択</option>
+                <option>形</option>
+                <option>材質や光</option>
+                <option>両方</option>
+                <option>資料不足</option>
+                <option>特になし</option>
+                <option>原因は未特定</option>
+              </select></label
+            >
+          </p>
+        </div>
+        <label
+          >そう感じた理由・気になった場所<textarea
+            required
+            rows="3"
+            id="why"
+            placeholder="判断できない場合も理由を記入"
+          ></textarea>
+        </label>
+        <button type="submit" id="advance" class="main">記録して次へ</button>
+        <button type="button" id="backGuide">直前を取り消す</button>
+        <small
+          >記録はブラウザー内に保存します。評価者が1人の場合は個人の判断です。移動前に書き出してください。</small
+        >
+      </form>
+    </div>
+    <p id="guideStatus" role="status"></p>
+    <div id="finishGuide" hidden>
+      <p>
+        単独の印象と実写比較の記録がそろいました。次に気になる組を選び、左右を交換して確認してください。
+      </p>
+      <button class="main" id="phase3">方式間の比較へ</button
+      ><button id="lastGuide">最後の記録を取り消す</button>
+    </div>
+  </main>
+  <div id="comparison" hidden>
+    <div class="row">
+      <button id="returnGuide">単独評価に戻る</button
+      ><strong>03　方式間の比較</strong>
+    </div>
+    <header>
+      <h1>人物の造形を比べる</h1>
+      <div class="row">
+        <button id="difference">目の修正前後</button>
+        <button id="overview" class="main">7体を一覧で見る</button
+        ><label><input type="checkbox" id="names" /> 方式名を表示</label>
+      </div>
+    </header>
+    <p>
+      全7体から2体を選び、同じ向きで見比べます。服の下など、見えない部分は判定を保留してください。
+    </p>
+    <nav>
+      <select id="view" aria-label="構図">
+        <option value="face">顔 · 会話の距離</option>
+        <option value="flat">顔 · 遠近なし</option>
+        <option value="blink">顔 · 閉眼を試す</option>
+        <option value="mouth">顔 · 開口を試す</option>
+        <option value="body">全身</option>
+        <option value="turn">全身 · 一周</option>
+      </select>
+      <div id="angles" class="row"></div>
+      <button id="swap">左右を交換</button><button id="next">次の組へ</button>
+      <select id="ref" aria-label="実写の参照">
+        <option value="auto">実写 · 向きに合わせる</option>
+        <option value="">実写なし</option>
+        <optgroup label="同じ女性の実写">
+          <option value="front">顔 · 正面</option>
+          <option value="oblique">顔 · 斜め</option>
+          <option value="profile">顔 · 横</option>
+          <option value="side">顔 · 斜め横</option>
+          <option value="blink">顔 · 閉眼</option>
+          <option value="body">立ち姿 · 腕を広げる</option>
+          <option value="rest">立ち姿 · 腕を下ろす</option>
+        </optgroup>
+        <optgroup label="初回の補助資料">
+          <option value="daylight">実写 · 顔</option>
+          <option value="standing">実写 · 立ち姿</option>
+          <option value="portrait">実写 · 上半身</option>
+        </optgroup>
+      </select>
+    </nav>
+    <p id="guide"></p>
+    <section id="stage">
+      <figure>
+        <figcaption>
+          <select aria-label="左の人物" id="left"></select
+          ><span></span>
+        </figcaption>
+        <img alt="左の人物" />
+        <div class="na" hidden></div>
+      </figure>
+      <figure>
+        <figcaption>
+          <select aria-label="右の人物" id="right"></select
+          ><span></span>
+        </figcaption>
+        <img alt="右の人物" />
+        <div class="na" hidden></div>
+      </figure>
+      <figure hidden id="photo">
+        <figcaption>評価用の写真</figcaption>
+        <img alt="実写の参照画像" />
+      </figure>
+    </section>
+    <p id="refnote"></p>
+    <div id="credit" hidden>
+      <small
+        >James Varhegyi · Air Force Life Cycle Management Center ·
+        <a
+          href="https://www.dvidshub.net/video/925274/female-flight-suit-sizing-instructions"
+          >DVIDS 925274</a
+        >
+        ／
+        <a href="https://www.dvidshub.net/about/copyright">利用条件</a
+        >　映像から切り出した評価用の静止画です。<br />
+        The appearance of U.S. Department of War (DoW) visual information does
+        not imply or constitute DoW endorsement.<br />
+        The appearance of U.S. Department of Defense (DoD) visual information
+        does not imply or constitute DoD endorsement.</small
+      >
+    </div>
+    <dialog id="eyes">
+      <header>
+        <h2>目の取り付けを直した結果</h2>
+        <button id="done">閉じる</button>
+      </header>
+      <nav>
+        <select id="subject" aria-label="修正対象"></select>
+        <select id="expression" aria-label="目の状態">
+          <option value="blink">閉眼</option>
+          <option value="face">開眼</option>
+          <option value="mouth">開口</option>
+          <option value="flat">開眼 · 遠近なし</option>
+          <option value="body">全身</option>
+        </select>
+        <select id="direction" aria-label="撮影方向"></select>
+      </nav>
+      <section>
+        <figure>
+          <figcaption>修正前</figcaption>
+          <img alt="修正前の顔" />
+        </figure>
+        <figure>
+          <figcaption>修正後</figcaption>
+          <img alt="修正後の顔" />
+        </figure>
+      </section>
+      <p>
+        目を開けたときと閉じたときで、眼球の位置は同じです。まぶたが瞳を覆うか、横顔でも確認できます。
+      </p>
+    </dialog>
+    <dialog id="all">
+      <header>
+        <h2 id="heading"></h2>
+        <button id="close">閉じる</button>
+      </header>
+      <div id="grid"></div>
+    </dialog>
+    <form id="rating">
+      <header>
+        <h2>見え方を記録する</h2>
+        <output id="count"></output>
+      </header>
+      <p>
+        形は部位のつながりや欠けを、写実性は実際の人物に見えるかを評価します。
+      </p>
+      <small
+        >1 欠けや崩れがある　2 すぐに人工的だと分かる　3
+        自然だが気になる箇所がある　4 実写に近く差は小さい　5
+        明確な違和感がない</small
+      >
+      <div class="row" id="marks"></div>
+      <div class="row">
+        <label
+          >評価者の記号
+          <input required maxlength="24" id="who" size="7" placeholder="例 P1"
+        /></label>
+        <label
+          >より自然に見えるのは
+          <select id="vote">
+            <option>判断不能</option>
+            <option>同等</option>
+            <option>左</option>
+            <option>右</option>
+          </select></label
+        >
+      </div>
+      <textarea
+        id="reason"
+        required
+        rows="2"
+        placeholder="左右それぞれの理由や、判断を保留した箇所を記入してください。"
+      ></textarea>
+      <div class="row">
+        <button class="main">記録する</button
+        ><button type="button" id="undo">直前を取り消す</button
+        ><button type="button" id="save">記録を書き出す</button
+        ><span role="status" id="msg"></span>
+      </div>
+      <small
+        >記録はこのブラウザーに保存します。ファイルを移す前に書き出してください。評価者が1人なら個人の判断です。</small
+      >
+    </form>
+    <details>
+      <summary>比較の条件と写真の出典</summary>
+      <p>
+        顔は目の高さを基準に撮影しました。会話用は距離1m、レンズ85mm、撮像面の幅36mmです。遠近なしの画像では鼻やあごの輪郭を確認できます。全身の一周は15度ずつ回転します。
+      </p>
+      <p>
+        服の形や髪の有無、腕の角度が異なります。首や肩の見え方には服の影響もあります。表情の項目は動きを加えた結果です。完全に閉じたか、開いたかも確認してください。
+      </p>
+      <p>
+        自動表示は同じ女性を撮った実写です。カメラの距離や服装は3Dと異なります。横顔は向きを合わせるために左右を反転して表示します。初回の補助資料のうち、立ち姿と上半身は鈴木真一の着色写真（The
+        Met 288507・288478）。現代の顔写真はTanja Heffner「Confident Eye
+        Contact」。3点ともCC0で評価専用です。写真は角度と光が異なるため、同一人物に見えるかは問いません。
+      </p>
+    </details>
+  </div>
+  <script>
+    const images = DATA,
+      methods = METHODS,
+      $ = (id) => document.getElementById(id),
+      ids = Object.keys(methods),
+      sides = [$("left"), $("right")],
+      panels = [...document.querySelectorAll("#stage figure")],
+      view = $("view"),
+      ref = $("ref");
+    let angle = 0,
+      timer = null,
+      rows = [],
+      key = "tried-398-v1";
+    try {
+      rows = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {}
+    const pairs = ids.flatMap((x, i) => ids.slice(i + 1).map((y) => [x, y]));
+    const label = (i) => "人物 " + i;
+    sides.forEach((s, i) => {
+      ids.forEach((id) => s.add(new Option(label(id), id)));
+      s.value = ids[i];
+      s.onchange = () => {
+        if (s.value === sides[1 - i].value) sides[1 - i].value = s.dataset.old;
+        refresh();
+      };
+    });
+    function frames() {
+      const k = view.value;
+      sides.forEach((s, i) => {
+        const p = panels[i],
+          img = p.querySelector("img"),
+          na = p.querySelector(".na");
+        const kind = k === "turn" && [0, 90, 180].includes(angle) ? "body" : k;
+        const src = images[s.value + "-" + kind + "-" + angle];
+        img.hidden = !src;
+        na.hidden = !!src;
+        if (src) {
+          img.src = src;
+          img.alt =
+            label(s.value) +
+            " " +
+            view.selectedOptions[0].text +
+            " " +
+            angle +
+            "度";
+        } else
+          na.textContent =
+            "未評価 ｜ この出力には表情を動かす機能がありません。";
+        p.querySelector("span").textContent =
+          ($("names").checked ? methods[s.value] + " ・ " : "") + angle + "°";
+      });
+    }
+    function refresh() {
+      clearInterval(timer);
+      timer = null;
+      const k = view.value,
+        whole = ["body", "turn"].includes(k),
+        spin = k === "turn";
+      const angles = whole ? [0, 90, 180] : [0, 45, 90];
+      if (!angles.includes(angle) || spin) angle = 0;
+      const bar = $("angles");
+      bar.replaceChildren();
+      if (spin) {
+        const play = document.createElement("button");
+        bar.append(play);
+        play.onclick = () => {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+            play.textContent = "再生";
+          } else {
+            timer = setInterval(() => {
+              angle = (angle + 15) % 360;
+              frames();
+            }, 180);
+            play.textContent = "一時停止";
+          }
+        };
+        play.click();
+      } else
+        for (const a of angles) {
+          const b = document.createElement("button");
+          b.textContent = { 0: "正面", 45: "斜め45°", 90: "横", 180: "背面" }[
+            a
+          ];
+          b.className = a === angle ? "on" : "";
+          b.onclick = () => {
+            angle = a;
+            refresh();
+          };
+          bar.append(b);
+        }
+      $("guide").textContent = whole
+        ? "頭身、首から肩へのつながり、指、背中、足裏の高さを確認します。床との接触は画像だけでは確定できません。"
+        : {
+            face: "目元、鼻、口、あご、耳のつながりを確認します。",
+            flat: "遠近の影響を除き、横顔の輪郭や耳の位置を確認します。",
+            blink:
+              "まぶたの隙間や、眼球がまぶたを突き抜けていないかを確認します。",
+            mouth:
+              "唇の開き方を確認します。口内の実写見本がないため、口内の写実性は保留します。",
+          }[k];
+      frames();
+      updateRef();
+      $("marks").replaceChildren();
+      sides.forEach((s, i) => {
+        s.dataset.old = s.value;
+        const d = document.createElement("div");
+        d.textContent = (i ? "右　" : "左　") + label(s.value) + "　";
+        for (const what of ["形", "写実性"]) {
+          const sel = document.createElement("select");
+          sel.setAttribute("aria-label", label(s.value) + " " + what);
+          for (const str of ["未評価", 1, 2, 3, 4, 5])
+            sel.add(new Option(what + " " + str, str));
+          sel.disabled = panels[i].querySelector("img").hidden;
+          d.append(sel);
+        }
+        $("marks").append(d);
+      });
+      $("reason").value = "";
+      $("vote").selectedIndex = 0;
+      $("vote").disabled = !!document.querySelector("#marks select:disabled");
+      $("msg").textContent = "";
+    }
+    $("next").onclick = () => {
+      const i = pairs.findIndex((p) => sides.every((s) => p.includes(s.value)));
+      [sides[0].value, sides[1].value] = pairs[(i + 1) % pairs.length];
+      refresh();
+    };
+    $("swap").onclick = () => {
+      [sides[0].value, sides[1].value] = [sides[1].value, sides[0].value];
+      const marks = [...$("marks").children];
+      $("marks").prepend(marks[1]);
+      [...$("marks").children].forEach(
+        (d, i) =>
+          (d.firstChild.data =
+            (i ? "右　" : "左　") + label(sides[i].value) + "　"),
+      );
+      const vote = $("vote");
+      if (vote.selectedIndex > 1) vote.selectedIndex = 5 - vote.selectedIndex;
+      sides.forEach((s) => (s.dataset.old = s.value));
+      frames();
+    };
+
+    const subjects = ids.filter((id) => images["before-" + id + "-face-0"]);
+    function showDifference() {
+      const id = $("subject").value,
+        kind = $("expression").value;
+      const direction = $("direction"),
+        angles = kind === "body" ? [0, 90, 180] : [0, 45, 90],
+        prev = Number(direction.value);
+      direction.replaceChildren(
+        ...angles.map(
+          (a) =>
+            new Option(
+              { 0: "正面", 45: "斜め45°", 90: "横", 180: "背面" }[a],
+              a,
+            ),
+        ),
+      );
+      if (angles.includes(prev)) direction.value = prev;
+      const name = [id, kind, direction.value].join("-");
+      document.querySelectorAll("#eyes img").forEach((im, i) => {
+        im.src = images[(i ? "" : "before-") + name];
+        im.alt = label(id) + (i ? " 修正後" : " 修正前");
+      });
+    }
+    $("difference").onclick = () => {
+      if (timer) $("angles").firstElementChild.click();
+      $("subject").replaceChildren(
+        ...subjects.map(
+          (id) =>
+            new Option(
+              label(id) + ($("names").checked ? " ・ " + methods[id] : ""),
+              id,
+            ),
+        ),
+      );
+      $("subject").value =
+        sides.map((s) => s.value).find((v) => subjects.includes(v)) || "06";
+      showDifference();
+      $("eyes").showModal();
+    };
+    $("done").onclick = () => $("eyes").close();
+    for (const s of document.querySelectorAll("#eyes select"))
+      s.onchange = showDifference;
+    $("close").onclick = () => $("all").close();
+    $("overview").onclick = () => {
+      if (timer) $("angles").firstElementChild.click();
+      $("heading").textContent =
+        view.selectedOptions[0].text + "　" + angle + "°";
+      $("grid").replaceChildren();
+      const kind =
+        view.value === "turn" && [0, 90, 180].includes(angle)
+          ? "body"
+          : view.value;
+      for (const id of ids) {
+        const card = document.createElement("figure"),
+          cap = document.createElement("figcaption");
+        cap.textContent =
+          label(id) + ($("names").checked ? "　" + methods[id] : "");
+        card.append(cap);
+        const src = images[id + "-" + kind + "-" + angle];
+        if (src) {
+          const img = new Image();
+          img.alt = label(id);
+          img.src = src;
+          card.append(img);
+        } else {
+          const p = document.createElement("div");
+          p.className = "na";
+          p.textContent = "未評価 ｜ 表情の設定なし";
+          card.append(p);
+        }
+        const controls = document.createElement("div");
+        controls.className = "row";
+        sides.forEach((side, i) => {
+          const b = document.createElement("button");
+          b.textContent = i ? "右に表示" : "左に表示";
+          b.onclick = () => {
+            if (side.value !== id) {
+              side.value = id;
+              side.onchange();
+            }
+            $("all").close();
+          };
+          controls.append(b);
+        });
+        card.append(controls);
+        $("grid").append(card);
+      }
+      $("all").showModal();
+    };
+    view.onchange = refresh;
+    $("names").onchange = frames;
+    let shown = "";
+    const referenceNotes = {
+      front: ["正面", "2分00.67秒", "まぶた、頬、あごのつながりを確認します。"],
+      blink: [
+        "閉眼",
+        "2分00.33秒",
+        "まばたきの途中です。まぶたの線を確認します。",
+      ],
+      oblique: [
+        "斜め",
+        "1分30.90秒",
+        "角度は45度と一致しません。鼻と頬の重なりを確認します。",
+      ],
+      profile: [
+        "横",
+        "0分51秒",
+        "左右を反転して表示。額から鼻、唇、あごまでの輪郭を確認します。",
+      ],
+      side: [
+        "斜め横",
+        "2分26.65秒",
+        "座った姿勢です。首の傾きは比較しません。",
+      ],
+      body: [
+        "立ち姿",
+        "0分43.50秒",
+        "中央の白い服の女性です。腕を下ろす途中で指がぶれています。足先と床は判定できません。",
+      ],
+      rest: [
+        "立ち姿",
+        "0分44.50秒",
+        "中央の白い服の女性です。背後の人と重なります。足先と床は判定できません。",
+      ],
+    };
+    function updateRef() {
+      const k = view.value;
+      shown =
+        ref.value === "auto"
+          ? k === "body" && !angle
+            ? "body"
+            : k === "blink" && !angle
+              ? "blink"
+              : ["face", "flat"].includes(k)
+                ? { 0: "front", 45: "oblique", 90: "profile" }[angle]
+                : ""
+          : ref.value;
+      const item = referenceNotes[shown];
+      $("credit").hidden = !item;
+      $("photo").hidden = !shown;
+      $("stage").classList.toggle("three", !!shown);
+      const im = $("photo").querySelector("img");
+      im.style.transform = shown === "profile" ? "scaleX(-1)" : "";
+      $("photo").querySelector("figcaption").textContent = item
+        ? "実写　" + item[0] + "　" + item[1]
+        : "初回の補助資料";
+      if (shown) im.src = images[shown];
+      else im.removeAttribute("src");
+      if (item) {
+        $("refnote").textContent =
+          item[2] + " 撮影距離や光が異なるため、寸法や色の一致は採点しません。";
+        return;
+      }
+      if (!shown) {
+        $("refnote").textContent =
+          ref.value === "auto"
+            ? "この構図に対応する実写はありません。実写との比較は保留してください。"
+            : "";
+        return;
+      }
+
+      $("refnote").textContent =
+        {
+          daylight:
+            "Tanja Heffner ｜ 頬の陰影と瞳の反射を参照。光の向きや角度は異なります。",
+          standing:
+            "鈴木真一 ｜ The Met 288507　肩と袖の重なりを参照。着色写真の色は比較しません。",
+          portrait:
+            "鈴木真一 ｜ The Met 288478　髪と襟の境目を参照。着色写真の色は比較しません。",
+        }[ref.value] || "";
+    }
+    ref.onchange = updateRef;
+    function counts() {
+      const n = new Set(rows.map((r) => r.評価者)).size;
+      $("count").textContent =
+        rows.length + "件 ・ " + n + "人" + (n === 1 ? "（個人の判断）" : "");
+      $("undo").disabled = !rows.length;
+      $("save").disabled =
+        !rows.length && !Object.values(sessions).some((s) => s.entries.length);
+    }
+    function persist(message) {
+      counts();
+      try {
+        localStorage.setItem(key, JSON.stringify(rows));
+        $("msg").textContent = message;
+      } catch {
+        $("msg").textContent = "一時保存中です。閉じる前に書き出してください。";
+      }
+    }
+    $("rating").onsubmit = (e) => {
+      e.preventDefault();
+      if (!$("who").value.trim() || !$("reason").value.trim()) return;
+      const marks = [...$("marks").querySelectorAll("select")].map(
+        (s) => s.value,
+      );
+      rows.push({
+        段階: "方式間比較",
+        左の版: ["03", "05", "06", "07"].includes(sides[0].value)
+          ? "眼球調整後"
+          : "初回",
+        右の版: ["03", "05", "06", "07"].includes(sides[1].value)
+          ? "眼球調整後"
+          : "初回",
+        版: "眼球調整後",
+        評価者: $("who").value.trim(),
+        構図: view.selectedOptions[0].text,
+        角度: view.value === "turn" ? "一周" : angle,
+        写真: shown || "なし",
+        実写出典: referenceNotes[shown]
+          ? "DVIDS 925274 " + referenceNotes[shown][1]
+          : "",
+        方式名表示: $("names").checked,
+        左: sides[0].value,
+        左の形: marks[0],
+        左の写実性: marks[1],
+        右: sides[1].value,
+        右の形: marks[2],
+        右の写実性: marks[3],
+        比較: $("vote").value,
+        理由: $("reason").value.trim(),
+      });
+      refresh();
+      persist("記録しました。");
+    };
+    $("undo").onclick = () => {
+      rows.pop();
+      persist("直前の記録を取り消しました。");
+    };
+    $("save").onclick = () => {
+      const a = document.createElement("a");
+      a.download = "398-ratings.json";
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              {
+                旧記録の扱い: "版が空欄の記録は初回撮影分",
+                評価人数: new Set([
+                  ...rows.map((r) => r.評価者),
+                  ...Object.keys(sessions).filter(
+                    (id) => sessions[id].entries.length,
+                  ),
+                ]).size,
+                単独と実写比較: Object.values(sessions).flatMap(
+                  (s) => s.entries,
+                ),
+                方式: methods,
+                記録: rows,
+              },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        ),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    refresh();
+    const singleKey = "tried-398-guided-v1";
+    let sessions = {},
+      person = "P1";
+    try {
+      const v = JSON.parse(localStorage.getItem(singleKey) || "{}");
+      sessions = v.sessions || {};
+      person = v.person || "P1";
+    } catch {}
+    const getSession = () => {
+      if (!Object.hasOwn(sessions, person)) {
+        const order = ["face", "body"].flatMap((kind) => {
+          const shuffled = ids.slice();
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return shuffled.map((id) => ({ id, kind }));
+        });
+        Object.defineProperty(sessions, person, {
+          value: { order, entries: [] },
+          enumerable: true,
+        });
+      }
+      return sessions[person];
+    };
+    const current = () => getSession().entries;
+    function keep() {
+      try {
+        localStorage.setItem(singleKey, JSON.stringify({ sessions, person }));
+        return true;
+      } catch {
+        $("guideStatus").textContent =
+          "端末に保存できません。閉じる前に記録を書き出してください。";
+        return false;
+      }
+    }
+    for (const id of ["formScore", "realScore"]) {
+      for (const val of ["", 1, 2, 3, 4, 5, "未評価"])
+        $(id).add(new Option(val || "選択", val));
+    }
+    $("notice").innerHTML = $("credit").innerHTML;
+    function nextImage() {
+      const s = getSession(),
+        n = s.entries.length,
+        second = n >= 14,
+        done = n >= 28;
+      $("person").value = person;
+      $("who").value = person;
+      $("position").textContent =
+        person +
+        "　単独 " +
+        Math.min(14, n) +
+        "/14　実写比較 " +
+        Math.max(0, n - 14) +
+        "/14";
+      $("bar").value = n;
+      $("steps").textContent = done
+        ? "記録完了"
+        : second
+          ? "02　実写と比較"
+          : "01　単独で確認";
+      $("prompt").textContent = done
+        ? "次は方式間の違いを確認します"
+        : second
+          ? "実写と比べて、どこに差がありますか？"
+          : "人物を一体ずつ見る";
+      $("task").hidden = done;
+      $("finishGuide").hidden = !done;
+      $("exportGuide").disabled = !n;
+      $("guideStatus").textContent = "";
+      keep();
+      if (done) return;
+      const { id, kind } = s.order[n % 14],
+        body = kind === "body";
+      $("task").classList.toggle("dual", second);
+      $("single").src = images[id + "-" + kind + "-0"];
+      $("frameName").textContent =
+        (body ? "全身" : "顔") + "　正面　" + ((n % 14) + 1) + " / 14";
+      $("firstPass").hidden = second;
+      $("secondPass").hidden = !second;
+      $("guidePhoto").hidden = $("notice").hidden = !second;
+      if (second) $("sample").src = images[body ? "body" : "front"];
+      else $("sample").removeAttribute("src");
+      $("hint").textContent = second
+        ? body
+          ? "白い服の女性が見本です。腕の角度と服は異なります。足先と床は評価しません。"
+          : "目元から頬、あごへのつながりを確認します。光の向きや撮影距離は異なります。"
+        : "普段の表示で自然に見えるかを判断します。見えない部位は保留にしてください。";
+      $("answer").reset();
+      $("backGuide").disabled = n === 0 || n === 14;
+      $("advance").textContent =
+        n === 13
+          ? "記録して実写比較へ"
+          : n === 27
+            ? "記録を完了する"
+            : "記録して次へ";
+    }
+    $("switchPerson").onclick = () => {
+      const id = $("person").value.trim();
+      if (!id) return $("person").reportValidity();
+      person = id;
+      nextImage();
+    };
+    $("answer").onsubmit = (e) => {
+      e.preventDefault();
+      const s = getSession(),
+        n = s.entries.length,
+        second = n >= 14;
+      if ($("person").value.trim() !== person) {
+        $("guideStatus").textContent = "記号を切り替えてから記録してください。";
+        return;
+      }
+      const fields = second
+        ? ["formScore", "realScore", "focus"]
+        : ["feel", "encounter"];
+      if (
+        n >= 28 ||
+        !$("why").value.trim() ||
+        fields.some((f) => !$(f).value)
+      ) {
+        $("guideStatus").textContent = "選択と理由の記入をお願いします。";
+        return;
+      }
+      const { id, kind } = s.order[n % 14];
+      const photo = kind === "face" ? "front" : "body";
+      s.entries.push({
+        評価者: person,
+        段階: second ? "実写比較" : "単独",
+        提示順: (n % 14) + 1,
+        人物: id,
+        画像: id + "-" + kind + "-0",
+        版: ["03", "05", "06", "07"].includes(id) ? "眼球調整後" : "初回",
+        構図: kind === "face" ? "顔" : "全身",
+        角度: 0,
+        理由: $("why").value.trim(),
+        ...(second
+          ? {
+              写真: photo,
+              実写出典: "DVIDS 925274 " + referenceNotes[photo][1],
+              形: $("formScore").value,
+              写実性: $("realScore").value,
+              見直す箇所: $("focus").value,
+            }
+          : { 閲覧: $("encounter").value, 印象: $("feel").value }),
+      });
+      nextImage();
+      window.scrollTo(0, 0);
+    };
+    $("backGuide").onclick = $("lastGuide").onclick = () => {
+      current().pop();
+      nextImage();
+    };
+    function goCompare() {
+      counts();
+      if (view.value === "turn" && !timer) refresh();
+      $("walk").hidden = true;
+      $("comparison").hidden = false;
+      $("who").value = person;
+      window.scrollTo(0, 0);
+    }
+    $("skipGuide").onclick = $("phase3").onclick = goCompare;
+    $("returnGuide").onclick = () => {
+      clearInterval(timer);
+      timer = null;
+      $("comparison").hidden = true;
+      $("walk").hidden = false;
+      nextImage();
+    };
+    $("exportGuide").onclick = () => $("save").onclick();
+    counts();
+    nextImage();
+    if (["#eyes", "#compare"].includes(location.hash)) goCompare();
+
+    if (location.hash === "#eyes") $("difference").click();
+  </script>
+</html>

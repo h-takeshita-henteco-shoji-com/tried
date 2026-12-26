@@ -1,0 +1,52 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人体を動かして比べる｜25例</title>
+<style>
+*{box-sizing:border-box}body{margin:20px auto;max-width:1130px;padding:0 18px;background:#f8f6ef;color:#193638;font:16px/1.55 system-ui}
+small{font-weight:650;color:#23665d;letter-spacing:.12em}h1{font:700 clamp(24px,4vw,35px) serif;margin:5px 0 14px}
+nav,.tools{display:flex;gap:6px;flex-wrap:wrap}button,select{background:#fff;border:1px solid #aebeb6;border-radius:8px;padding:8px 13px;font:inherit;color:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover,#play{color:white;background:#145e54;border-color:#145e54}select{max-width:100%}
+header{display:flex;align-items:center;gap:12px;margin:14px 0}h2{margin:0;font-size:21px;flex:1}main{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0;border-radius:10px;overflow:hidden}figcaption{padding:8px 12px;background:#233f44;color:white;font-weight:bold}figure+figure figcaption{background:#115e54}video{display:block;width:100%;max-height:48vh;background:#edf4f5}
+.tools{align-items:center;margin:12px 0}input{flex:1;min-width:55px;accent-color:#116256}output{font-variant-numeric:tabular-nums}
+.panel{position:relative}.panel svg{position:absolute;inset:0;margin:auto;width:100%;height:100%;pointer-events:none}
+#mark{font-size:14px;color:#893623;padding:3px 8px}#mark:hover,#mark[aria-pressed=true]{background:#983f30;color:#fff}
+@media(min-width:701px) and (max-height:900px){body{margin:9px auto}h1{font-size:26px;margin:2px 0 6px}header{margin:6px 0}button,select{padding:5px 10px}.tools{margin:6px 0}video{max-height:44vh}}
+article{background:#e6efea;padding:10px 15px;border-left:4px solid #146658}p{margin:3px 0}#check{font-size:14px;color:#5a5145}footer{font-size:13px;margin-top:12px;color:#53615d}
+@media(max-width:700px){body{margin:12px auto;padding:0 10px}button,select{padding:6px 9px;font-size:14px}nav{gap:4px}h2{font-size:16px}figcaption{font-size:14px;padding:6px}header{gap:5px}main{gap:5px}input{flex-basis:70%}article{font-size:14px;padding:8px}video{max-height:35vh}}
+</style>
+<small>3D人物の比較　／　25例</small><h1>同じ動きを2つの人体で比べる</h1>
+<nav></nav><header><button id="prev" aria-label="前の例">←</button><h2></h2><button id="next" aria-label="次の例">→</button></header>
+<main><figure><figcaption>GNM Body</figcaption><video muted playsinline></video></figure><figure><figcaption id="right"></figcaption><div class="panel"><video muted playsinline></video><svg viewBox="0 0 480 480"></svg></div></figure></main>
+<div class="tools"><button id="play">一時停止</button><button id="start">最初の姿勢</button><button id="peak">代表姿勢</button><select id="speed" aria-label="速度"><option value="0.5">0.5倍</option><option selected value="1">1倍</option><option value="1.5">1.5倍</option></select><input id="seek" type="range" min="0" step="1" value="0" aria-label="コマ位置"><output></output></div>
+<article><strong id="method"></strong><p id="note"></p><span id="check"></span> <button id="mark">交差箇所を見る</button></article>
+<footer>左は以前のCodex試作、右は嫁の正面画から推定した人体です。身長を150cmにそろえ、同じコマ数で再生します。動作の自然さは採点していません。<br>Google GNM Body v4.0・Meta MHR・InstantHMR medium-commercial（SAM 3D Body由来）。姿勢、体形、表情と配色を変更。</footer>
+<script>
+const data=/*CLIPS*/;
+const $=s=>document.querySelector(s),vs=Array.from(document.querySelectorAll('video'));
+let i=0,playing=false,version=0;
+function display(f){$('#seek').value=f;$('output').textContent=(f+1)+' / '+data[i].frames}
+function clearMarks(){$('svg').replaceChildren();$('#mark').setAttribute('aria-pressed',false);$('#mark').textContent='交差箇所を見る'}
+$('#mark').onclick=()=>{if($('svg').childElementCount){clearMarks();return}
+const m=data[i].marks;pause(m.frame);
+for(const [x,y] of m.points){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',2.4);c.setAttribute('fill','#f44525');$('svg').append(c)}
+$('#mark').setAttribute('aria-pressed',true);$('#mark').textContent='赤い印を隠す（奥の交差も表示）'};
+function pause(f){clearMarks();playing=false;vs.forEach(v=>{v.pause();v.currentTime=(f+.02)/16});display(f);$('#play').textContent='再生'}
+function play(){clearMarks();playing=true;$('#play').textContent='一時停止';vs.forEach(v=>{v.playbackRate=+$('#speed').value;v.play().catch(()=>{})})}
+function tick(){if(playing){const v=vs[0];if(v.ended){vs.forEach(w=>w.currentTime=0);play()}else{display(Math.min(data[i].frames-1,Math.floor(v.currentTime*16)));if(Math.abs(v.currentTime-vs[1].currentTime)>.075)vs[1].currentTime=v.currentTime}}requestAnimationFrame(tick)}
+function show(n){i=(n+25)%25;let item=data[i],token=++version;clearMarks();$("#mark").hidden=!item.marks;playing=false;display(0);$('#seek').max=item.frames-1;
+$('h2').textContent=String(i+1).padStart(2,'0')+'　'+item.title;
+$('#right').textContent=item.face?'InstantHMR ＋ MHR表情':'InstantHMR';
+$('#method').textContent=item.face?'右はMHRの表情機能を追加':'右はInstantHMR付属の人体を使用';
+$('#note').textContent=item.note;$('#check').textContent='右の表面検査　'+(item.overlap?'検査した姿勢に、基準姿勢にはない面の交差があります。':'検査した姿勢で新しい面の交差は検出されませんでした。');
+groups.forEach((g,j)=>{let active=i>=+g.dataset.from&&i<+g.dataset.to;g.hidden=!active;g.style.display=active?'flex':'none';$('nav').children[j].setAttribute('aria-pressed',active)});buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+let ready=0;vs.forEach((v,j)=>{v.pause();v.onloadeddata=()=>{if(token===version&&++ready===2)play()};v.src=item.videos[j]})}
+for(const [label,a,b] of [['全身',0,3],['首',3,7],['手指',7,9],['表情',9,14],['体形',14,19],['演技',19,25]]){
+ const group=document.createElement('nav');group.hidden=true;group.style.display='none';group.style.marginTop='8px';$('header').before(group);
+ const tab=document.createElement('button');tab.textContent=label+' '+(b-a);$('nav').append(tab);
+ for(let n=a;n<b;n++){const it=document.createElement('button');it.textContent=data[n].title;it.onclick=()=>show(n);group.append(it)}
+ tab.onclick=()=>show(a);group.dataset.from=a;group.dataset.to=b}
+const groups=Array.from(document.querySelectorAll('nav')).slice(1);
+const buttons=groups.flatMap(g=>Array.from(g.children));
+
+$('#next').onclick=()=>show(i+1);$('#prev').onclick=()=>show(i-1);$('#play').onclick=()=>playing?pause(+$('#seek').value):play();$('#seek').oninput=e=>pause(+e.target.value);
+$('#speed').onchange=()=>vs.forEach(v=>v.playbackRate=+$('#speed').value);$('#start').onclick=()=>pause(0);$('#peak').onclick=()=>pause(data[i].peak);show(0);tick();
+</script></html>

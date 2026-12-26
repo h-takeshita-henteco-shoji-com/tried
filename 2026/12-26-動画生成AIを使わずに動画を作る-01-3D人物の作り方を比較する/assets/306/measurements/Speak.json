@@ -1,0 +1,20 @@
+{
+  "A": {
+    "points": 13380,
+    "max_error_mm": 0.0,
+    "motion_mm": 17.557689666748047,
+    "objects": 13
+  },
+  "B1": {
+    "points": 13380,
+    "max_error_mm": 0.0,
+    "motion_mm": 17.53823471069336,
+    "objects": 13
+  },
+  "B2": {
+    "points": 18439,
+    "max_error_mm": 2.2737367544323206e-10,
+    "motion_mm": 11.190652847290039,
+    "objects": 13
+  }
+}

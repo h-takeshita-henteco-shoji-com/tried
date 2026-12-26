@@ -1,0 +1,5 @@
+ID,method,input,front,side,back,oblique,reverse,output
+T-E,InstantHMR,正面画から体形と姿勢を自動推定,74.0,51.9,74.0,50.0,63.9,retest/instant/role/03/E
+T-I,GNM Body・Codex指定,Codexが正面画を見て数値を指定,68.7,58.1,68.7,62.2,62.4,retest/I
+T-K,GNM Body・輪郭調整,正面の幅を測り数値を自動調整,84.9,58.1,84.9,69.8,70.1,retest/K
+T-F,GNM Body・固定値,画像を使わず既定の数値で生成,81.7,58.2,81.8,69.0,69.3,retest/F

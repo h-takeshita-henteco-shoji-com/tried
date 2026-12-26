@@ -1,0 +1,773 @@
+{
+  "rest": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "walk_0": {
+    "total": 265,
+    "added": 156,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 6,
+      "l_clavicle / l_uparm_twist2_proc": 24,
+      "c_spine2 / l_uparm_twist2_proc": 22,
+      "c_spine2 / l_uparm_twist3_proc": 10,
+      "c_spine2 / r_uparm_twist2_proc": 22,
+      "c_spine2 / r_uparm_twist0_proc": 6,
+      "r_clavicle / r_uparm_twist0_proc": 17,
+      "c_spine2 / r_uparm_twist3_proc": 41,
+      "r_clavicle / r_uparm_twist2_proc": 8
+    }
+  },
+  "walk_16": {
+    "total": 272,
+    "added": 163,
+    "areas": {
+      "l_thumb_null / l_upleg_twist1_proc": 7,
+      "l_clavicle / l_uparm_twist0_proc": 17,
+      "l_clavicle / l_uparm_twist2_proc": 18,
+      "c_spine2 / l_uparm_twist3_proc": 40,
+      "c_spine2 / l_uparm_twist2_proc": 16,
+      "c_spine2 / l_uparm_twist0_proc": 3,
+      "r_clavicle / r_uparm_twist2_proc": 12,
+      "r_clavicle / r_uparm_twist0_proc": 10,
+      "c_spine2 / r_uparm_twist2_proc": 27,
+      "c_spine2 / r_uparm_twist0_proc": 1,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 2,
+      "c_spine2 / r_uparm_twist3_proc": 10
+    }
+  },
+  "walk_32": {
+    "total": 265,
+    "added": 156,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 6,
+      "l_clavicle / l_uparm_twist2_proc": 24,
+      "c_spine2 / l_uparm_twist2_proc": 22,
+      "c_spine2 / l_uparm_twist3_proc": 10,
+      "c_spine2 / r_uparm_twist2_proc": 22,
+      "c_spine2 / r_uparm_twist0_proc": 6,
+      "r_clavicle / r_uparm_twist0_proc": 17,
+      "c_spine2 / r_uparm_twist3_proc": 41,
+      "r_clavicle / r_uparm_twist2_proc": 8
+    }
+  },
+  "walk_4": {
+    "total": 268,
+    "added": 156,
+    "areas": {
+      "c_spine2 / l_uparm_twist2_proc": 27,
+      "l_clavicle / l_uparm_twist0_proc": 7,
+      "l_clavicle / l_uparm_twist2_proc": 17,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist3_proc": 15,
+      "r_clavicle / r_uparm_twist0_proc": 17,
+      "c_spine2 / r_uparm_twist3_proc": 43,
+      "c_spine2 / r_uparm_twist2_proc": 20,
+      "c_spine2 / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 5
+    }
+  },
+  "sit_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "sit_9": {
+    "total": 217,
+    "added": 102,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 15,
+      "l_clavicle / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist2_proc": 32,
+      "r_clavicle / r_uparm_twist0_proc": 4,
+      "c_spine2 / r_uparm_twist2_proc": 34,
+      "r_clavicle / r_uparm_twist2_proc": 11,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 2
+    }
+  },
+  "sit_18": {
+    "total": 353,
+    "added": 244,
+    "areas": {
+      "l_upleg_twist1_proc / root": 19,
+      "l_upleg_twist1_proc / l_upleg_twist1_proc": 3,
+      "l_lowleg / l_lowleg": 27,
+      "l_lowleg / l_upleg_twist3_proc": 8,
+      "c_spine0 / l_upleg_twist2_proc": 8,
+      "l_upleg_twist2_proc / root": 19,
+      "c_spine0 / l_upleg_twist1_proc": 1,
+      "root / root": 20,
+      "r_lowleg / r_lowleg": 26,
+      "r_lowleg / r_upleg_twist3_proc": 9,
+      "c_spine0 / r_upleg_twist2_proc": 4,
+      "r_upleg_twist2_proc / root": 19,
+      "r_upleg_twist1_proc / root": 25,
+      "c_spine0 / r_upleg_twist1_proc": 1,
+      "r_upleg_twist1_proc / r_upleg_twist1_proc": 3,
+      "l_clavicle / l_uparm_twist0_proc": 15,
+      "l_clavicle / l_uparm_twist2_proc": 11,
+      "r_clavicle / r_uparm_twist2_proc": 17,
+      "r_clavicle / r_uparm_twist0_proc": 9
+    }
+  },
+  "bow_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "bow_9": {
+    "total": 235,
+    "added": 124,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 19,
+      "l_clavicle / l_uparm_twist0_proc": 5,
+      "c_spine2 / l_uparm_twist2_proc": 27,
+      "c_spine2 / l_uparm_twist3_proc": 11,
+      "r_clavicle / r_uparm_twist0_proc": 7,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 3,
+      "c_spine2 / r_uparm_twist0_proc": 3,
+      "c_spine2 / r_uparm_twist2_proc": 22,
+      "r_clavicle / r_uparm_twist2_proc": 13,
+      "c_spine2 / r_uparm_twist3_proc": 14
+    }
+  },
+  "bow_18": {
+    "total": 216,
+    "added": 108,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 24,
+      "l_clavicle / l_uparm_twist0_proc": 5,
+      "c_spine2 / l_uparm_twist2_proc": 25,
+      "r_clavicle / r_uparm_twist0_proc": 9,
+      "r_clavicle / r_uparm_twist2_proc": 18,
+      "c_spine2 / r_uparm_twist2_proc": 27
+    }
+  },
+  "left_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "left_9": {
+    "total": 275,
+    "added": 1,
+    "areas": {
+      "c_head / c_jaw": 1
+    }
+  },
+  "left_18": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "right_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "right_9": {
+    "total": 275,
+    "added": 1,
+    "areas": {
+      "c_head / c_jaw": 1
+    }
+  },
+  "right_18": {
+    "total": 275,
+    "added": 1,
+    "areas": {
+      "c_head / c_jaw": 1
+    }
+  },
+  "up_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "up_9": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "up_18": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "down_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "down_9": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "down_18": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "fist_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "fist_9": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "fist_18": {
+    "total": 440,
+    "added": 165,
+    "areas": {
+      "l_index1 / l_wrist": 23,
+      "l_middle1 / l_wrist": 16,
+      "l_ring1 / l_wrist": 14,
+      "l_pinky1 / l_wrist": 1,
+      "l_pinky0 / l_pinky1": 11,
+      "l_pinky1 / l_pinky1": 3,
+      "l_middle_null / l_ring_null": 22,
+      "l_middle_null / l_ring3": 25,
+      "l_middle2 / l_ring2": 24,
+      "l_middle3 / l_ring3": 17,
+      "l_middle3 / l_ring2": 9
+    }
+  },
+  "hold_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "hold_9": {
+    "total": 377,
+    "added": 268,
+    "areas": {
+      "c_spine2 / l_uparm_twist2_proc": 20,
+      "c_spine2 / r_uparm_twist2_proc": 16,
+      "c_spine2 / l_uparm_twist3_proc": 43,
+      "c_spine2 / l_lowarm_twist1_proc": 38,
+      "c_spine2 / l_lowarm_twist2_proc": 4,
+      "c_spine0 / l_lowarm_twist1_proc": 2,
+      "c_spine0 / l_lowarm_twist2_proc": 1,
+      "c_spine2 / r_uparm_twist3_proc": 49,
+      "c_spine2 / r_lowarm_twist1_proc": 29,
+      "c_spine2 / r_lowarm_twist2_proc": 8,
+      "c_spine0 / r_lowarm_twist2_proc": 4,
+      "c_spine0 / r_lowarm_twist1_proc": 3,
+      "l_clavicle / l_uparm_twist2_proc": 18,
+      "l_clavicle / l_uparm_twist0_proc": 8,
+      "r_clavicle / r_uparm_twist2_proc": 13,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 3,
+      "c_spine2 / r_uparm_twist0_proc": 3,
+      "r_clavicle / r_uparm_twist0_proc": 6
+    }
+  },
+  "hold_18": {
+    "total": 249,
+    "added": 140,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 9,
+      "l_clavicle / l_uparm_twist2_proc": 18,
+      "c_spine2 / l_uparm_twist2_proc": 21,
+      "c_spine2 / l_uparm_twist3_proc": 22,
+      "c_spine2 / r_uparm_twist2_proc": 21,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 3,
+      "r_clavicle / r_uparm_twist0_proc": 6,
+      "r_clavicle / r_uparm_twist2_proc": 16,
+      "c_spine2 / r_uparm_twist3_proc": 24
+    }
+  },
+  "smile_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "smile_8": {
+    "total": 209,
+    "added": 34,
+    "areas": {
+      "c_head / c_head": 2,
+      "c_head / c_jaw": 29,
+      "c_jaw / c_jaw": 3
+    }
+  },
+  "smile_16": {
+    "total": 166,
+    "added": 0,
+    "areas": {}
+  },
+  "anger_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "anger_8": {
+    "total": 279,
+    "added": 39,
+    "areas": {
+      "c_head / c_jaw": 39
+    }
+  },
+  "anger_16": {
+    "total": 349,
+    "added": 137,
+    "areas": {
+      "c_head / c_jaw": 67,
+      "c_jaw / c_jaw": 7,
+      "c_head / c_head": 63
+    }
+  },
+  "sad_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "sad_8": {
+    "total": 267,
+    "added": 100,
+    "areas": {
+      "c_head / c_jaw": 96,
+      "c_head / c_head": 4
+    }
+  },
+  "sad_16": {
+    "total": 261,
+    "added": 95,
+    "areas": {
+      "c_head / c_jaw": 89,
+      "c_head / c_head": 6
+    }
+  },
+  "surprise_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "surprise_8": {
+    "total": 167,
+    "added": 1,
+    "areas": {
+      "c_jaw / c_jaw": 1
+    }
+  },
+  "surprise_16": {
+    "total": 166,
+    "added": 0,
+    "areas": {}
+  },
+  "blink_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "blink_3": {
+    "total": 275,
+    "added": 2,
+    "areas": {
+      "c_head / c_jaw": 2
+    }
+  },
+  "blink_6": {
+    "total": 365,
+    "added": 101,
+    "areas": {
+      "c_head / c_jaw": 8,
+      "c_head / c_head": 93
+    }
+  },
+  "height_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "height_9": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "height_18": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "build_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "build_9": {
+    "total": 297,
+    "added": 104,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 2,
+      "l_clavicle / l_uparm_twist2_proc": 1,
+      "c_spine2 / l_uparm_twist2_proc": 10,
+      "c_spine2 / l_uparm_twist3_proc": 39,
+      "c_spine2 / r_uparm_twist2_proc": 10,
+      "c_spine2 / r_uparm_twist3_proc": 39,
+      "r_clavicle / r_uparm_twist0_proc": 2,
+      "r_clavicle / r_uparm_twist2_proc": 1
+    }
+  },
+  "build_18": {
+    "total": 381,
+    "added": 234,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 11,
+      "l_clavicle / l_uparm_twist2_proc": 3,
+      "c_spine2 / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist3_proc": 51,
+      "c_spine2 / l_lowarm_twist1_proc": 19,
+      "c_spine0 / l_lowarm_twist1_proc": 19,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 2,
+      "r_clavicle / r_uparm_twist0_proc": 12,
+      "c_spine2 / r_uparm_twist0_proc": 1,
+      "c_spine2 / r_uparm_twist2_proc": 11,
+      "c_spine2 / r_uparm_twist3_proc": 47,
+      "r_clavicle / r_uparm_twist2_proc": 4,
+      "c_spine2 / r_lowarm_twist1_proc": 29,
+      "c_spine0 / r_lowarm_twist1_proc": 13
+    }
+  },
+  "face_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "face_9": {
+    "total": 275,
+    "added": 18,
+    "areas": {
+      "c_head / c_jaw": 18
+    }
+  },
+  "face_18": {
+    "total": 271,
+    "added": 41,
+    "areas": {
+      "c_head / c_jaw": 41
+    }
+  },
+  "arm_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "arm_9": {
+    "total": 273,
+    "added": 54,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 4,
+      "c_spine2 / l_uparm_twist2_proc": 11,
+      "c_spine2 / l_uparm_twist3_proc": 12,
+      "c_spine2 / r_uparm_twist2_proc": 7,
+      "c_spine2 / r_uparm_twist3_proc": 16,
+      "r_clavicle / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 3
+    }
+  },
+  "arm_18": {
+    "total": 265,
+    "added": 72,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 4,
+      "c_spine2 / l_uparm_twist2_proc": 18,
+      "c_spine2 / l_uparm_twist3_proc": 14,
+      "c_spine2 / r_uparm_twist2_proc": 12,
+      "c_spine2 / r_uparm_twist3_proc": 20,
+      "r_clavicle / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 3
+    }
+  },
+  "leg_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "leg_9": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "leg_18": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "shy_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "shy_26": {
+    "total": 301,
+    "added": 237,
+    "areas": {
+      "c_jaw / c_jaw": 11,
+      "c_head / c_jaw": 37,
+      "c_head / c_head": 1,
+      "l_clavicle / l_uparm_twist2_proc": 2,
+      "l_clavicle / l_uparm_twist0_proc": 2,
+      "c_spine2 / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist3_proc": 45,
+      "c_spine0 / l_lowarm_twist1_proc": 13,
+      "c_spine2 / l_lowarm_twist1_proc": 20,
+      "c_spine2 / r_uparm_twist3_proc": 48,
+      "c_spine2 / r_uparm_twist2_proc": 12,
+      "r_clavicle / r_uparm_twist0_proc": 2,
+      "c_spine2 / r_lowarm_twist1_proc": 22,
+      "c_spine0 / r_lowarm_twist1_proc": 8,
+      "r_clavicle / r_uparm_twist2_proc": 2
+    }
+  },
+  "shy_48": {
+    "total": 242,
+    "added": 143,
+    "areas": {
+      "c_head / c_jaw": 31,
+      "l_clavicle / l_uparm_twist2_proc": 1,
+      "c_spine2 / l_uparm_twist2_proc": 10,
+      "c_spine2 / l_uparm_twist3_proc": 44,
+      "l_clavicle / l_uparm_twist0_proc": 1,
+      "c_spine2 / r_uparm_twist3_proc": 44,
+      "c_spine2 / r_uparm_twist2_proc": 10,
+      "r_clavicle / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 1
+    }
+  },
+  "laugh_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "laugh_24": {
+    "total": 179,
+    "added": 96,
+    "areas": {
+      "l_lowarm_twist1_proc / l_lowarm_twist1_proc": 4,
+      "l_lowarm_twist1_proc / l_uparm_twist3_proc": 43,
+      "l_lowarm_twist2_proc / l_uparm_twist3_proc": 4,
+      "l_clavicle / l_uparm_twist0_proc": 16,
+      "l_clavicle / l_uparm_twist2_proc": 27,
+      "l_clavicle / l_clavicle": 2
+    }
+  },
+  "laugh_48": {
+    "total": 210,
+    "added": 102,
+    "areas": {
+      "c_head / c_jaw": 37,
+      "c_head / c_head": 2,
+      "c_jaw / c_jaw": 2,
+      "l_clavicle / l_uparm_twist2_proc": 7,
+      "c_spine2 / l_uparm_twist2_proc": 27,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 4,
+      "l_clavicle / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist3_proc": 19
+    }
+  },
+  "turn_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "turn_40": {
+    "total": 246,
+    "added": 224,
+    "areas": {
+      "c_jaw / c_jaw": 8,
+      "c_head / c_jaw": 21,
+      "r_clavicle / r_uparm_twist0_proc": 7,
+      "r_clavicle / r_uparm_twist2_proc": 6,
+      "c_spine2 / r_uparm_twist2_proc": 14,
+      "c_spine2 / r_uparm_twist3_proc": 47,
+      "c_spine2 / r_lowarm_twist1_proc": 23,
+      "c_spine0 / r_lowarm_twist1_proc": 21,
+      "c_spine0 / r_lowarm_twist2_proc": 7,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 5,
+      "c_spine2 / r_uparm_twist4_proc": 4,
+      "l_clavicle / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist2_proc": 34,
+      "l_clavicle / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist3_proc": 9,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 2
+    }
+  },
+  "turn_48": {
+    "total": 246,
+    "added": 224,
+    "areas": {
+      "c_head / c_jaw": 21,
+      "c_jaw / c_jaw": 7,
+      "c_head / c_head": 1,
+      "r_clavicle / r_uparm_twist0_proc": 7,
+      "r_clavicle / r_uparm_twist2_proc": 6,
+      "c_spine2 / r_uparm_twist2_proc": 14,
+      "c_spine2 / r_uparm_twist3_proc": 47,
+      "c_spine2 / r_lowarm_twist1_proc": 23,
+      "c_spine0 / r_lowarm_twist1_proc": 21,
+      "c_spine0 / r_lowarm_twist2_proc": 7,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 5,
+      "c_spine2 / r_uparm_twist4_proc": 4,
+      "l_clavicle / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist2_proc": 34,
+      "l_clavicle / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist3_proc": 9,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 2
+    }
+  },
+  "wring_0": {
+    "total": 209,
+    "added": 100,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 24,
+      "l_clavicle / l_uparm_twist0_proc": 8,
+      "c_spine2 / l_uparm_twist2_proc": 18,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 23,
+      "r_clavicle / r_uparm_twist0_proc": 6,
+      "c_spine2 / r_uparm_twist2_proc": 20
+    }
+  },
+  "wring_20": {
+    "total": 238,
+    "added": 129,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 19,
+      "c_spine2 / l_uparm_twist2_proc": 25,
+      "l_clavicle / l_uparm_twist0_proc": 18,
+      "r_clavicle / r_uparm_twist2_proc": 16,
+      "c_spine2 / r_uparm_twist3_proc": 24,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 3,
+      "r_clavicle / r_uparm_twist0_proc": 6,
+      "c_spine2 / r_uparm_twist2_proc": 18
+    }
+  },
+  "wring_48": {
+    "total": 209,
+    "added": 100,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 24,
+      "l_clavicle / l_uparm_twist0_proc": 8,
+      "c_spine2 / l_uparm_twist2_proc": 18,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 1,
+      "r_clavicle / r_uparm_twist2_proc": 23,
+      "r_clavicle / r_uparm_twist0_proc": 6,
+      "c_spine2 / r_uparm_twist2_proc": 20
+    }
+  },
+  "carry_0": {
+    "total": 346,
+    "added": 238,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 8,
+      "l_clavicle / l_uparm_twist2_proc": 14,
+      "c_spine2 / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist3_proc": 47,
+      "c_spine2 / l_lowarm_twist1_proc": 27,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 4,
+      "c_spine2 / l_uparm_twist4_proc": 7,
+      "c_head / c_jaw": 1,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 5,
+      "r_clavicle / r_uparm_twist0_proc": 10,
+      "r_clavicle / r_uparm_twist2_proc": 14,
+      "c_spine2 / r_uparm_twist2_proc": 7,
+      "c_spine2 / r_uparm_twist3_proc": 47,
+      "c_spine2 / r_lowarm_twist1_proc": 29,
+      "c_spine2 / r_uparm_twist0_proc": 1,
+      "c_spine2 / r_uparm_twist4_proc": 5
+    }
+  },
+  "carry_28": {
+    "total": 272,
+    "added": 145,
+    "areas": {
+      "l_clavicle / l_uparm_twist2_proc": 12,
+      "l_clavicle / l_uparm_twist0_proc": 6,
+      "c_spine2 / l_uparm_twist2_proc": 22,
+      "c_spine2 / l_uparm_twist3_proc": 27,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 5,
+      "r_clavicle / r_uparm_twist0_proc": 9,
+      "r_clavicle / r_uparm_twist2_proc": 11,
+      "c_spine2 / r_uparm_twist2_proc": 14,
+      "c_spine2 / r_uparm_twist3_proc": 34,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 5
+    }
+  },
+  "carry_48": {
+    "total": 272,
+    "added": 146,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 6,
+      "l_clavicle / l_uparm_twist2_proc": 12,
+      "c_spine2 / l_uparm_twist2_proc": 22,
+      "c_spine2 / l_uparm_twist3_proc": 27,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 5,
+      "c_head / c_jaw": 1,
+      "r_clavicle / r_uparm_twist0_proc": 9,
+      "r_clavicle / r_uparm_twist2_proc": 11,
+      "c_spine2 / r_uparm_twist2_proc": 14,
+      "c_spine2 / r_uparm_twist3_proc": 34,
+      "r_uparm_twist0_proc / r_uparm_twist0_proc": 5
+    }
+  },
+  "fall_0": {
+    "total": 275,
+    "added": 0,
+    "areas": {}
+  },
+  "fall_33": {
+    "total": 288,
+    "added": 288,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 25,
+      "l_clavicle / l_uparm_twist2_proc": 11,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 2,
+      "r_clavicle / r_uparm_twist0_proc": 20,
+      "r_clavicle / r_uparm_twist2_proc": 16,
+      "c_spine2 / l_uparm_twist2_proc": 7,
+      "c_spine2 / r_uparm_twist2_proc": 9,
+      "c_spine0 / l_upleg_twist2_proc": 42,
+      "c_spine0 / l_upleg_twist1_proc": 6,
+      "c_spine0 / r_upleg_twist2_proc": 38,
+      "c_spine0 / r_upleg_twist1_proc": 2,
+      "l_upleg_twist1_proc / root": 31,
+      "l_upleg_twist1_proc / l_upleg_twist1_proc": 2,
+      "root / root": 10,
+      "r_upleg_twist2_proc / root": 22,
+      "r_upleg_twist1_proc / root": 26,
+      "r_upleg_twist1_proc / r_upleg_twist1_proc": 6,
+      "l_upleg_twist2_proc / root": 13
+    }
+  },
+  "fall_48": {
+    "total": 287,
+    "added": 287,
+    "areas": {
+      "l_clavicle / l_uparm_twist0_proc": 20,
+      "l_uparm_twist0_proc / l_uparm_twist0_proc": 1,
+      "l_clavicle / l_uparm_twist2_proc": 11,
+      "c_spine2 / l_uparm_twist0_proc": 1,
+      "c_spine2 / l_uparm_twist2_proc": 14,
+      "r_clavicle / r_uparm_twist0_proc": 22,
+      "c_spine2 / r_uparm_twist2_proc": 17,
+      "r_clavicle / r_uparm_twist2_proc": 8,
+      "c_jaw / c_jaw": 1,
+      "c_spine0 / l_upleg_twist2_proc": 39,
+      "c_spine0 / l_upleg_twist1_proc": 6,
+      "c_spine0 / r_upleg_twist2_proc": 35,
+      "c_spine0 / r_upleg_twist1_proc": 2,
+      "l_upleg_twist1_proc / root": 31,
+      "l_upleg_twist1_proc / l_upleg_twist1_proc": 2,
+      "l_upleg_twist2_proc / root": 13,
+      "root / root": 10,
+      "r_upleg_twist2_proc / root": 22,
+      "r_upleg_twist1_proc / root": 26,
+      "r_upleg_twist1_proc / r_upleg_twist1_proc": 6
+    }
+  }
+}

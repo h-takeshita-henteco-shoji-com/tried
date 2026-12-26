@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export CACHE="$HOME/Library/Caches/tried/275-$(basename "$(cd ../..;pwd)")"
+exec "$CACHE/venv/bin/python" "$@"

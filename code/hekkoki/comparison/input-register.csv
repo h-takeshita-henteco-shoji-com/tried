@@ -1,0 +1,18 @@
+対象,必要な資料,入手先または作り方,状態,使用前に確認すること
+原型比較,肩先の図と変更前の寸法,第1回 assets/306/input308 と measurements,手元にあり,人体ごとに肩先の測定位置を定義
+正面1枚,着衣姿と嫁の正面画,第1回 assets/402 の scan と role から03を書き出す,照合済み,横と背面は評価時まで分離
+GNM Body,gnm_body.npz,https://huggingface.co/google/gnm-v4/tree/main/v4_0,取得・実行済み,全身版v4.0で確認済み
+UniBody,unibody.pt,https://huggingface.co/DaraV/UniBody/tree/main,配布確認,基礎データと許諾条件
+UniBody・sam-to-bvh,基礎モデルと設定と人体,https://huggingface.co/facebook/sam-3d-body-dinov3,利用権未確認,アカウント情報の共有と承認
+UniBody,人物と手首の検出データ,https://github.com/DaraVaram/UniBody,手順確認,YOLO11とDINOv3の条件
+足の前後差,足首位置が既知の着衣人物,自作の原型に前後の足位置を設定して描画,追加提案,関節座標は評価側だけに保管
+3D Human Reconstruction,輪郭画像,正面画から背景と人物を分離,未作成,向きと白黒の仕様
+3D Human Reconstruction,2段階の学習済みデータと対応人体,https://github.com/nasim-zf/3D_Human_Reconstruction/releases,不足,配布と商用利用条件
+Animatable-PIFu,実装と学習済みデータ,https://arxiv.org/abs/2612.00627,不足,公式配布と利用範囲
+Animatable-PIFu,SMPL-Xと2姿勢の表面方向,https://smpl-x.is.tue.mpg.de/modellicense.html,保留,無償の商用利用条件を満たすか
+動作共通,お辞儀と歩行の2本,同意を得た成人を固定カメラで撮影,未撮影,公開範囲と接地コマを記録
+mlx-mannequin,Mac向け人体モデル,https://huggingface.co/mlx-community/sam-3d-body-dinov3-bf16,配布確認,利用条件と16GBでの動作
+mlx-gnm,時系列と人体対応表,mlx-mannequinの出力と対応表作成処理,未作成,人物番号と座標方向
+sam-to-bvh,動きを受ける人物と指定のモデル,https://github.com/nlarion/sam-to-bvh,保留,骨格とLinuxおよびNVIDIA環境
+2T3 Mocap,姿勢の時系列と毎秒コマ数,https://huggingface.co/Comfy-Org/sam-3d-body/tree/main/detection,配布確認・時系列未作成,入力映像の実際のコマ数
+InstantHMR,instanthmr-medium-commercial-fit1.onnx と mhr-body.onnx,https://huggingface.co/momolesang/InstantHMR/tree/fcde80ffe1181c946ef99251484c80083e8faede,Macで無地画像の計算を確認,SAM Licenseと人物範囲の指定方法

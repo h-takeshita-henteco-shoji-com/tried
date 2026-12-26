@@ -1,0 +1,20 @@
+{
+  "model": "instanthmr-medium-commercial-fit1.onnx",
+  "load_s": 0.5639,
+  "provider": "CPUExecutionProvider",
+  "role": {
+    "input_sha256": "6a79767eb74aece0e96f378fed3bd04f3fab964e353f0e69ac69e26a8439f28d",
+    "box": [
+      53,
+      74,
+      487,
+      765
+    ],
+    "prepare_s": 0.0288,
+    "predict_s": 0.0341,
+    "vertices": 18439,
+    "faces": 36874,
+    "mesh_sha256": "19ece2011adaf2d995b509cf9a172122a78bed1272f4ff91731a3703c1d3a470",
+    "prediction_sha256": "123cd27a2ed30d853b0234b710067b78a66c924dc31243470a87c45536d8c677"
+  }
+}
