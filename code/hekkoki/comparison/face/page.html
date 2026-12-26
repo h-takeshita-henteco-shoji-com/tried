@@ -1,0 +1,35 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>顔の3Dモデルを作る方法を比べる</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--sub:#666;--line:#ddd}
+body{margin:3vw auto;max-width:1250px;padding:0 3vw;font:16px/1.7 system-ui;background:#fff;color:var(--ink)}
+h1{font-size:clamp(22px,3vw,34px);line-height:1.35;margin:0 0 .4em}h2{margin:0 0 .3em;font-size:22px}
+nav{margin:.6em 0}button{font:inherit;background:#fff;color:inherit;padding:6px 14px;border:1px solid #999;border-radius:6px;margin:4px 6px 4px 0;cursor:pointer}button[aria-pressed=true]{background:#191919;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}figure{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}figure.best{border:3px solid #257de0}figure img{display:block;width:100%;cursor:zoom-in}figcaption{padding:8px 10px;font-size:14px;line-height:1.5}figcaption b{display:block;font-size:15px}figcaption span{display:block;color:var(--sub);font-size:12.5px}figcaption strong{font-size:20px}
+.wide{overflow-x:auto}table{border-collapse:collapse;font-size:14px;margin-top:1em}td,th{padding:5px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}tr.best{font-weight:700}
+small,.note{color:var(--sub)}dialog{padding:0;border:0;max-width:96vw}dialog img{display:block;height:88vh;max-width:96vw;object-fit:contain}
+</style>
+<h1>正面と横の誤差を測って直す方法が、見本の顔に最も近づいた</h1>
+<nav id="tabs"></nav>
+<h2 id="title"></h2><p id="lead"></p>
+<nav id="views"></nav><div class="grid" id="grid"></div>
+<div class="wide"><table id="table"></table></div><p class="note" id="note"></p>
+<p><small>画像を押すと拡大する。くわしい条件と課題は <a href="README.md">README.md</a>、実験前の計画は <a href="PLAN.md">PLAN.md</a> にある。</small></p>
+<dialog onclick="this.close()"><img alt="拡大"></dialog>
+<script>
+const data=/*DATA*/,$=q=>document.querySelector(q),V=['正面','斜め','横'];
+const S=[
+{k:'one',tab:'1　体と同じ見本の顔',title:'正解の立体がある見本で、誤差を測った',lead:'斜めは修正に使っていない。使っていない角度でも似ているかを確かめるため。',head:['顔の表面の誤差','斜め＋45°のずれ','斜め−45°のずれ'],show:['表面の誤差 ',0],note:'誤差は小さいほど近い。身長150cmの体の大きさで測り、1画素は約0.4mm。唇の色は比較用で、見本と違っていても誤差には数えない。'},
+{k:'two',tab:'2　承認済みの嫁の顔',title:'嫁の見本に合わせ、LLMが直す方法と比べた',lead:'見本は絵で、正解の立体がない。目・鼻・輪郭などの位置のずれを比べた。',head:['正面','斜め（使っていない）','横','口元'],show:['斜めのずれ ',1],note:'検出器はGNM（反復修正に使った人体）と同じ系統なので、GNMの顔に有利な可能性がある。順位は参考とし、画像を見て判断する。髪、眉、肌、唇の色は仮のまま。反復修正の額は、髪で隠れて手がかりがないため前に張り出している。この数値に、瞳の大きさ、眉毛の形、涙袋のふくらみ、唇の色、髪に隠れた額は入っていない。これらを直した結果は「3」にある。'},
+{k:'four',tab:'3　嫁の顔の部位を直す',title:'眉、唇、目元、生え際を見本から読み取って直した',lead:'眉と唇は、見本と重なる割合。目元は、明暗の並びの似かた（1が完全に一致）。どちらも大きいほど近い。斜めは修正に使っていない。',head:['目元（斜め）','眉（正面）','眉（斜め）','唇（正面）','唇（斜め）','眉の傾き','黒目の直径','唇の高さ'],show:['目元の似かた（斜め） ',0],note:'黒目の直径と唇の高さは、左右の目の間隔を100としたときの大きさ。正面の眉と唇は、同じ画像から写したので高く出る。斜めの見本は推定した絵。肌の質感と、1本ずつのまつげは、まだ直していない。髪は仮の形で、作り方は #399 で選ぶ。'},
+{k:'three',tab:'4　体への取り付けと表情',title:'作った顔を8体目の体に付け、表情が崩れないかを確かめた',lead:'「1」で最も近かった顔を使った。#398の採点画面にも、この顔を入れている。',head:[],show:null,note:'目は完全に閉じ、口も開いた。襟より上に、つなぎ目は見えなかった。襟の下は服に隠れて確認していない。'}];
+let tab=0,view=0;
+function press(nav,i){[...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function draw(){const s=S[tab],d=data[s.k];$('#title').textContent=s.title;$('#lead').textContent=s.lead;$('#note').textContent=s.note;
+$('#grid').innerHTML=d.map(x=>`<figure class="${x.name.includes('最良')?'best':''}"><img src="${x.images[view]}" alt="${x.name} ${x.used} ${V[view]}"><figcaption><b>${x.name}</b><span>${x.used}</span>${x.values&&x.values[s.show[1]]!=='—'?`${s.show[0]}<strong>${x.values[s.show[1]]}</strong>`:''}</figcaption></figure>`).join('');
+$('#table').innerHTML=s.head.length?`<tr><th>方法</th><th>使った画像</th>${s.head.map(h=>`<th>${h}</th>`).join('')}</tr>`+d.filter(x=>x.values).map(x=>`<tr class="${x.name.includes('最良')?'best':''}"><td>${x.name}</td><td>${x.used}</td>${x.values.map(v=>`<td>${v}</td>`).join('')}</tr>`).join(''):'';
+press($('#tabs'),tab);press($('#views'),view)}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.tab;b.onclick=()=>{tab=i;draw()};$('#tabs').append(b)});
+V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{view=i;draw()};$('#views').append(b)});
+$('#grid').onclick=e=>{if(e.target.tagName==='IMG'){$('dialog img').src=e.target.src;$('dialog').showModal()}};draw();
+</script></html>

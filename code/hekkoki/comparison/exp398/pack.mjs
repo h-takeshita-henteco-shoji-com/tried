@@ -10,6 +10,7 @@ const methods = {
   "05": "C · 画像に合わせた既存モデル",
   "06": "B2 · MHR",
   "07": "A · MakeHumanの部分調整",
+  "08": "F2 · GNM Bodyの体と顔を見本に合わせて修正",
 };
 const images = {};
 for (const [id, description] of Object.entries(methods)) {
@@ -68,7 +69,7 @@ for (const ref of [
   images[ref] =
     "data:image/jpeg;base64," +
     readFileSync(join(assets, "398/references/fit", ref + ".jpg"), "base64");
-if (Object.keys(images).length !== 400) throw Error("Incomplete set");
+if (Object.keys(images).length !== 436) throw Error("Incomplete set");
 const html = readFileSync(new URL("view.html", import.meta.url), "utf8")
   .replace("METHODS", () => JSON.stringify(methods))
   .replace("DATA", () => JSON.stringify(images));

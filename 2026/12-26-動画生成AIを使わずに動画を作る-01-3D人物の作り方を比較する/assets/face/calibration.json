@@ -1,0 +1,173 @@
+{
+ "standard_mm": 1.309,
+ "rows": [
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.0001,
+   "mm": 0.769,
+   "worst": 1.05,
+   "better": 8,
+   "seconds": 1.9
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.001,
+   "mm": 0.643,
+   "worst": 0.9,
+   "better": 8,
+   "seconds": 1.0
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.003,
+   "mm": 0.606,
+   "worst": 0.83,
+   "better": 8,
+   "seconds": 0.8
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.01,
+   "mm": 0.597,
+   "worst": 0.81,
+   "better": 8,
+   "seconds": 1.1
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.03,
+   "mm": 0.627,
+   "worst": 0.84,
+   "better": 8,
+   "seconds": 0.8
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.1,
+   "mm": 0.708,
+   "worst": 0.94,
+   "better": 8,
+   "seconds": 0.7
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 0.3,
+   "mm": 0.826,
+   "worst": 1.06,
+   "better": 8,
+   "seconds": 0.8
+  },
+  {
+   "views": [
+    "front"
+   ],
+   "prior": 1,
+   "mm": 0.997,
+   "worst": 1.28,
+   "better": 8,
+   "seconds": 0.5
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.0001,
+   "mm": 0.422,
+   "worst": 0.46,
+   "better": 8,
+   "seconds": 4.9
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.001,
+   "mm": 0.407,
+   "worst": 0.46,
+   "better": 8,
+   "seconds": 2.3
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.003,
+   "mm": 0.397,
+   "worst": 0.46,
+   "better": 8,
+   "seconds": 2.0
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.01,
+   "mm": 0.389,
+   "worst": 0.45,
+   "better": 8,
+   "seconds": 1.7
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.03,
+   "mm": 0.399,
+   "worst": 0.44,
+   "better": 8,
+   "seconds": 1.1
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.1,
+   "mm": 0.444,
+   "worst": 0.48,
+   "better": 8,
+   "seconds": 1.1
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 0.3,
+   "mm": 0.531,
+   "worst": 0.59,
+   "better": 8,
+   "seconds": 0.9
+  },
+  {
+   "views": [
+    "front",
+    "side"
+   ],
+   "prior": 1,
+   "mm": 0.683,
+   "worst": 0.78,
+   "better": 8,
+   "seconds": 1.0
+  }
+ ]
+}

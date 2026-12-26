@@ -326,7 +326,7 @@
       <button id="switchPerson">記号を切り替える</button
       ><span id="position"></span>
     </div>
-    <progress max="28" value="0" id="bar"></progress>
+    <progress max="32" value="0" id="bar"></progress>
     <div id="task">
       <div>
         <div id="presentation">
@@ -345,7 +345,7 @@
       <form id="answer">
         <div id="firstPass">
           <h2>最初の印象を残す</h2>
-          <p>他の人物や実写は、14枚を見終えてから表示します。</p>
+          <p>他の人物や実写は、全員の顔と全身を見終えてから表示します。</p>
           <label
             >この画像を見たのは
             <select id="encounter">
@@ -431,12 +431,12 @@
       <h1>人物の造形を比べる</h1>
       <div class="row">
         <button id="difference">目の修正前後</button>
-        <button id="overview" class="main">7体を一覧で見る</button
+        <button id="overview" class="main">8体を一覧で見る</button
         ><label><input type="checkbox" id="names" /> 方式名を表示</label>
       </div>
     </header>
     <p>
-      全7体から2体を選び、同じ向きで見比べます。服の下など、見えない部分は判定を保留してください。
+      全8体から2体を選び、同じ向きで見比べます。服の下など、見えない部分は判定を保留してください。
     </p>
     <nav>
       <select id="view" aria-label="構図">
@@ -623,6 +623,12 @@
     } catch {}
     const pairs = ids.flatMap((x, i) => ids.slice(i + 1).map((y) => [x, y]));
     const label = (i) => "人物 " + i;
+    const edition = (id) =>
+      ["03", "05", "06", "07"].includes(id)
+        ? "眼球調整後"
+        : id === "08"
+          ? "#405の修正後"
+          : "初回";
     sides.forEach((s, i) => {
       ids.forEach((id) => s.add(new Option(label(id), id)));
       s.value = ids[i];
@@ -946,12 +952,8 @@
       );
       rows.push({
         段階: "方式間比較",
-        左の版: ["03", "05", "06", "07"].includes(sides[0].value)
-          ? "眼球調整後"
-          : "初回",
-        右の版: ["03", "05", "06", "07"].includes(sides[1].value)
-          ? "眼球調整後"
-          : "初回",
+        左の版: edition(sides[0].value),
+        右の版: edition(sides[1].value),
         版: "眼球調整後",
         評価者: $("who").value.trim(),
         構図: view.selectedOptions[0].text,
@@ -1018,7 +1020,12 @@
       person = v.person || "P1";
     } catch {}
     const getSession = () => {
-      if (!Object.hasOwn(sessions, person)) {
+      // 記録が1件もなければ、今の人数で並べ直す。途中の記録は元の枚数のまま続ける
+      if (
+        !Object.hasOwn(sessions, person) ||
+        (!sessions[person].entries.length &&
+          sessions[person].order.length !== ids.length * 2)
+      ) {
         const order = ["face", "body"].flatMap((kind) => {
           const shuffled = ids.slice();
           for (let i = shuffled.length - 1; i > 0; i--) {
@@ -1030,6 +1037,8 @@
         Object.defineProperty(sessions, person, {
           value: { order, entries: [] },
           enumerable: true,
+          configurable: true,
+          writable: true,
         });
       }
       return sessions[person];
@@ -1053,17 +1062,22 @@
     function nextImage() {
       const s = getSession(),
         n = s.entries.length,
-        second = n >= 14,
-        done = n >= 28;
+        half = s.order.length,
+        second = n >= half,
+        done = n >= half * 2;
+      $("bar").max = half * 2;
       $("person").value = person;
       $("who").value = person;
       $("position").textContent =
         person +
         "　単独 " +
-        Math.min(14, n) +
-        "/14　実写比較 " +
-        Math.max(0, n - 14) +
-        "/14";
+        Math.min(half, n) +
+        "/" +
+        half +
+        "　実写比較 " +
+        Math.max(0, n - half) +
+        "/" +
+        half;
       $("bar").value = n;
       $("steps").textContent = done
         ? "記録完了"
@@ -1081,12 +1095,12 @@
       $("guideStatus").textContent = "";
       keep();
       if (done) return;
-      const { id, kind } = s.order[n % 14],
+      const { id, kind } = s.order[n % half],
         body = kind === "body";
       $("task").classList.toggle("dual", second);
       $("single").src = images[id + "-" + kind + "-0"];
       $("frameName").textContent =
-        (body ? "全身" : "顔") + "　正面　" + ((n % 14) + 1) + " / 14";
+        (body ? "全身" : "顔") + "　正面　" + ((n % half) + 1) + " / " + half;
       $("firstPass").hidden = second;
       $("secondPass").hidden = !second;
       $("guidePhoto").hidden = $("notice").hidden = !second;
@@ -1098,11 +1112,11 @@
           : "目元から頬、あごへのつながりを確認します。光の向きや撮影距離は異なります。"
         : "普段の表示で自然に見えるかを判断します。見えない部位は保留にしてください。";
       $("answer").reset();
-      $("backGuide").disabled = n === 0 || n === 14;
+      $("backGuide").disabled = n === 0 || n === half;
       $("advance").textContent =
-        n === 13
+        n === half - 1
           ? "記録して実写比較へ"
-          : n === 27
+          : n === half * 2 - 1
             ? "記録を完了する"
             : "記録して次へ";
     }
@@ -1116,7 +1130,8 @@
       e.preventDefault();
       const s = getSession(),
         n = s.entries.length,
-        second = n >= 14;
+        half = s.order.length,
+        second = n >= half;
       if ($("person").value.trim() !== person) {
         $("guideStatus").textContent = "記号を切り替えてから記録してください。";
         return;
@@ -1125,22 +1140,22 @@
         ? ["formScore", "realScore", "focus"]
         : ["feel", "encounter"];
       if (
-        n >= 28 ||
+        n >= half * 2 ||
         !$("why").value.trim() ||
         fields.some((f) => !$(f).value)
       ) {
         $("guideStatus").textContent = "選択と理由の記入をお願いします。";
         return;
       }
-      const { id, kind } = s.order[n % 14];
+      const { id, kind } = s.order[n % half];
       const photo = kind === "face" ? "front" : "body";
       s.entries.push({
         評価者: person,
         段階: second ? "実写比較" : "単独",
-        提示順: (n % 14) + 1,
+        提示順: (n % half) + 1,
         人物: id,
         画像: id + "-" + kind + "-0",
-        版: ["03", "05", "06", "07"].includes(id) ? "眼球調整後" : "初回",
+        版: edition(id),
         構図: kind === "face" ? "顔" : "全身",
         角度: 0,
         理由: $("why").value.trim(),

@@ -170,3 +170,7 @@ InstantHMR は、画像から MetaのMHR という人体の数値を推定する
 `L1/` に開始点 T-F の6条件、`L1-startK/` と `L1-startI/` に開始点を変えた結果、`L1-nohair/` に髪のない見本の結果がある。各条件の `rounds.jsonl` に全回の数値、`result.json` に最良回の数値を残した。`MHR/`、`LLM/`、`L4/` に追加の検証の結果がある。`LLM/` の `rounds.jsonl` には、各回の判断の文章も残した。`fixed.sha256` は、斜めを採点する前に記録した照合値。容量を減らすため、開始点を変えた結果などの頂点と画像は `~/Library/Caches/tried/275-ai-21/405/` に移した。数値から作り直せる。描画画像は容量を減らすためWebPにした。輪郭を表す透明度は、元のPNGと全画素で一致する。
 
 [再現手順](../../../../code/hekkoki/comparison/exp405/README.md)
+
+## 利用条件
+
+GNM Body は Apache 2.0。追加の検証1（MHR）で使った mhr-body.onnx と InstantHMR の推定は SAM License。許諾文と変えた点は [人体データの利用条件](../licenses/README.md) にまとめた。

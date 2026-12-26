@@ -10,6 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "exp306"))
 import studio
 from fit_eyes import fit
+from refit_scene import refit
 
 assets = studio.out.parent
 folder = studio.cache / "nov-check/398"
@@ -99,7 +100,7 @@ def load(code):
         )
     else:
         path = {"C": "307/role/03/C/raw", "F": "gnm/comparison"}.get(
-            code, "306/source/" + code
+            code[:1] if code.startswith("F2") else code, "306/source/" + code
         )
         with bpy.data.libraries.load(str((assets / (path + ".blend")).resolve())) as (
             src,
@@ -111,14 +112,17 @@ def load(code):
         root = next(
             o
             for o in dst.objects
-            if o.name == ("before-root" if code == "F" else "Yome")
+            if o.name == ("before-root" if code[0] == "F" else "Yome")
         )
         bpy.context.scene.collection.objects.link(root)
         root.location.x = 0
         for o in dst.objects:
             if o.parent == root and not o.name.startswith("Bowl"):
                 bpy.context.scene.collection.objects.link(o)
-        body = bpy.data.objects["before" if code == "F" else "Body"]
+        body = bpy.data.objects["before" if code[0] == "F" else "Body"]
+        if code.startswith("F2"):
+            refit(body, root, folder / (code + ".npz"))
+            bpy.context.view_layer.update()
         bpy.context.scene.frame_set(1)
         center = (
             sum(
@@ -143,7 +147,8 @@ def expressions(code, body):
     if code == "D":
         return {}
     keys = body.data.shape_keys
-    keys.animation_data_clear()
+    if keys.animation_data:
+        keys.animation_data_clear()
     for k in keys.key_blocks:
         k.value = 0
     base = np.array([p.co[:] for p in keys.key_blocks[0].data])

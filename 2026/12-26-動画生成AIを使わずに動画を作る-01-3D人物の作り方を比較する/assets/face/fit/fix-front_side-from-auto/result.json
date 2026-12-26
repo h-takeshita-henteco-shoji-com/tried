@@ -1,0 +1,113 @@
+{
+ "used": [
+  "front",
+  "side"
+ ],
+ "start": "auto",
+ "prior": 0.01,
+ "stop": "no_better_step",
+ "rounds": 8,
+ "seconds": 1.35,
+ "over_2sd": 2,
+ "first": {
+  "round": 0,
+  "objective": 164.92806023546578,
+  "front_mark_px": 15.44,
+  "front_edge_px": 22.05,
+  "side_mark_px": 71.35,
+  "side_edge_px": 37.45,
+  "seconds": 0.0
+ },
+ "last": {
+  "round": 8,
+  "objective": 3.6070417201317904,
+  "front_mark_px": 1.44,
+  "front_edge_px": 0.74,
+  "side_mark_px": 3.55,
+  "side_edge_px": 0.8,
+  "seconds": 1.35
+ },
+ "rows": [
+  {
+   "round": 0,
+   "objective": 164.92806023546578,
+   "front_mark_px": 15.44,
+   "front_edge_px": 22.05,
+   "side_mark_px": 71.35,
+   "side_edge_px": 37.45,
+   "seconds": 0.0
+  },
+  {
+   "round": 1,
+   "objective": 8.109085729648129,
+   "front_mark_px": 1.97,
+   "front_edge_px": 2.98,
+   "side_mark_px": 6.38,
+   "side_edge_px": 2.07,
+   "seconds": 0.18
+  },
+  {
+   "round": 2,
+   "objective": 4.458766167910337,
+   "front_mark_px": 1.61,
+   "front_edge_px": 0.74,
+   "side_mark_px": 4.37,
+   "side_edge_px": 0.7,
+   "seconds": 0.39
+  },
+  {
+   "round": 3,
+   "objective": 4.357086128612043,
+   "front_mark_px": 1.73,
+   "front_edge_px": 0.72,
+   "side_mark_px": 3.95,
+   "side_edge_px": 0.81,
+   "seconds": 0.57
+  },
+  {
+   "round": 4,
+   "objective": 3.7709090075590237,
+   "front_mark_px": 1.45,
+   "front_edge_px": 0.72,
+   "side_mark_px": 3.71,
+   "side_edge_px": 0.9,
+   "seconds": 0.73
+  },
+  {
+   "round": 5,
+   "objective": 3.699989227694255,
+   "front_mark_px": 1.44,
+   "front_edge_px": 0.75,
+   "side_mark_px": 3.65,
+   "side_edge_px": 0.81,
+   "seconds": 0.89
+  },
+  {
+   "round": 6,
+   "objective": 3.6908458720890662,
+   "front_mark_px": 1.44,
+   "front_edge_px": 0.71,
+   "side_mark_px": 3.64,
+   "side_edge_px": 0.81,
+   "seconds": 1.04
+  },
+  {
+   "round": 7,
+   "objective": 3.639302317000197,
+   "front_mark_px": 1.45,
+   "front_edge_px": 0.69,
+   "side_mark_px": 3.58,
+   "side_edge_px": 0.81,
+   "seconds": 1.2
+  },
+  {
+   "round": 8,
+   "objective": 3.6070417201317904,
+   "front_mark_px": 1.44,
+   "front_edge_px": 0.74,
+   "side_mark_px": 3.55,
+   "side_edge_px": 0.8,
+   "seconds": 1.35
+  }
+ ]
+}
