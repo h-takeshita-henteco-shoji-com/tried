@@ -16,8 +16,11 @@ motion, work, cloth, out = [Path(p).resolve() for p in sys.argv[1:5]]
 seq, part, d = np.load(motion), np.load(work / "part.npy"), np.load(cloth)
 at = json.loads((work / "frames.json").read_text())
 T = np.load(work / "turn.npz")["belt"] if (work / "turn.npz").exists() else None
-BOW = "down" in at
-SCENES = {"立ち姿": at["down"] - 1, "倒す途中": (at["down"] + at["hold"]) // 2, "倒した所": at["hold"] + 8, "戻す途中": (at["up"] + at["end"]) // 2, "戻った所": at["total"] - 1} if BOW else {"腕を広げた所": at["lower"] - 1, "腕を下ろした所": at["reach"] - 1, "手を伸ばす途中": at["reach"] + 12, "手を伸ばした所": at["back"] - 1, "手を戻した所": at["total"] - 1}
+BOW = "down" in at or "talk" in at
+if "talk" in at:
+    f_ = at["talk"]
+    at.update(down=f_, hold=f_ + 24, up=f_ + 100, end=f_ + 200)
+SCENES = {"始まり": at["talk"], "腹が鳴る": at["talk"] + 26, "うかがう": at["talk"] + 72, "答える": at["talk"] + 140, "笑いかける": at["talk"] + 228, "背を丸める": at["talk"] + 262, "終わり": at["total"] - 1} if "talk" in at else {"立ち姿": at["down"] - 1, "倒す途中": (at["down"] + at["hold"]) // 2, "倒した所": at["hold"] + 8, "戻す途中": (at["up"] + at["end"]) // 2, "戻った所": at["total"] - 1} if BOW else {"腕を広げた所": at["lower"] - 1, "腕を下ろした所": at["reach"] - 1, "手を伸ばす途中": at["reach"] + 12, "手を伸ばした所": at["back"] - 1, "手を戻した所": at["total"] - 1}
 F = np.load(work.parent / "face/F2.npz")["f"]
 faces = [[int(i) for i in f if i >= 0] for f in d["faces"]]
 x, rest, tag, outer = d["x"], d["rest"], d["tag"], d["outer"]
@@ -92,7 +95,7 @@ if BOW:
     a, b = x[at["down"] - 1].astype(float), x[-1].astype(float)
     move = np.linalg.norm(b - a, axis=1) * 1000
     hem = (tag == "body") & (rest[:, 2] < rest[:, 2].min() + 0.01)
-    R["お辞儀の前と後のずれmm"] = {"中央": round(float(np.median(move)), 1), "95%": round(float(np.percentile(move, 95)), 1), "襟の95%": round(float(np.percentile(move[tag == "collar"], 95)), 1), "裾の95%": round(float(np.percentile(move[hem], 95)), 1)}
+    R["始めと終わりのずれmm"] = {"中央": round(float(np.median(move)), 1), "95%": round(float(np.percentile(move, 95)), 1), "襟の95%": round(float(np.percentile(move[tag == "collar"], 95)), 1), "裾の95%": round(float(np.percentile(move[hem], 95)), 1)}
 R["計算の秒数"] = round(float(d["seconds"]))
 R["設定"] = json.loads(str(d["setting"]))
 out.write_text(json.dumps(R, indent=1, ensure_ascii=False))

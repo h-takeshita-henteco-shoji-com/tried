@@ -1,4 +1,6 @@
-"""python bow.py 体の数値.json 測定点.json 仕上げた体.npz 出力先 : 両手を前で重ね、お辞儀をして戻る体の動きを作る。GNM環境で実行する。
+"""python bow.py 体の数値.json 測定点.json 仕上げた体.npz 出力先 [tracks.npz] : 両手を前で重ね、お辞儀をして戻る体の動きを作る。GNM環境で実行する。
+
+tracks.npz を渡すと、お辞儀の代わりに、その時刻表(腰の曲げ、背の丸め、首の向き)で動かす。
 
 出力: body.npy(コマ, 点, 3)、turn.npz(頭・胸・腰の、コマごとの向きと位置)、frames.json、part.npy
 仕上げた頭と元の体との差は、点ごとの骨の動きに合わせて回してから足す。
@@ -67,7 +69,7 @@ arms = {s: [J.index(s + "_arm"), J.index(s + "_elbow"), J.index(s + "_hand")] fo
 SPREAD = {s: np.array([0, 0, k * 45.0, 0, 0, 0, 0, 0, 0]) for s, k in (("right", -1), ("left", 1))}
 
 
-def pose(bend, hands):
+def pose(bend, hands, curl=0.0, turn=(0.0, 0.0, 0.0)):
     """bend はお辞儀の割合。hands は左右の腕・肘・手首の角度(度、各3)"""
     r = stance(CLOSE)
     r[J.index("hips"), 0] += 36 * bend
@@ -81,6 +83,14 @@ def pose(bend, hands):
     r[J.index("spine_1"), 0] += 3 * bend
     r[J.index("spine_2"), 0] += 4 * bend
     r[J.index("neck"), 0] += 7 * bend
+    r[J.index("spine_2"), 0] += 5 * curl
+    r[J.index("spine_3"), 0] += 7 * curl
+    r[J.index("neck"), 0] -= 5 * curl
+    if any(turn):  # 首の向き。左右、上下(下が正)、かしげ
+        whole = Rot.from_euler("yxz", turn, degrees=True).as_rotvec()
+        for n, k in (("neck", 0.45), ("head", 0.55)):
+            j = J.index(n)
+            r[j] = np.rad2deg((Rot.from_rotvec(whole * k) * Rot.from_rotvec(np.deg2rad(r[j]))).as_rotvec())
     v = (raw(r) - [0, 0, low]) * size
     return v
 
@@ -215,6 +225,10 @@ for name, n in PLAN.items():
     for i in range(n):
         t = i / max(n - 1, 1)
         frames.append({"dress": (1, 0), "lower": (1 - ease(t), 0), "settle": (0, 0), "down": (0, ease(t)), "hold": (0, 1), "up": (0, 1 - ease(t)), "end": (0, 0)}[name])
+TRACK = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
+if TRACK is not None:
+    n_ = len(TRACK["spread"])
+    frames = list(zip(TRACK["spread"], TRACK["bend"]))
 seq, head, belt, chest = [], [], [], []
 face = np.flatnonzero(weight[J.index("head")] > 0.999)
 waist = np.flatnonzero((abs(old0[:, 2] - 0.945) < 0.03) & np.array([p in ("hips", "spine_1", "spine_2") for p in part]))
@@ -223,7 +237,8 @@ first = None
 tight = []
 for spread, bend in frames:
     q = {s: spread * SPREAD[s] + (1 - spread) * arm[s](bend) for s in arm}
-    v = stand(pose(bend, q))
+    more = {} if TRACK is None else dict(curl=TRACK["curl"][len(seq)], turn=[TRACK[k][len(seq)] for k in ("yaw", "pitch", "roll")])
+    v = stand(pose(bend, q, **more))
     if len(seq) % 6 == 0:
         tight.append((len(seq), round(min(room(v, s, shell(v)).min() for s in arms) * 100, 1)))
     v = finish(v)
@@ -237,7 +252,11 @@ at = np.cumsum([0, *PLAN.values()]).tolist()
 np.save(out / "body.npy", seq)
 np.save(out / "part.npy", part)
 np.savez(out / "turn.npz", head=np.array(head), belt=np.array(belt), chest=np.array(chest))
-(out / "frames.json").write_text(json.dumps({**{k: at[i] for i, k in enumerate(PLAN)}, "total": at[-1]}))
+if TRACK is None:
+    (out / "frames.json").write_text(json.dumps({**{k: at[i] for i, k in enumerate(PLAN)}, "total": at[-1]}))
+else:
+    (out / "frames.json").write_text(json.dumps({"dress": 0, "lower": 30, "settle": 78, "talk": 102, "total": n_}))
+    at = [0, 0, 0, 0, min(n_ - 1, 102 + 250)]
 H = np.array(head)
 miss = max(np.linalg.norm(fin[face] @ h[:, :3].T + h[:, 3] - v[face], axis=1).max() for h, v in zip(H, seq))
 low_ = at[4]
