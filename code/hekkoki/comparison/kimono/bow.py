@@ -7,6 +7,7 @@ tracks.npz を渡すと、お辞儀の代わりに、その時刻表(腰の曲�
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -26,6 +27,10 @@ base = json.loads(numbers.read_text())["params"]
 marks = json.loads(marks.read_text())["marks"]
 fin = np.load(finished)["v"].astype(float)
 g, J, N = body.g, body.JOINTS, body.NAMES
+if "SHOULDER" in os.environ:  # 肩幅を変えた体。shoulder/ の shape.npz と shape.json があるフォルダを渡す
+    wide = Path(os.environ["SHOULDER"])
+    base["skel_arm"] = json.loads((wide / "shape.json").read_text())["skel_arm"][1]
+    fin = fin + np.load(wide / "shape.npz")["shift"]
 ident = np.zeros(g.identity_dim, np.float32)
 for k, x in base.items():
     if k.startswith("body_"):

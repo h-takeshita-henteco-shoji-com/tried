@@ -1,4 +1,4 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side]|gaze [wide|face]|talk [bust|face] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side]|gaze [wide|face]|talk [bust|face]|score [still|turn] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
 turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
@@ -20,6 +20,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import obi as sash
+import tone
 
 master, motion, work, cloth, under, out, mode = *[Path(p).resolve() for p in sys.argv[1:7]], sys.argv[7]
 STRIP = sys.argv[5] == "collar"
@@ -49,7 +50,7 @@ def cloth_material(name, colour, trim=None):
     t = m.node_tree
     p = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
     p.inputs["Roughness"].default_value, p.inputs["Specular IOR Level"].default_value = 0.85, 0.15
-    p.inputs["Sheen Weight"].default_value = 0.25 if mode != "talk" else 0.05  # 寄りの画面では、輪郭が白く光りすぎる
+    p.inputs["Sheen Weight"].default_value = 0.05 if mode in ("talk", "score") else 0.25  # 寄りの画面では、輪郭が白く光りすぎる
     noise, ramp = t.nodes.new("ShaderNodeTexNoise"), t.nodes.new("ShaderNodeMixRGB")
     noise.inputs["Scale"].default_value = 350
     at_ = t.nodes.new("ShaderNodeTexCoord")
@@ -70,10 +71,7 @@ def cloth_material(name, colour, trim=None):
 
 
 names = [m.name.split(".")[0] for m in body.data.materials]
-skin = body.data.materials[names.index("Clay")]
-for i, n in enumerate(names):
-    if n in ("Indigo", "Hair", "Sash", "Pants", "Jade"):  # 体に塗っていた仮の服と靴を、肌の色に戻す
-        body.data.materials[i] = skin
+tone.match(body, [i for i, n in enumerate(names) if n in ("Clay", "Indigo", "Hair", "Sash", "Pants", "Jade")])  # 体に塗っていた仮の服と靴も、肌に戻す
 keys = body.data.shape_keys.key_blocks
 basis = np.empty(len(keys[0].data) * 3, "f4")
 keys[0].data.foreach_get("co", basis)
@@ -147,7 +145,7 @@ if STRIP:
     side_ = np.where(d["rest"][:, 1] > 0, 0, np.where(d["outer"], 1, -1))
     path = []  # 着物の襟の端の点。着る人の右の前 → 首の後ろ → 左の前
     for want in (-1, 0, 1):
-        k_ = np.flatnonzero((rim < 1e-4) & (d["tag"] != "sleeve") & (side_ == want) & (rt < 0.34) & ((rt < 1e-4) if want == 0 else (rt > 1e-4)) & ((abs(rx) <= P["neck"] + 1e-6) if want == 0 else True))
+        k_ = np.flatnonzero((rim < 1e-4) & (d["tag"] != "sleeve") & (side_ == want) & (rt < 0.25) & ((rt < 1e-4) if want == 0 else (rt > 1e-4)) & ((abs(rx) <= P["neck"] + 1e-6) if want == 0 else True))
         path += list(k_[np.argsort(rx[k_] if want == 0 else rt[k_] * want)])
     path = np.array(path)
     inner_ = []
@@ -205,6 +203,9 @@ w = juban.modifiers.new("Even", "SMOOTH")
 w.factor, w.iterations = 0.5, 3
 w = juban.modifiers.new("Fine", "SUBSURF")
 w.levels = w.render_levels = 1
+if STRIP:  # 首の皮膚が襟を突き抜けないよう、最後に肌の1.5mm外へ押し出す
+    w = juban.modifiers.new("Clear", "SHRINKWRAP")
+    w.target, w.wrap_method, w.wrap_mode, w.offset = body, "NEAREST_SURFACEPOINT", "OUTSIDE", 0.0015
 kf = [[int(i) for i in f if i >= 0] for f in d["faces"]]
 
 
@@ -300,7 +301,34 @@ if os.environ.get("GPU"):
     s.cycles.device = "GPU"
     s.cycles.denoising_use_gpu = os.environ.get("LOOK_ENGINE") != "C1"  # ノイズを消す処理もGPUで行う。CPUのままだと約2.7倍遅い
 s.render.use_persistent_data = True
-if mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばたき、表情を動かす
+if mode == "score":  # 採点に使う画像。立ち姿・お辞儀・顔の3方向と、一周
+    s.world.color = (0.46, 0.42, 0.37)
+    f = at["down"] - 1
+    calm = {"blush": 0.4}
+
+    def ahead(yaw_=0.0):  # まっすぐ前を見る
+        return (lids_mid + np.array([np.sin(np.radians(yaw_)), -np.cos(np.radians(yaw_)), 0.0]) * 1.6)
+
+    lids_mid = np.array([0.0, -0.089, 1.418])
+    if sys.argv[8] == "still":
+        if "ONLY" in os.environ:
+            shoot_ = shoot
+            shoot = lambda name, *a_: shoot_(name, *a_) if name in os.environ["ONLY"].split(",") else None
+        for tag, g_ in (("stand", f), ("deep", at["hold"] + 8)):
+            show(g_, 0.0 if tag == "stand" else 0.45, ahead() if tag == "stand" else None, calm)
+            for v_, yaw_ in (("front", 0), ("angle", -35), ("side", -90), ("back", 180)):
+                shoot(f"{tag}-{v_}", yaw_, *FULL, 1000, 1150, 96)
+        for tag, face_, blink_ in (("face", calm, 0.0), ("shut", calm, 1.0), ("smile", {**calm, "smile": 0.9, "squint": 0.7}, 0.0)):
+            for v_, yaw_ in (("front", 0), ("angle", -40), ("side", -90)):
+                show(f, blink_, ahead(-yaw_ * 0.0), face_)
+                shoot(f"{tag}-{v_}", yaw_, (0.0, -0.045, 1.405), (0.0, -2.4, 1.415), 0.40, 1000, 1000, 96)
+    else:
+        show(f, 0.0, ahead(), calm)
+        for n in range(96):
+            shoot(f"body{n:03d}", n * 3.75, *FULL, 640, 744, 32)
+        for n in range(96):
+            shoot(f"head{n:03d}", n * 3.75, (0.0, -0.02, 1.405), (0.0, -2.4, 1.415), 0.40, 640, 640, 32)
+elif mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばたき、表情を動かす
     K = np.load(work / "tracks.npz")
     size, at_, frm, wide = {"bust": ((1280, 720), (-0.005, -0.03, 1.358), (-0.005, -2.4, 1.388), 0.78), "face": ((720, 720), (-0.02, -0.06, 1.405), (-0.02, -2.4, 1.43), 0.36)}[sys.argv[8]]
     s.world.color = (0.46, 0.42, 0.37)
