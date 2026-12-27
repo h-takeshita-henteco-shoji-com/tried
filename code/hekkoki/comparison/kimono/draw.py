@@ -1,6 +1,7 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
+turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
 襦袢は襟の近くだけを使い、着物より外に出た点は着物の内側へ戻す。
 """
 
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -21,6 +22,8 @@ out.mkdir(parents=True, exist_ok=True)
 seq, d, U = np.load(motion, mmap_mode="r"), np.load(cloth), np.load(under)
 at = json.loads((work / "frames.json").read_text())
 X = d["x"]
+T = dict(np.load(work / "turn.npz")) if (work / "turn.npz").exists() else {}
+turned = lambda k, f: (T[k][f][:, :3], T[k][f][:, 3]) if k in T else (np.eye(3), np.zeros(3))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s = bpy.context.scene
 with bpy.data.libraries.load(str(master)) as (a, b):
@@ -71,6 +74,15 @@ basis = np.empty(len(keys[0].data) * 3, "f4")
 keys[0].data.foreach_get("co", basis)
 pose = body.shape_key_add(name="pose", from_mix=False)
 pose.value = 1
+co = np.empty(len(basis), "f4")
+keys["blink"].data.foreach_get("co", co)
+shut = co.reshape(-1, 3) - basis.reshape(-1, 3)
+skull = bpy.data.objects.new("HeadTurn", None)  # 髪・眉・まつげ・瞳を、頭の動きに付ける
+s.collection.objects.link(skull)
+skull.parent = root
+for o in list(root.children):
+    if o not in (body, skull) and o.name.split(".")[0] not in ("Tunic", "Sash", "Collar"):
+        o.parent = skull
 m = bpy.data.meshes.new("Kimono")
 m.from_pydata(X[0].tolist(), [], [[int(i) for i in f if i >= 0] for f in d["faces"]])
 m.polygons.foreach_set("use_smooth", np.ones(len(m.polygons), bool))
@@ -92,7 +104,13 @@ thick = kimono.modifiers.new("Thick", "SOLIDIFY")
 thick.thickness, thick.offset = 0.0012, 0
 # 帯: 締めた着物の外周に張る。コマごとに張り直す
 free = d["tag"] != "sleeve"
-ring = lambda f: sash.band(X[f][free].astype(float))
+
+
+def ring(f):
+    R, t = turned("belt", f)  # 腰がまっすぐ立った向きに直してから張り、元の向きへ戻す
+    return sash.band((X[f][free].astype(float) - t) @ R) @ R.T + t
+
+
 R0 = ring(0)
 rows, turns = R0.shape[:2]
 f = [(k * turns + j, k * turns + (j + 1) % turns, (k + 1) * turns + (j + 1) % turns, (k + 1) * turns + j) for k in range(rows - 1) for j in range(turns)]
@@ -132,8 +150,9 @@ kf = [[int(i) for i in f if i >= 0] for f in d["faces"]]
 
 def tucked(f):
     """襦袢の点が着物の外に出ていたら、着物の2.5mm内側へ戻す"""
-    p, axis = U["x"][f][used].astype(float), np.array([0.0, -0.02])
-    tree = BVHTree.FromPolygons([tuple(q) for q in X[f].astype(float)], kf)
+    R, t = turned("chest", f)
+    p, axis = (U["x"][f][used].astype(float) - t) @ R, np.array([0.0, -0.02])
+    tree = BVHTree.FromPolygons([tuple(q) for q in (X[f].astype(float) - t) @ R], kf)
     moved = 0
     for i, q in enumerate(p):
         way = np.array([q[0] - axis[0], q[1] - axis[1], 0.04])
@@ -143,7 +162,7 @@ def tucked(f):
         if near[3] is not None and near[3] < 0.0325:
             p[i] = np.array(near[0]) - way * 0.0025
             moved += 1
-    return p, moved
+    return p @ R.T + t, moved
 
 
 s.render.engine, s.cycles.use_denoising = "CYCLES", True
@@ -166,7 +185,11 @@ for o in (root, kimono, obi, juban):
 
 
 def show(f, blink=0.0):
-    pose.data.foreach_set("co", np.array(seq[f], "f4").ravel())
+    R, t = turned("head", f)
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = R, t
+    skull.matrix_basis = Matrix(M.tolist())
+    pose.data.foreach_set("co", (np.array(seq[f]) + blink * (shut @ R.T - shut)).astype("f4").ravel())  # まばたきの向きも頭に合わせる
     keys["blink"].value = blink
     m.vertices.foreach_set("co", X[f].astype("f4").ravel())
     m.update()
@@ -190,7 +213,22 @@ def shoot(name, yaw, at_, frm, wide, w, h, samples):
 
 
 FULL = ((0, 0, 0.77), (0, -5, 0.77), 1.66)
-if mode == "still":
+if "down" in at:  # お辞儀
+    YAW = {"front": 0, "angle": -35, "side": -90}
+    top = at["hold"]
+    if mode == "still":
+        for name, f in (("stand", at["down"] - 1), ("half", (at["down"] + top) // 2), ("deep", top + 8), ("back", at["total"] - 1)):
+            show(f)
+            for view, yaw in YAW.items():
+                shoot(f"{name}-{view}", yaw, *FULL, 860, 1000, 64)
+            if name in ("stand", "deep"):
+                shoot(f"{name}-close", -50, (0, 0, 1.08), (0, -2.4, 1.16), 0.92, 1000, 1000, 96)
+    else:
+        view = sys.argv[8]
+        for n, f in enumerate(range(at["down"] - 14, at["total"])):
+            show(f, float(np.interp(f, [at["down"], at["down"] + 14, at["up"] + 8, at["up"] + 26], [0, 0.45, 0.45, 0])))  # 伏し目にする
+            shoot(f"{view}{n:03d}", YAW[view], *FULL, 640, 744, 20)
+elif mode == "still":
     for name, f in (("rest", at["reach"] - 1), ("reach", at["back"] - 1)):
         show(f)
         for view, yaw in (("front", 0), ("side", -90), ("back", 180), ("angle", -35)):

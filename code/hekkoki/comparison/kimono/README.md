@@ -14,6 +14,17 @@
 |5|`run draw.py C/master/yome-gnm.blend K/body.npy K K/tied-body.npz K/juban-body.npz K/out2-body still`(映像は `movie`)|仕上げた嫁に着せて描く。帯は `obi.py` が着物の輪郭に張る|
 |6|`run join.py K A/kimono`、`run page.py A C`|映像と比較画面を作る。画面の「前回の帯」には、1回目に描いた `K/out-body` を使う|
 
+## お辞儀(#278)
+
+結果は第1回の `assets/bow/README.md`。B は `C/bow`。`turn.npz` がある作業フォルダでは、帯と頭が体の動きに合わせて傾く。
+
+|順|実行|内容|
+|---|---|---|
+|1|`gnm neck.py C/face/F2.npz C/face/yome-parts.npz C/shoulder/shape.npz C/face/yome-neck.npz`|首の付け根の皮膚の折れを直す。顔は動かない|
+|2|`gnm bow.py A/405/L4/T-F/result.json A/gnm/metrics.json C/face/yome-neck.npz B`|両手を前で合わせ、お辞儀をして戻る動きを作る|
+|3|上の表の2・3・4・5を、K を B に、体の動きを `B/body.npy` にして実行する。着物の出力は `B/tied.npz`、描画の出力先は `B/out`|映像は `movie front`、`movie angle`、`movie side` の3回|
+|4|`run bow_page.py B A/bow`|映像と比較画面を作る|
+
 `cloth.py` の `PATTERN` が着物の寸法、`SET` が布の設定。`half=0.29` のように、最後に付けて変えられる。
 
 ## 作るときの注意

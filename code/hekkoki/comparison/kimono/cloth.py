@@ -27,6 +27,9 @@ for a in sys.argv[4:]:
     (PATTERN if k in PATTERN else SET)[k] = type((PATTERN if k in PATTERN else SET)[k])(float(x))
 P, h = PATTERN, PATTERN["step"]
 seq = np.load(motion)
+# 腰が動く演技では、帯・腰ひもで留めた所を腰と一緒に動かす。turn.npz がなければ動かさない
+turn_file = work / "turn.npz"
+BELT = np.load(turn_file)["belt"] if turn_file.exists() else np.tile(np.eye(3, 4), (len(seq), 1, 1))
 part = np.load(work / "part.npy")
 smooth = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
@@ -176,14 +179,14 @@ PRE = SET["pre"]  # 型紙から着せる位置へ動かすコマ数
 frames = PRE + (SET["last"] or len(seq))
 s.frame_start, s.frame_end = 1, frames
 F = np.load(work.parent / "face/F2.npz")["f"]
-skin = inner | (v0[:, 2] < 1.36)
+skin = (inner | (v0[:, 2] < 1.36)) & np.array([not ("_hand" in p and turn_file.exists()) for p in part])  # お辞儀では手を前で重ねるので、指が布を引っ掛けないよう手を除く
 F = F[skin[F].all(1)]
 used = np.unique(F)
 back = np.full(len(v0), -1)
 back[used] = np.arange(len(used))
 
 
-def solid(name, points, polygons, track_=None):
+def solid(name, points, polygons, track_=None, start=None):
     """動く障害物。コマごとの形を PC2 に書き、布に当たる面として置く"""
     m = bpy.data.meshes.new(name)
     m.from_pydata(points.tolist(), [], polygons)
@@ -195,7 +198,7 @@ def solid(name, points, polygons, track_=None):
             f.write(b"POINTCACHE2\0" + np.array([1, len(points)], "<i4").tobytes() + np.array([0, 1], "<f4").tobytes() + np.array([len(track_)], "<i4").tobytes())
             f.write(track_.astype("<f4").tobytes())
         c = o.modifiers.new("Move", "MESH_CACHE")
-        c.cache_format, c.filepath, c.frame_start = "PC2", str(cache), 1 + PRE
+        c.cache_format, c.filepath, c.frame_start = "PC2", str(cache), 1 + PRE if start is None else start
         c.forward_axis, c.up_axis = "POS_Y", "POS_Z"
     return o
 
@@ -213,13 +216,9 @@ if SET["cinch"]:  # 帯の輪。放した後に縮めて、着物を締める
     turns = np.arange(96) / 96 * 2 * np.pi
     levels = np.linspace(0.890, 1.000, 10)
     ringed = lambda more: np.array([((oval(0.945)[0] + OUT * 0.55 + 0.0077 + more + 0.010 * abs(u) ** 6) * np.sin(q), oval(0.945)[2] + (oval(0.945)[1] + OUT * 0.55 + 0.0077 + more + 0.010 * abs(u) ** 6) * np.cos(q), z) for z, u in zip(levels, np.linspace(-1, 1, 10)) for q in turns])
-    ring = solid("Obi", ringed(0.030), [(k * 96 + j, k * 96 + (j + 1) % 96, (k + 1) * 96 + (j + 1) % 96, (k + 1) * 96 + j) for k in range(9) for j in range(96)])
-    ring.shape_key_add(name="Basis")
-    tight = ring.shape_key_add(name="Tight", from_mix=False)
-    tight.data.foreach_set("co", ringed(0.006 + SET["loose"]).astype("f4").ravel())
-    for f, x in ((PRE + 3, 0.0), (PRE + 28, 1.0)):
-        tight.value = x
-        tight.keyframe_insert("value", frame=f)
+    loose_, fit = ringed(0.030), ringed(0.006 + SET["loose"])
+    sizes = [loose_ + (fit - loose_) * smooth((f - 3) / 25) for f in range(len(seq))]
+    ring = solid("Obi", loose_, [(k * 96 + j, k * 96 + (j + 1) % 96, (k + 1) * 96 + (j + 1) % 96, (k + 1) * 96 + j) for k in range(9) for j in range(96)], np.array([p @ b[:, :3].T + b[:, 3] for p, b in zip(sizes, BELT)]))
     hit(ring, 0.001, 0.004)
 
 # 着せる前に、体に入った点を外へ出す
@@ -235,14 +234,11 @@ for _ in range(3):
 m = bpy.data.meshes.new("Kimono")
 m.from_pydata(verts.tolist(), [], faces)
 m.validate()
-kimono = bpy.data.objects.new("Kimono", m)
-s.collection.objects.link(kimono)
-kimono.shape_key_add(name="Basis")
-key = kimono.shape_key_add(name="Pattern", from_mix=False)
-key.data.foreach_set("co", rest.astype("f4").ravel())
-for f, x in ((1, 1.0), (PRE - 4, 0.0)):  # 計算は型紙の形から始める。布の元の長さは、最初のコマの形で決まるため
-    key.value = x
-    key.keyframe_insert("value", frame=f)
+bpy.data.meshes.remove(m)
+# 計算は型紙の形から始める。布の元の長さは、最初のコマの形で決まるため。放した後は、留めた点だけがこの動きに従う
+wear = [rest + (verts - rest) * smooth((f - 1) / (PRE - 5)) for f in range(1, PRE + 1)] + [verts @ b[:, :3].T + b[:, 3] for b in BELT]
+kimono = solid("Kimono", verts, faces, np.array(wear), 1)
+m = kimono.data
 low, high = (0.936, 0.957) if SET["cinch"] else (0.892, 0.998)  # 締めるときは、帯に隠れる細いひもの所だけを体に留める
 band = (verts[:, 2] > low) & (verts[:, 2] < high) & (tag != "sleeve") & (abs(verts[:, 0]) < 0.20)
 pin = kimono.vertex_groups.new(name="pin")
