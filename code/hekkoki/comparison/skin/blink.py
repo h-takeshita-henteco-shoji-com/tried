@@ -1,4 +1,4 @@
-"""python blink.py 形のフォルダ 最初の肌.png 肌の画像のフォルダ 肌の名前 出力先 [lashes.npz] [stills] : まばたきを24コマ/秒の連番画像で描く。
+"""python blink.py 形のフォルダ 最初の肌.png 肌の画像のフォルダ 肌の名前 出力先 [lashes.npz] [stills|hold] : まばたきを24コマ/秒の連番画像で描く。
 
 lashes.npz を渡すと、まつげを毛で付ける。stills を付けると、目元の拡大を4段階だけ描く。GNM専用。環境変数 FULL は閉じる量(初期値1)。
 """
@@ -92,7 +92,9 @@ def close(value):
 
 # 正面の色を合わせた値は draw_skin.py が材質に残している。まつげが付いても変えない
 cam = s.camera
-if "stills" in extra:
+if "hold" in extra:  # ほかのプログラムから場面だけを使う
+    close(0)  # まつげの位置は、ここで初めて決まる
+elif "stills" in extra:
     w, hgt = G["place"]("front")
     s.cycles.samples = 48
     s.render.resolution_percentage, s.render.use_border, s.render.use_crop_to_border = 300, True, True

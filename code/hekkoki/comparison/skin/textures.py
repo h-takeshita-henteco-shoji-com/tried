@@ -324,6 +324,7 @@ for name, a in made.items():
     Image.fromarray((np.clip(encode(col), 0, 1)[::-1] * 255).round().astype("uint8")).save(out / f"{name}.png")
 raw = np.log(np.maximum(L[use], 1e-3))
 info["light_range"] = np.exp(np.quantile(raw, [0.05, 0.95])).round(2).tolist()
+info["light"] = {v: c.tolist() for v, c in coef.items()}  # 光の当たり方の近似の係数
 (out / "textures.json").write_text(json.dumps(info, indent=1))
 np.savez_compressed(out / "smile.npz", posed=H.posed)
 print(info)

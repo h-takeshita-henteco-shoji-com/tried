@@ -16,3 +16,15 @@ C はキャッシュ、R は見本(`C/face/yome`)。MakeHumanでは W を `C/fac
 |7|`run page.py assetsのフォルダ C`|比較画面を作る|
 
 `textures.py` の `DELIGHT` は影を割り戻す強さ、`MIDDLE` はしわほどの大きさの明暗を弱める割合。
+
+## 質感を1つずつ足す
+
+結果は第1回の `assets/surface/README.md`。GNM専用。L は `C/surface/maps`。
+
+|順|実行|内容|
+|---|---|---|
+|1|`gnm surface.py R C/face/paint K/tex2 L`|つやの地図と、毛穴の高さの地図を作る|
+|2|`K/tex2/textures.json` の `light.front` の2〜4番目を長さ1にそろえ、`L/light.npy` に保存する|見本の正面の絵から推定した光の向き|
+|3|`run draw_surface.py K C/hair/skin.png L 出力先 M0,M1,M2,M3 front side oblique close left right move`|段階ごとに描く。`studio-` を付けると前回の光になる|
+|4|`gnm score_skin.py R 出力先 K/tex2 scores.csv front side oblique gloss`|つやの強さも含めて採点する|
+|5|`run page_surface.py assetsのフォルダ C`|比較画面を作る|

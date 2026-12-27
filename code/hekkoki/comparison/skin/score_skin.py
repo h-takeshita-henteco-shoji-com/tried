@@ -1,4 +1,4 @@
-"""python score_skin.py 見本 描いたフォルダ 肌の画像のフォルダ 出力.csv 見る向き... : 肌の色、細かいむら、目鼻の見え方を見本と比べる。顔用の環境で実行する。"""
+"""python score_skin.py 見本 描いたフォルダ 肌の画像のフォルダ 出力.csv 見る向き... [gloss] : 肌の色、細かいむら、目鼻の見え方を見本と比べる。顔用の環境で実行する。"""
 
 import csv
 import json
@@ -12,7 +12,8 @@ from scipy import ndimage
 import features
 import fit_photo as P
 
-ref, root, tex, out, views = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5:]
+ref, root, tex, out, views = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), [a for a in sys.argv[5:] if a != "gloss"]
+GLOSS = "gloss" in sys.argv  # つやの強さも採点に加える
 blur = ndimage.gaussian_filter
 z = np.load(ref / "landmarks.npz")
 info = json.loads((tex / "textures.json").read_text())
@@ -66,7 +67,12 @@ for v in views:
         grain = float(np.abs(np.log(ratio)).mean())
         pa, pb = (blur(np.where(whole, g, soft(g, whole, 12)), 2) - blur(np.where(whole, g, soft(g, whole, 12)), 12) for g in (ga, gb))
         ncc = max(float(np.corrcoef(pa[whole], np.roll(pb, (i, j), (0, 1))[whole])[0, 1]) for i in range(-8, 9, 2) for j in range(-8, 9, 2))
-        rows.append({"skin": name, "view": v, "colour_dE": round(de, 2), "tone_shift_dE": round(float(np.linalg.norm(shift)), 2), "grain": round(grain, 3), "bands": " ".join(f"{x:.2f}" for x in ratio), "features_corr": round(ncc, 3), "left_light": info[name]["left_light"], "look": round((de / 10 + grain + 1 - ncc) / 3, 3)})
+        # つや: まわり(約6mm)より明るい所の強さ。細かいむらと分けるため、1mmほどぼかしてから測る
+        inner = ndimage.binary_erosion(skin, iterations=4)
+        shine = [np.quantile((blur(soft(im.mean(-1), whole, 0.5), 2) - soft(im.mean(-1), whole, 12))[inner], 0.97) for im in (a, b)]
+        shiny = float(np.log(max(shine[1], 1e-4) / shine[0]))
+        parts = [de / 10, grain, 1 - ncc] + ([abs(shiny)] if GLOSS else [])
+        rows.append({"skin": name, "view": v, "colour_dE": round(de, 2), "tone_shift_dE": round(float(np.linalg.norm(shift)), 2), "grain": round(grain, 3), "bands": " ".join(f"{x:.2f}" for x in ratio), "features_corr": round(ncc, 3), "left_light": info.get(name, {}).get("left_light"), **({"gloss_ratio": round(float(np.exp(shiny)), 2)} if GLOSS else {}), "look": round(float(np.mean(parts)), 3)})
         print(rows[-1])
 with out.open("w", newline="") as f:
     w = csv.DictWriter(f, rows[0].keys())
