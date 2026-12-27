@@ -40,3 +40,15 @@ C はキャッシュ、R は見本(`C/face/yome`)。MakeHumanでは W を `C/fac
 |3|`run draw_detail.py K C/hair/skin.png L D 出力先 F0,F1,F2,F3,F4 front side oblique left right eyes nose move`|段階ごとに描く。`BROWR` は眉の毛の太さ、`BROWC` は明るさ|
 |4|`gnm score_detail.py R 出力先 scores-parts.csv`|正面の目元と鼻だけを採点する|
 |5|`run page_detail.py assetsのフォルダ C`|比較画面を作る|
+
+## 原本を1つのファイルにまとめる
+
+結果は第1回の `assets/404/README.md`。
+
+|順|実行|内容|
+|---|---|---|
+|1|`run save_master.py gnm C/master/yome-gnm.blend K C/hair/skin.png L D`|GNMの嫁(F4)を保存する。まつげなどを、体の表情と連動する面に替える|
+|2|`BODY=mh MHWORK=C/face/paint-mh run save_master.py mh C/master/yome-mh.blend C/skin/mh C/hair/skin.png`|MakeHumanの嫁(S3)を保存する|
+|3|`run test_master.py 原本.blend 出力先`|別の空の場面に読み込み、素材の欠けと表情の連動を確かめる|
+
+ほかの場面で使うときは、コレクション `Yome` を追加(アペンド)する。瞳にだけ当てる光は、原本の場面の側にあり、一緒には移らない。
