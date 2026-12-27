@@ -2,6 +2,7 @@
 
 S0 今の肌 / S1 見本の絵を貼る / S2 CC0の肌 / S3 大まかな色はS1、細かいむらはS2。顔用の環境で実行する。
 斜めの画像は開かない。環境変数 EYES=1 を付けると、目元を直した版を作る(絵を特徴点に合わせてずらし、まつげと二重の線を消す)。
+さらに FINISH=1 を付けると、鼻の穴の暗さを戻し、下まぶたの色をまわりに近づける。S1 のほかに、眉を薄くした S1hair も出す。
 """
 
 import json
@@ -26,7 +27,7 @@ F, N = 2070, 4096
 CLAY, HAIR = np.array([0.68, 0.38, 0.234]), np.array([0.019, 0.011, 0.012])
 CONTRAST = 1.35  # 描画の色変換で差が弱まる分を戻す。paint.py と同じ値
 DELIGHT = 0.9
-EYES = bool(os.environ.get("EYES"))
+EYES, FINISH = bool(os.environ.get("EYES")), bool(os.environ.get("FINISH"))
 MIDDLE = 0.6  # しわやくぼみの影を弱める割合
 family, ref, paint, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[5])
 D = np.load(sys.argv[4])
@@ -153,6 +154,16 @@ for v in ("front", "side"):
     # 影の濃い所は、割り戻すと色が偏るので信用しない
     trust = np.clip((light - 0.45) / 0.25, 0, 1)
     flat = np.minimum(flat, 2.0)
+    if FINISH and v == "front":  # 下まぶた: 影を割り戻すと赤く濃くなるので、色みはまわりの肌に合わせ、明暗だけを弱く残す
+        yy, xx = np.mgrid[: size[v][0], : size[v][1]]
+        base = np.stack([blur(fill(flat, bad)[..., i], u * 0.30) for i in range(3)], -1)
+        for q in (z[v][features.EYE[e]] for e in (-1, 1)):
+            m, half = q.mean(0), np.ptp(q[:, 0]) / 2
+            d = ((xx - m[0]) / (half * 1.45)) ** 2 + ((yy - m[1] - u * 0.13) / (u * 0.15)) ** 2
+            k = np.clip((1.25 - d) / 0.5, 0, 1)[..., None] * 0.85
+            l0, l1 = fill(flat, bad).mean(2), base.mean(2)
+            soft = base * (np.clip(l0 / np.maximum(l1, 1e-3), 0.6, 1.3) ** 0.55)[..., None]
+            flat = flat * (1 - k) + soft * k
     # しわやくぼみの影は、面の向きだけでは消えない。目鼻と細かいむらを残し、中くらいの大きさの明暗を弱める
     keep = np.clip(blur(np.maximum.reduce([feat["brow"], feat["lash"], feat["lip"].astype(float)]), 3) * 3, 0, 1)
     g = np.log(np.maximum(fill(flat, bad | (keep > 0.3)).mean(2), 1e-3))
@@ -190,6 +201,19 @@ pr = blur(D["pr"], (0.6, 1.5), mode=("nearest", "wrap"))
 line = np.array([D["A"][: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(len(D["B"]))])
 line = ndimage.gaussian_filter1d(ndimage.median_filter(line, 5, mode="wrap"), 1.5, mode="wrap")
 gap = np.where(H.ears, -1.0, np.interp(p0, np.r_[D["B"], 2 * np.pi], np.r_[line, line[:1]]) - a0)
+nose_uv, brow_uv = np.zeros(N * N), np.zeros(N * N)
+if FINISH:  # 鼻の穴の奥の点。外側の肌に含まれない面のうち、鼻先の近くにあるもの
+    from head import QUADS, SKIN
+    from scipy.spatial import cKDTree
+
+    tip = H.neutral[SKIN & (np.abs(H.neutral[:, 0]) < 0.006)]
+    tip = tip[tip[:, 1].argmin()]
+    inside = np.unique(QUADS[~SKIN[QUADS].all(1)])
+    q = H.neutral[inside]
+    inside = inside[(np.abs(q[:, 0]) < 0.022) & (np.abs(q[:, 2] - tip[2]) < 0.022) & (q[:, 1] < tip[1] + 0.035)]
+    hole = cKDTree(H.neutral[inside])
+    np.save(out / "nostril.npy", H.neutral[inside])
+    print("鼻の穴の点", len(inside))
 mark = np.maximum.reduce([front_feat["brow"], front_feat["lash"], blur(front_feat["lip"].astype(float), 1.5)])
 for k in np.unique(steps):
     t = (np.arange(k) + 0.5) / k
@@ -226,6 +250,12 @@ for k in np.unique(steps):
             wt[v] += np.bincount(i, g, N * N)
             if v == "front":
                 light_uv += np.bincount(i, harmonics(n1) @ coef[v], N * N)
+                if FINISH:
+                    near_nose = np.linalg.norm(x - tip, axis=1) < 0.03
+                    if near_nose.any():
+                        d = hole.query(x[near_nose], distance_upper_bound=0.004)[0]
+                        nose_uv += np.bincount(i[near_nose], np.clip(1.15 - d / 0.0017, 0, 1), N * N)
+                    brow_uv += np.bincount(i, sample(front_feat["brow"], uv) * see * (c > 0), N * N)
                 feature_uv += np.bincount(i, sample(mark, uv) * see * (c > 0), N * N)
 filled = count > 0
 near = ndimage.distance_transform_edt(~filled.reshape(N, N), return_distances=False, return_indices=True)
@@ -288,6 +318,13 @@ seen_face = filled.reshape(N, N) & (W["front"] > 0.45) & (feature < 0.05) & (G <
 tone = lambda a: np.median(a[seen_face], 0)
 S1 = (S1 / tone(S1)) ** CONTRAST
 made = {"S0": S0, "S1": S1}
+if FINISH:
+    dark = blur(np.clip(grid(nose_uv), 0, 1), 1.5)[..., None] * 0.92
+    S1 = S1 * (1 - dark) + np.array([0.10, 0.055, 0.045]) * dark  # 鼻の穴の奥の色(肌を1とした比)
+    # 眉を毛で作るための肌: 眉の絵を、まわりの肌の色に近づける。毛の下地として少しだけ残す
+    b = np.clip(blur(grid(brow_uv), 5) * 2.2, 0, 1)
+    plain = np.stack([blur(S1[..., j] * (1 - b), 45) / np.maximum(blur(1 - b, 45), 1e-3) for j in range(3)], -1)
+    made = {"S1": S1, "S1hair": S1 * (1 - 0.55 * b[..., None]) + plain * 0.55 * b[..., None]}
 if len(sys.argv) > 6:
     base = Image.open(sys.argv[6]).convert("RGB").resize((N, N), Image.BICUBIC)
     c0 = linear(np.asarray(base)[::-1] / 255.0)
@@ -324,6 +361,8 @@ for name, a in made.items():
     Image.fromarray((np.clip(encode(col), 0, 1)[::-1] * 255).round().astype("uint8")).save(out / f"{name}.png")
 raw = np.log(np.maximum(L[use], 1e-3))
 info["light_range"] = np.exp(np.quantile(raw, [0.05, 0.95])).round(2).tolist()
+if FINISH:
+    info["S0"] = info["S1"]
 info["light"] = {v: c.tolist() for v, c in coef.items()}  # 光の当たり方の近似の係数
 (out / "textures.json").write_text(json.dumps(info, indent=1))
 np.savez_compressed(out / "smile.npz", posed=H.posed)

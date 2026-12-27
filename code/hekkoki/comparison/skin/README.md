@@ -28,3 +28,15 @@ C はキャッシュ、R は見本(`C/face/yome`)。MakeHumanでは W を `C/fac
 |3|`run draw_surface.py K C/hair/skin.png L 出力先 M0,M1,M2,M3 front side oblique close left right move`|段階ごとに描く。`studio-` を付けると前回の光になる|
 |4|`gnm score_skin.py R 出力先 K/tex2 scores.csv front side oblique gloss`|つやの強さも含めて採点する|
 |5|`run page_surface.py assetsのフォルダ C`|比較画面を作る|
+
+## 目元と鼻を仕上げる
+
+結果は第1回の `assets/detail/README.md`。GNM専用。L は `C/surface/maps`、D は `C/detail/maps`。
+
+|順|実行|内容|
+|---|---|---|
+|1|`EYES=1 FINISH=1 gnm textures.py …`（出力先は `K/tex3`）|鼻の穴と下まぶたを直した肌と、眉を薄くした肌を作る|
+|2|`gnm detail.py R C/face/paint K L D`|二重の溝と、眉の毛を作る。環境変数 `BROWS`(本数)と `BROWPOW`(濃い所への偏り)で変えられる|
+|3|`run draw_detail.py K C/hair/skin.png L D 出力先 F0,F1,F2,F3,F4 front side oblique left right eyes nose move`|段階ごとに描く。`BROWR` は眉の毛の太さ、`BROWC` は明るさ|
+|4|`gnm score_detail.py R 出力先 scores-parts.csv`|正面の目元と鼻だけを採点する|
+|5|`run page_detail.py assetsのフォルダ C`|比較画面を作る|
