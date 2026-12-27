@@ -1,0 +1,18 @@
+# 肌の色の画像を作って比べる(#399)
+
+結果は第1回の `assets/skin/README.md`。頭は `../face`、髪は `../hair` で作ったものを使う。
+
+`gnm` は顔用の環境(PYTHONPATH に `../face`、`../face/family`、`../hair`、このフォルダ)、`run` は Blender環境を指す。
+C はキャッシュ、R は見本(`C/face/yome`)。MakeHumanでは W を `C/face/paint-mh`、K を `C/skin/mh` とし、`gnm design.py` に `mh` を付ける。
+
+|順|実行|内容|
+|---|---|---|
+|1|`gnm ../hair/design.py R W K/design.npz [mh]`、`gnm ../hair/strands.py K/design.npz R K/shape`|その頭に合わせて髪を作る|
+|2|`gnm textures.py mh R W K/design.npz K/tex CC0の肌.png`|肌の画像 S0〜S3 を作る。GNMは最初を `gnm` とし、最後の画像を省く|
+|3|`run draw_skin.py K/shape C/hair/skin.png K/tex 出力先 S0,S1 front side oblique left right blink mouth`|肌だけを替えて描く。MakeHumanは環境変数 `BODY=mh`、`MHWORK=W` を付ける|
+|4|`gnm score_skin.py R 出力先 K/tex scores.csv front side oblique`|見本と比べる|
+|5|`EYES=1 gnm textures.py …`（出力先は別のフォルダ K/tex2）、`gnm lashes.py C/face/paint K/lashes.npz`|目元を直した肌の画像と、まつげの根元を作る。GNM専用|
+|6|`run blink.py K/shape C/hair/skin.png K/tex2 S1 出力先 K/lashes.npz`|まばたきの連番画像を描く。`stills` を付けると、目元の拡大だけを描く|
+|7|`run page.py assetsのフォルダ C`|比較画面を作る|
+
+`textures.py` の `DELIGHT` は影を割り戻す強さ、`MIDDLE` はしわほどの大きさの明暗を弱める割合。

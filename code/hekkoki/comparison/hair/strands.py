@@ -181,7 +181,8 @@ def wisps(w, k=14):
     curl = np.cross(d, n) * rng.normal(0, 0.5, (w, 1)) + down * 0.35 - n * 0.15
     y = x[:, None] + long[:, None, None] * (d[:, None] * s + curl[:, None] * s**2 * 0.8)
     y = keep_out(y)
-    return y[y[..., 2].min(1) > 0.185]  # 首の下まで届く毛は除く
+    length = np.linalg.norm(np.diff(y, axis=1), axis=2).sum(1)  # 耳のくぼみで大きく押し出された毛も除く
+    return y[(y[..., 2].min(1) > 0.185) & (length < 0.085)]  # 首の下まで届く毛は除く
 
 
 def keep_out(x, gap=0.0004):

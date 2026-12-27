@@ -1,10 +1,9 @@
-"""python design.py 見本 顔のフォルダ(paint) 出力.npz : 髪の外形、生え際、まげを見本の正面と横から決める。
+"""python design.py 見本 顔のフォルダ(paint) 出力.npz [mh] [check] : 髪の外形、生え際、まげを見本の正面と横から決める。
 
 顔用の環境で実行する。頭の中心から見た方向を、まげの向きを極とする角度(a: 極からの角度, p: 極まわりの角度)で表す。
 毛は p がほぼ一定の線に沿って、生え際からまげへ向かう。座標は頭の座標(m)。
 """
 
-import json
 import sys
 from pathlib import Path
 
@@ -17,13 +16,13 @@ from scipy.spatial import ConvexHull, cKDTree
 from scipy.spatial.transform import Rotation
 
 import fit_photo as P
-from head import QUADS, SKIN, SKIN_TRI, dense, g, normals, shape
+import heads
+from head import dense, normals
 
 F = 2070
 ref, paint, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-neutral = shape(np.load(paint / "shape.npy")) + np.load(paint / "extra.npz")["raised"]
-pose = {k: np.array(v) for k, v in json.loads((paint / "result.json").read_text())["pose"].items()}
-EARS = g.vertex_group_mask("ears")
+H0 = heads.load("mh" if "mh" in sys.argv else "gnm", paint)
+neutral, pose, EARS, SKIN = H0.neutral, H0.pose, H0.ears, H0.skin
 VIEWS = ("front", "side")
 mask = {v: P.regions(ref / "hair" / (v + ".png")) for v in VIEWS}
 size = {v: mask[v][0].shape[::-1] for v in VIEWS}
@@ -43,7 +42,7 @@ smooth01 = lambda x: np.clip(x, 0, 1)
 
 
 # 1. 生え際: 頭の点ごとに、正面と横の画像で髪に当たるかを調べ、なめらかにする
-nn = normals(neutral)
+nn = normals(neutral, H0.tri)
 prob, weight = np.zeros(len(neutral)), np.zeros(len(neutral))
 for v in VIEWS:
     soft = ndimage.gaussian_filter(mask[v][1].astype(float), 2)
@@ -63,7 +62,7 @@ prob = np.where(seen, prob, smooth01((neutral[:, 2] - nape) / 0.012))
 print("うなじの生え際の高さ", nape.round(3))
 prob[~SKIN | EARS | (neutral[:, 2] < nape)] = 0
 n = len(neutral)
-q = QUADS[SKIN[QUADS].all(1)]
+q = H0.quads
 i, j = np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]]).T
 W = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr()
 W = ((W + W.T) > 0).astype(float)
@@ -152,7 +151,7 @@ aa, pp = np.meshgrid(A, B, indexing="ij")
 unit = lambda a, p: np.cos(a)[..., None] * pole + (np.sin(a) * np.cos(p))[..., None] * e1 + (np.sin(a) * np.sin(p))[..., None] * e2
 U = unit(aa, pp)
 use = SKIN & ~EARS
-tri = SKIN_TRI[use[SKIN_TRI].all(1)]
+tri = H0.tri[use[H0.tri].all(1)]
 cloud = dense(neutral, tri, 0.0015)
 d = cloud - mid
 rad = np.linalg.norm(d, axis=1)
@@ -220,27 +219,26 @@ for step in range(14):
 print("外形との差 平均mm", {k: round(v, 2) for k, v in gaps.items()}, "厚みmm 中央/最大", np.median(t[pr > 0.5] * 1000).round(1), (t.max() * 1000).round(1))
 
 # 採点用に、斜めの画像のカメラの向きだけを、顔の特徴点から求める。髪の設計には使わない
-from fit_head import MARK, ON_SKIN  # noqa: E402
-
+marks = H0.mark @ neutral
 z = np.load(ref / "landmarks.npz")
 h, w = P.regions(ref / "hair/oblique.png")[0].shape
 size["oblique"] = (w, h)
-ok = ON_SKIN & (z["oblique_sigma"] < 5) & (neutral[MARK][:, 2] > 0.225)
+ok = H0.ok & (z["oblique_sigma"] < 5) & (marks[:, 2] > 0.225)
 r = Rotation.from_euler("z", 45, degrees=True)
-c0 = r.apply(neutral[MARK[ok]].mean(0))
+c0 = r.apply(marks[ok].mean(0))
 m = z["oblique"][ok].mean(0)
 pose["oblique"] = np.r_[r.as_rotvec(), (m[0] - w / 2) / F - c0[0], 1 - c0[1], -(m[1] - h / 2) / F - c0[2]]
 
 
 def off(q):
     pose["oblique"] = q
-    return ((pixel(neutral[MARK[ok]], "oblique")[0] - z["oblique"][ok]) / 3).ravel()
+    return ((pixel(marks[ok], "oblique")[0] - z["oblique"][ok]) / 3).ravel()
 
 
 res = least_squares(off, pose["oblique"], loss="soft_l1", x_scale=[0.1, 0.1, 0.1, 0.05, 0.05, 0.05])
 pose["oblique"] = res.x
 print("斜めの向き 度", np.rad2deg(Rotation.from_rotvec(res.x[:3]).as_euler("zyx")).round(1), "点のずれpx", np.linalg.norm(off(res.x).reshape(-1, 2) * 3, axis=1).mean().round(2))
-np.savez_compressed(out, pose_oblique=res.x, gather=g3, mid=mid, pole=pole, e1=e1, e2=e2, A=A, B=B, rs=rs, t=t, pr=pr, bun=bun, bun_axes=bun_axes(bun), prob=prob, neutral=neutral, pose_front=pose["front"], pose_side=pose["side"])
+np.savez_compressed(out, scale=H0.scale, shift=H0.shift, pose_oblique=res.x, gather=g3, mid=mid, pole=pole, e1=e1, e2=e2, A=A, B=B, rs=rs, t=t, pr=pr, bun=bun, bun_axes=bun_axes(bun), prob=prob, neutral=neutral, pose_front=pose["front"], pose_side=pose["side"])
 
 if "check" in sys.argv:
     from PIL import Image

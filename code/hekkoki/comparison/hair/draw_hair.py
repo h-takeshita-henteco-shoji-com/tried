@@ -25,9 +25,6 @@ views = [a for a in sys.argv[5:] if a not in ("mask", "gpu")]
 out.mkdir(parents=True, exist_ok=True)
 SAMPLES = int(os.environ.get("SAMPLES", 48))
 t0 = time.time()
-s = studio.start()
-root, body, center = render.load("F2parts")
-d = np.load(render.folder / "F2parts.npz")
 D = np.load(folder.parent / "design.npz")
 INK = render.palette["Hair"]
 
@@ -38,67 +35,90 @@ def nodes(name):
     return m, m.node_tree, next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 
 
-# 肌の画像と白目は draw_yome.py と同じ
-skin, tree, shader = nodes("SkinPicture")
-shader.inputs["Roughness"].default_value, shader.inputs["Specular IOR Level"].default_value = 0.62, 0.0
-node = tree.nodes.new("ShaderNodeTexImage")
-node.image = bpy.data.images.load(str(picture.resolve()))
-tree.links.new(node.outputs["Color"], shader.inputs["Base Color"])
-body.data.materials.append(skin)
-last = len(body.data.materials) - 1
-names = [m.name.split(".")[0] for m in body.data.materials]
-where = {tuple(sorted(q)): i for i, q in enumerate(d["quads"].tolist())}
-layer = body.data.uv_layers.new(name="skin")
-for p in body.data.polygons:
-    i = where.get(tuple(sorted(p.vertices)))
-    if i is None or names[p.material_index] not in ("Clay", "Lip"):
-        continue
-    p.material_index = last
-    corner = dict(zip(d["quads"][i].tolist(), d["uv"][i].tolist()))
-    for k in p.loop_indices:
-        layer.data[k].uv = corner[body.data.loops[k].vertex_index]
-ball, t, b = nodes("Sclera")
-b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = 0.3, 0.2
-ao = t.nodes.new("ShaderNodeAmbientOcclusion")
-ao.inputs["Distance"].default_value, ao.samples = 0.007, 16
-ao.inputs["Color"].default_value = (*np.clip(d["white"], 0, 0.9), 1)
-t.links.new(ao.outputs["Color"], b.inputs["Base Color"])
-for i, n in enumerate(names):
-    if n == "Ivory":
-        body.data.materials[i] = ball
-
-
 def plain(name, colour, rough):
     m = bpy.data.materials.new(name)
     m.diffuse_color, m.roughness = (*colour, 1), rough
     return m
 
 
-for o in list(root.children):
-    n = o.name.split(".")[0]
-    if n in ("Hair", "Back", "Knot", "Temple", "Brow"):
-        o.hide_render = True
-    if n == "Iris":
-        o.data.materials.clear()
-        o.data.materials.append(plain("Brown", (0.035, 0.018, 0.010), 0.25))
-        pupil = o.copy()
-        pupil.data = o.data.copy()
-        pupil.data.materials.clear()
-        pupil.data.materials.append(plain("Black", (0.002, 0.002, 0.002), 0.2))
-        for v in pupil.data.vertices:
-            v.co.x, v.co.z = v.co.x * 0.42, v.co.z * 0.42
-            v.co.y -= 0.12 / 1000 / pupil.matrix_world.to_scale().y
-        bpy.context.scene.collection.objects.link(pupil)
+if os.environ.get("BODY") == "mh":  # MakeHuman の体。写した結果のフォルダは MHWORK で渡す
+    import runpy
 
-# 頭の座標から体の座標へ。attach.py と同じ移動を、まげの中心ではなく仮の髪の点から求める
-old = np.load(picture.parent / "extra.npz")["shell_v"]
-p0, p1 = old - old.mean(0), d["shell_v"] - d["shell_v"].mean(0)
-left, _, right = np.linalg.svd(p0.T @ p1)
-R = right.T @ left.T
-k = float(np.sqrt((p1**2).sum() / (p0**2).sum()))
-shift = d["shell_v"].mean(0) - old.mean(0) * k @ R.T
-assert np.linalg.det(R) > 0 and np.abs(old * k @ R.T + shift - d["shell_v"]).max() < 1e-6
-go = lambda x: x * k @ R.T + shift
+    work = Path(os.environ["MHWORK"])
+    keep = sys.argv
+    sys.argv = ["draw_mh.py", "hold", os.environ["CACHE"] + "/face/mh.npz", str(work), str(out)]
+    M = runpy.run_path(str(here / "face/family/draw_mh.py"))
+    sys.argv = keep
+    s, root, body, center, keys = M["s"], M["root"], M["body"], M["center"], M["keys"]
+    M["shell"].hide_render = M["k"].hide_render = True
+    picture_node = M["picture"]
+    picture_node.image = bpy.data.images.load(str(picture.resolve()))
+    R, k = np.eye(3), 1 / float(D["scale"])
+    go = lambda x: (x - D["shift"]) * k
+else:
+    s = studio.start()
+    root, body, center = render.load("F2parts")
+    keys = render.expressions("F2parts", body)
+    d = np.load(render.folder / "F2parts.npz")
+
+
+
+    # 肌の画像と白目は draw_yome.py と同じ
+    skin, tree, shader = nodes("SkinPicture")
+    shader.inputs["Roughness"].default_value, shader.inputs["Specular IOR Level"].default_value = 0.62, 0.0
+    picture_node = tree.nodes.new("ShaderNodeTexImage")
+    picture_node.image = bpy.data.images.load(str(picture.resolve()))
+    tree.links.new(picture_node.outputs["Color"], shader.inputs["Base Color"])
+    body.data.materials.append(skin)
+    last = len(body.data.materials) - 1
+    names = [m.name.split(".")[0] for m in body.data.materials]
+    where = {tuple(sorted(q)): i for i, q in enumerate(d["quads"].tolist())}
+    layer = body.data.uv_layers.new(name="skin")
+    for p in body.data.polygons:
+        i = where.get(tuple(sorted(p.vertices)))
+        if i is None or names[p.material_index] not in ("Clay", "Lip"):
+            continue
+        p.material_index = last
+        corner = dict(zip(d["quads"][i].tolist(), d["uv"][i].tolist()))
+        for k in p.loop_indices:
+            layer.data[k].uv = corner[body.data.loops[k].vertex_index]
+    ball, t, b = nodes("Sclera")
+    b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = 0.3, 0.2
+    ao = t.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value, ao.samples = 0.007, 16
+    ao.inputs["Color"].default_value = (*np.clip(d["white"], 0, 0.9), 1)
+    t.links.new(ao.outputs["Color"], b.inputs["Base Color"])
+    for i, n in enumerate(names):
+        if n == "Ivory":
+            body.data.materials[i] = ball
+
+
+
+    for o in list(root.children):
+        n = o.name.split(".")[0]
+        if n in ("Hair", "Back", "Knot", "Temple", "Brow"):
+            o.hide_render = True
+        if n == "Iris":
+            o.data.materials.clear()
+            o.data.materials.append(plain("Brown", (0.035, 0.018, 0.010), 0.25))
+            pupil = o.copy()
+            pupil.data = o.data.copy()
+            pupil.data.materials.clear()
+            pupil.data.materials.append(plain("Black", (0.002, 0.002, 0.002), 0.2))
+            for v in pupil.data.vertices:
+                v.co.x, v.co.z = v.co.x * 0.42, v.co.z * 0.42
+                v.co.y -= 0.12 / 1000 / pupil.matrix_world.to_scale().y
+            bpy.context.scene.collection.objects.link(pupil)
+
+    # 頭の座標から体の座標へ。attach.py と同じ移動を、まげの中心ではなく仮の髪の点から求める
+    old = np.load(picture.parent / "extra.npz")["shell_v"]
+    p0, p1 = old - old.mean(0), d["shell_v"] - d["shell_v"].mean(0)
+    left, _, right = np.linalg.svd(p0.T @ p1)
+    R = right.T @ left.T
+    k = float(np.sqrt((p1**2).sum() / (p0**2).sum()))
+    shift = d["shell_v"].mean(0) - old.mean(0) * k @ R.T
+    assert np.linalg.det(R) > 0 and np.abs(old * k @ R.T + shift - d["shell_v"]).max() < 1e-6
+    go = lambda x: x * k @ R.T + shift
 hair = []
 scene = bpy.context.scene.collection
 

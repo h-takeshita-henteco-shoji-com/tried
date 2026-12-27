@@ -1,4 +1,4 @@
-"""python draw_mh.py views|angles データ.npz 写した結果のフォルダ 出力先 : MakeHuman の体に、写した眉・唇・目元と仮の髪を付けて描く。"""
+"""python draw_mh.py views|angles|hold データ.npz 写した結果のフォルダ 出力先 : MakeHuman の体に、写した眉・唇・目元と仮の髪を付けて描く。"""
 
 import sys
 from pathlib import Path
@@ -142,7 +142,7 @@ if mode == "angles":
         for yaw in yaws:
             for pitch in (-6, -3, 0, 3, 6):
                 shot(yaw, pitch, out / f"{view}_{yaw}_{pitch}.png", 640)
-else:
+elif mode != "hold":  # hold は、ほかのプログラムから場面だけを使うとき
     s.cycles.samples = 16
     for state, angles in (("face", (0, 45, 90)), ("blink", (0,)), ("mouth", (0,))):
         for n, key in keys.items():
