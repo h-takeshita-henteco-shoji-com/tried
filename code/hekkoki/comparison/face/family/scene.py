@@ -21,7 +21,7 @@ from fit_eyes import fit
 ANGLES = {"front": 0, "side": 90, "oblique": 45, "reverse": -45, "half": 22}
 
 
-def scene(code, data, z=None):
+def scene(code, data, z=None, u=None):
     d = np.load(data)
     s = studio.start()
     root, body, center = render.load(code)
@@ -31,6 +31,8 @@ def scene(code, data, z=None):
     old = np.array([p.co[:] for p in blocks[0].data])
     print("GAP", code, "体の一致 最大mm", round(float(np.linalg.norm(old - d["mean"], axis=1)[d["mean"][:, 2] < 1.1].max() * 1000), 3))
     new = d["mean"] + (np.tensordot(z, d["ident"], 1) if z is not None else 0)
+    if u is not None:  # free/ で動かした頂点
+        new = new + u
     move = new - old
     for key in blocks:
         co = np.empty(len(old) * 3, "f")
@@ -61,8 +63,9 @@ def camera(s, root, center, yaw, pitch):
 
 if __name__ == "__main__":
     mode, code, data, out = sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4])
-    z = np.load(sys.argv[5])["z"] if len(sys.argv) > 5 else None
-    s, root, body, center, keys, new = scene(code, data, z)
+    given = np.load(sys.argv[5]) if len(sys.argv) > 5 else {}
+    z, u = [given[k] if k in given else None for k in ("z", "u")]
+    s, root, body, center, keys, new = scene(code, data, z, u)
     out.mkdir(parents=True, exist_ok=True)
     if mode == "neutral":
         (out / "hair").mkdir(exist_ok=True)

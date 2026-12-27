@@ -44,3 +44,18 @@ LLMが直す方法は `named.py`。比較には `angles.py` で向きを変え�
 `scene.py neutral` で標準の顔を描き、`detect.py` で特徴点を読み取ると、`fit_any.py` が面の上の位置に対応させる。
 `calibrate_any.py` で抑えの強さを選び、`run_family.py` で見本に合わせる。
 MakeHumanに部位を写すときは `paint.py` の最後に `mh` を付け、`draw_mh.py` で描く。
+
+## 頂点を少しずつ動かす(free/)
+
+`free.py` が、数値で合わせた頭から始めて頂点を動かす。PYTHONPATH に、このフォルダ、`family`、`free` を並べる。
+
+|順|実行|内容|
+|---|---|---|
+|1|`gnm free/capacity.py 出力.csv`|正解の立体に直接合わせ、メッシュの細かさで届く限界を見る|
+|2|`gnm free/calibrate_free.py calibration-free.json`|抑えの強さと明暗の重みを、練習用の顔0〜3で選ぶ|
+|3|`gnm free/judge_free.py calibration-free.json scores-free.csv`|練習用の顔4〜7と、体と同じ見本の顔で採点する|
+|4|`gnm free/perfect.py perfect.csv`|正解の特徴点を渡し、読み取り誤差の影響を分ける|
+|5|`gnm free/yome_free.py 見本 calibration-free.json O`|嫁の顔で頂点を動かす|
+
+描くときは、GNMでは `attach.py` の最後に、MakeHumanでは `family/scene.py` の最後に、5の出力(npz)を渡す。
+まばたきと口の動きの数値は、`exp398/refit_gnm.py face` と GNM Body の `samples.npz` から読む。

@@ -57,7 +57,7 @@ assert (to >= 0).all() and len(set(to)) == len(to) and diff < 1e-3
 d = dict(np.load(sys.argv[3]))
 old = d["v"][to]
 new = shape(np.load(sys.argv[1]))
-if len(sys.argv) > 5:  # 涙袋のふくらみ
+if len(sys.argv) > 5:  # 涙袋のふくらみ、または free/ で動かした量
     new = new + np.load(sys.argv[5])["raised"]
 new = new * np.exp(float(sys.argv[2]))
 a, b = new[FACE], old[FACE]
@@ -72,8 +72,8 @@ v[to] = w * new + (1 - w) * old
 move = np.linalg.norm(v[to] - old, axis=1)
 print("顔の点の移動 平均/最大mm", (move[FACE].mean() * 1000).round(1), (move[FACE].max() * 1000).round(1), "首の下端の移動", (move[MEAN[:, 2] < 0.085].max() * 1000).round(3))
 more = {}
-if len(sys.argv) > 5:  # paint.py が作った髪と、面に貼る画像の座標も、体の座標に移す
-    x = np.load(sys.argv[5])
+x = np.load(sys.argv[5]) if len(sys.argv) > 5 else {}
+if "shell_v" in x:  # paint.py が作った髪と、面に貼る画像の座標も、体の座標に移す
     k = np.exp(float(sys.argv[2]))
     go = lambda q: (q * k - a.mean(0)) @ R.T + b.mean(0)
     more = {"shell_v": go(x["shell_v"]), "shell_f": x["shell_f"], "knot_at": go(x["knot"][:3]), "knot_r": x["knot"][3:] * k, "quads": to[x["quads"]], "uv": x["uv"], "iris": x["iris"] * k, "white": x["white"]}

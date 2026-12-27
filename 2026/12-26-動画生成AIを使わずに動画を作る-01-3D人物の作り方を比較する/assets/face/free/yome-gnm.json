@@ -1,0 +1,65 @@
+{
+ "P": {
+  "objective": 4.633297752061171,
+  "front_mark_px": 0.86,
+  "front_edge_px": 1.48,
+  "side_mark_px": 1.62,
+  "side_edge_px": 1.75
+ },
+ "V1": {
+  "front": 0.65,
+  "front_edge": 1.17,
+  "side": 1.34,
+  "side_edge": 0.74,
+  "moved_mean_mm": 0.42,
+  "moved_max_mm": 2.78,
+  "flipped_percent": {
+   "face": 0.0,
+   "blink": 0.0,
+   "mouth": 0.0
+  }
+ },
+ "V2": {
+  "front": 0.71,
+  "front_edge": 1.21,
+  "front_shade": 0.0442,
+  "side": 1.43,
+  "side_edge": 0.82,
+  "side_shade": 0.0482,
+  "moved_mean_mm": 0.51,
+  "moved_max_mm": 2.54,
+  "flipped_percent": {
+   "face": 0.0,
+   "blink": 0.0,
+   "mouth": 0.0
+  }
+ },
+ "V1m": {
+  "front": 0.57,
+  "front_edge": 1.03,
+  "side": 1.21,
+  "side_edge": 0.65,
+  "moved_mean_mm": 0.54,
+  "moved_max_mm": 3.32,
+  "flipped_percent": {
+   "face": 0.0,
+   "blink": 0.0,
+   "mouth": 0.0
+  }
+ },
+ "V2m": {
+  "front": 0.66,
+  "front_edge": 1.02,
+  "front_shade": 0.0397,
+  "side": 1.39,
+  "side_edge": 0.74,
+  "side_shade": 0.0441,
+  "moved_mean_mm": 0.71,
+  "moved_max_mm": 3.64,
+  "flipped_percent": {
+   "face": 0.0,
+   "blink": 0.0,
+   "mouth": 0.0
+  }
+ }
+}

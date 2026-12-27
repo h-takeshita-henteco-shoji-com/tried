@@ -82,6 +82,21 @@ for name, used, key, pre in [
 for name, key, pre in [("GNM・部位も写した", "GNM", str(F / "parts") + "/"), ("MakeHuman・部位も写した", "MakeHuman", str(F / "parts-mh") + "/")]:
     r, q = ef[key], spf[key]
     five.append(dict(name=name, used="眉・唇・目元・生え際を写した", images=[img(f"{pre}face-{a}.png", wide(a)) for a in (0, 45, 90)], values=[r["front_mm"] + "mm", r["oblique_mm"] + "mm", r["side_mm"] + "mm", r["mouth_mm"] + "mm", q["brow_iou_oblique"] + "%", q["lip_iou_oblique"] + "%", r["eye_oblique"]]))
-data = dict(one=one, two=two, three=three, four=four, five=five)
+sv = {r["name"]: r for r in csv.DictReader((A / "face/free/likeness-free.csv").open())}
+mm = {}
+for r in csv.DictReader((A / "face/free/scores-free.csv").open()):
+    mm.setdefault((r["model"], r["condition"], r["face"] == "ref"), []).append(float(r["surface_mm"]))
+six = [dict(two[0])]
+for name, used, key, m, c in [
+    ("GNM・数値だけ", "頂点を動かす前", "GNM-P", "gnm", "P"),
+    ("GNM・頂点も動かす", "点・輪郭・陰影", "GNM-V2m", "gnm", "V2m"),
+    ("MakeHuman・数値だけ", "頂点を動かす前", "MakeHuman-P", "mh", "P"),
+    ("MakeHuman・頂点も動かす", "点・輪郭", "MakeHuman-V1", "mh", "V1"),
+    ("MakeHuman・頂点も動かす", "点・輪郭・陰影", "MakeHuman-V2", "mh", "V2"),
+]:
+    r = sv[key]
+    e = [sum(mm[m, c, x]) / len(mm[m, c, x]) for x in (False, True)]
+    six.append(dict(name=name, used=used, images=[img(F / f"free/views/{key}/face-{a}.png", wide(a)) for a in (0, 45, 90)], values=[*[r[k] + "mm" for k in ("front_mm", "oblique_mm", "side_mm")], *[f"{x:.2f}mm" for x in e]]))
+data = dict(one=one, two=two, three=three, four=four, five=five, six=six)
 html = Path(__file__).with_name("page.html").read_text()
 (A / "face/index.html").write_text(html.replace("/*DATA*/", json.dumps(data, ensure_ascii=False)))
