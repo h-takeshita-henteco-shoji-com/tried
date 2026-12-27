@@ -10,6 +10,7 @@ turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、�
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -284,7 +285,9 @@ def shoot(name, yaw, at_, frm, wide, w, h, samples):
     cam.data.type, cam.data.ortho_scale = "ORTHO", wide
     s.render.resolution_x, s.render.resolution_y, s.cycles.samples = w, h, samples
     s.render.filepath = str(out / (name + ".png"))
+    begin = time.time()
     bpy.ops.render.render(write_still=True)
+    print("SHOT", name, round(time.time() - begin, 3), flush=True)
 
 
 FULL = ((0, 0, 0.77), (0, -5, 0.77), 1.66)
@@ -295,6 +298,7 @@ if os.environ.get("GPU"):
     for d_ in q_.devices:
         d_.use = d_.type == "METAL"
     s.cycles.device = "GPU"
+    s.cycles.denoising_use_gpu = os.environ.get("LOOK_ENGINE") != "C1"  # ノイズを消す処理もGPUで行う。CPUのままだと約2.7倍遅い
 s.render.use_persistent_data = True
 if mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばたき、表情を動かす
     K = np.load(work / "tracks.npz")
@@ -304,9 +308,28 @@ if mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばた�
     if "PART" in os.environ:  # 手分けして描くとき。「何番目/いくつ」
         i_, m_ = (int(x) for x in os.environ["PART"].split("/"))
         picks = list(picks)[i_::m_]
+    if "FRAMES" in os.environ:  # 比べるときに、決めたコマだけを描く。「始め-終わり」か「1,2,3」
+        q_ = os.environ["FRAMES"]
+        picks = [at["talk"] + int(x) for x in (range(*map(int, q_.split("-"))) if "-" in q_ else q_.split(","))]
+    if os.environ.get("LOOK_ENGINE"):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "render"))
+        import engine
+
+        engine.use(s, os.environ["LOOK_ENGINE"])
+    if "SIZE" in os.environ:
+        size = tuple(int(x) for x in os.environ["SIZE"].split("x"))
+    if os.environ.get("TWIN"):  # 2人が映るときの重さを測るため、形と布を複製した人物を隣に置く(動かない)
+        show(picks[0], 0.0, K["target"][picks[0]])
+        deps = bpy.context.evaluated_depsgraph_get()
+        for o_ in [x for x in s.objects if x.type in ("MESH", "CURVES") and not x.hide_render]:
+            c_ = bpy.data.objects.new(o_.name + ".twin", bpy.data.meshes.new_from_object(o_.evaluated_get(deps)) if o_.type == "MESH" else o_.data.copy())
+            s.collection.objects.link(c_)
+            c_.matrix_world = Matrix.Translation((-0.42, 0.10, 0)) @ o_.matrix_world
     for f in picks:
+        begin_ = time.time()
         show(f, float(K["blink"][f]), K["target"][f], {k_[5:]: K[k_][f] for k_ in K.files if k_.startswith("face_")})
-        shoot(f"{sys.argv[8]}{f - at['talk']:03d}", 6, at_, frm, wide, *size, 28)
+        print("POSE", f, round(time.time() - begin_, 3), flush=True)
+        shoot(f"{sys.argv[8]}{f - at['talk']:03d}", 6, at_, frm, wide, *size, s.get("samples", 28))
 elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸ばし、相手に目を戻す
     clay, wood = cloth_material("BowlClay", (0.20, 0.085, 0.045)), cloth_material("Board", (0.36, 0.25, 0.16))
     ring_ = [(0.030, 1.020), (0.052, 1.036), (0.062, 1.060), (0.065, 1.080), (0.062, 1.080), (0.058, 1.060), (0.048, 1.040), (0.0, 1.032)]
