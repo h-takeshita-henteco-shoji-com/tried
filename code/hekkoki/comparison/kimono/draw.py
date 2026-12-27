@@ -1,11 +1,13 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side]|gaze [wide|face] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
 turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
+視線を動かせる原本(gaze/look.py)を使うときは、環境変数 FACE_NEW にその npz、FACE_OLD に体の動きを作ったときの npz を渡す。
 襦袢は襟の近くだけを使い、着物より外に出た点は着物の内側へ戻す。
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -72,11 +74,19 @@ for i, n in enumerate(names):
 keys = body.data.shape_keys.key_blocks
 basis = np.empty(len(keys[0].data) * 3, "f4")
 keys[0].data.foreach_get("co", basis)
+LIVE = "blink" in root.keys()  # 視線を動かせる原本か
+patch = np.load(os.environ["FACE_NEW"])["v"] - np.load(os.environ["FACE_OLD"])["v"] if "FACE_NEW" in os.environ else np.zeros((1, 3))
+rest_v = basis.reshape(-1, 3).copy()
+eyeball = np.array([bool({g_.group for g_ in v.groups} & {body.vertex_groups[n].index for n in ("eyeball.L", "eyeball.R")}) for v in body.data.vertices]) if LIVE else np.zeros(len(rest_v), bool)
 pose = body.shape_key_add(name="pose", from_mix=False)
 pose.value = 1
 co = np.empty(len(basis), "f4")
 keys["blink"].data.foreach_get("co", co)
-shut = co.reshape(-1, 3) - basis.reshape(-1, 3)
+shut = co.reshape(-1, 3) - rest_v
+fallen = 0.0
+if LIVE:
+    keys["lookdown"].data.foreach_get("co", co)
+    fallen = co.reshape(-1, 3) - rest_v
 skull = bpy.data.objects.new("HeadTurn", None)  # 髪・眉・まつげ・瞳を、頭の動きに付ける
 s.collection.objects.link(skull)
 skull.parent = root
@@ -184,13 +194,25 @@ for o in (root, kimono, obi, juban):
     o.parent = whole
 
 
-def show(f, blink=0.0):
+def show(f, blink=0.0, target=None):
     R, t = turned("head", f)
     M = np.eye(4)
     M[:3, :3], M[:3, 3] = R, t
     skull.matrix_basis = Matrix(M.tolist())
-    pose.data.foreach_set("co", (np.array(seq[f]) + blink * (shut @ R.T - shut)).astype("f4").ravel())  # まばたきの向きも頭に合わせる
-    keys["blink"].value = blink
+    if LIVE:
+        root["blink"] = blink
+        if target is not None:  # 見る点。人物の座標(m)で渡す
+            bpy.data.objects["LookAt"].location = (np.array(target) - t) @ R
+        root.update_tag()
+        bpy.context.view_layer.update()
+        close, fall = keys["blink"].value, keys["lookdown"].value
+    else:
+        keys["blink"].value = close = blink
+        fall = 0.0
+    now = np.array(seq[f]) + patch @ R.T if LIVE else np.array(seq[f])
+    now = now + close * (shut @ R.T - shut) + (fall * (fallen @ R.T - fallen) if LIVE else 0)  # まぶたの向きも頭に合わせる
+    now[eyeball] = rest_v[eyeball]  # 眼球は、軸に付けた変形が動かす
+    pose.data.foreach_set("co", now.astype("f4").ravel())
     m.vertices.foreach_set("co", X[f].astype("f4").ravel())
     m.update()
     obi.data.vertices.foreach_set("co", ring(f).astype("f4").ravel())
@@ -213,7 +235,26 @@ def shoot(name, yaw, at_, frm, wide, w, h, samples):
 
 
 FULL = ((0, 0, 0.77), (0, -5, 0.77), 1.66)
-if "down" in at:  # お辞儀
+if mode == "gaze":  # 相手を見て、器に目を移してから手を伸ばし、相手に目を戻す
+    clay, wood = cloth_material("BowlClay", (0.20, 0.085, 0.045)), cloth_material("Board", (0.36, 0.25, 0.16))
+    ring_ = [(0.030, 1.020), (0.052, 1.036), (0.062, 1.060), (0.065, 1.080), (0.062, 1.080), (0.058, 1.060), (0.048, 1.040), (0.0, 1.032)]
+    q = np.arange(64) / 64 * 2 * np.pi
+    bm = bpy.data.meshes.new("Bowl")
+    bm.from_pydata([(0.44 + a_ * np.cos(b_), -0.47 + a_ * np.sin(b_), z) for a_, z in ring_ for b_ in q], [], [(i * 64 + j, i * 64 + (j + 1) % 64, (i + 1) * 64 + (j + 1) % 64, (i + 1) * 64 + j) for i in range(7) for j in range(64)])
+    bm.polygons.foreach_set("use_smooth", np.ones(len(bm.polygons), bool))
+    bm.materials.append(clay)
+    bowl = bpy.data.objects.new("Bowl", bm)
+    s.collection.objects.link(bowl)
+    bowl.parent = whole
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0.44, -0.53, 1.005), scale=(0.26, 0.19, 0.03))
+    bpy.context.object.data.materials.append(wood)
+    bpy.context.object.parent = whole
+    L = np.load(work / "look.npz")  # コマごとの見る点とまばたき
+    SHOT = {"wide": ((0.17, 0, 1.23), (0.17, -2.4, 1.31), 0.90), "face": ((0.0, -0.02, 1.405), (0.0, -2.4, 1.43), 0.34)}[sys.argv[8]]
+    for n, f in enumerate(range(at["settle"], at["total"], int(os.environ.get("STEP", 1)))):
+        show(f, float(L["blink"][f]), L["target"][f])
+        shoot(f"{sys.argv[8]}{n:03d}", 8, *SHOT, 800, 800, 32)
+elif "down" in at:  # お辞儀
     YAW = {"front": 0, "angle": -35, "side": -90}
     top = at["hold"]
     if mode == "still":
