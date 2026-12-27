@@ -25,6 +25,22 @@
 |3|上の表の2・3・4・5を、K を B に、体の動きを `B/body.npy` にして実行する。着物の出力は `B/tied.npz`、描画の出力先は `B/out`|映像は `movie front`、`movie angle`、`movie side` の3回|
 |4|`run bow_page.py B A/bow`|映像と比較画面を作る|
 
+## 手、裾、帯の結び目を直す(#278)
+
+結果は第1回の `assets/bow2/README.md`。B は直す前の `C/bow`、N は直した後の `C/bow2`。体は、目頭を直した `C/gaze/yome-look.npz` を使う。
+
+|順|実行|内容|
+|---|---|---|
+|1|`TOUCH=B/tied.npz gnm bow.py 体の数値.json 測定点.json C/gaze/yome-look.npz N`|前の着物の表面に手を添えて、動きを作る|
+|2|`run cloth.py N/body.npy N N/tied.npz out=0.010 skin=0.006 length=1.253 slack=0.025 cinch=1`|丈を4.2cm短くして、着物を計算する|
+|3|N の中身を別のフォルダに写し、それを `TOUCH` にして1と2をもう一度|できた着物に手を合わせ直す|
+|4|`KEEP=N/arms.npz TOUCH=N/tied.npz gnm bow.py …`(出力は別のフォルダ)|着物を変えずに、腕の角度だけを少し動かす。動かしすぎると腕が袖を突き抜けるので、`check.py` で確かめ、突き抜けたら2をやり直す|
+|5|`run touch.py N N/tied.npz N/touch.json`|手のすき間と裾の高さを、全コマで測る|
+|6|`KNOT=1 run draw.py C/talk/yome-act.blend N/body.npy N N/tied.npz collar N/out still`(映像は `movie angle`、`side`、`back`)|結び目(`knot.py`)を付けて描く|
+|7|`run finish_page.py 直す前 N 肩幅5%増 A/bow2`|直す前と後を並べた画面を作る|
+
+肩幅を5%増やした体では、1と4に `SHOULDER=C/shoulder` を付ける。
+
 `cloth.py` の `PATTERN` が着物の寸法、`SET` が布の設定。`half=0.29` のように、最後に付けて変えられる。
 
 ## 作るときの注意
@@ -33,4 +49,5 @@
 - 体の側の「Single Sided」(`use_culling`)を入れると、布が震えて肩へずり上がった。使わない。
 - 丈には、肩から胸や背中へ回り込む長さを含める。忘れると、布が足りずに肩から引き下ろされる。
 - 布の重さ `mass` は0.3より軽くしない。0.12や0.2では、布が肩へずり上がった。
+- 腕と胴、前腕と帯の間は、2cmほど空ける。間に入った布が挟まると、着物全体が少しずつ引き上げられる。
 - `under=襦袢.npz` を付けると、襦袢を障害物にできる。ただし、着物が絡んで崩れた。`skin` で体を太らせる方法を使う。

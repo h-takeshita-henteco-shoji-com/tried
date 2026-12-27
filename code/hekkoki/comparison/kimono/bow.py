@@ -2,6 +2,8 @@
 
 tracks.npz を渡すと、お辞儀の代わりに、その時刻表(腰の曲げ、背の丸め、首の向き)で動かす。
 
+環境変数 TOUCH に、一度計算した着物(tied.npz)を渡すと、その表面に手のひらを添え、左手を右手に重ねる。
+
 出力: body.npy(コマ, 点, 3)、turn.npz(頭・胸・腰の、コマごとの向きと位置)、frames.json、part.npy
 仕上げた頭と元の体との差は、点ごとの骨の動きに合わせて回してから足す。
 """
@@ -13,13 +15,15 @@ from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import distance_transform_edt, map_coordinates, minimum_filter
 from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 
 here = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(here / "exp405")]
+sys.path[:0] = [str(here / "exp405"), str(here / "kimono")]
 import body
+import obi
 
 numbers, marks, finished, out = [Path(p).resolve() for p in sys.argv[1:5]]
 out.mkdir(parents=True, exist_ok=True)
@@ -70,6 +74,7 @@ part = np.array(J)[weight.argmax(0)]
 feet = np.array(["foot" in p or "toe" in p for p in part])
 CLOSE = 5.0
 THUMB = {"right": np.zeros(3), "left": np.zeros(3)}  # 親指の付け根の角度。下で求める
+FINGERS = {}  # 指をそろえる角度。TOUCH のときだけ、下で求める
 arms = {s: [J.index(s + "_arm"), J.index(s + "_elbow"), J.index(s + "_hand")] for s in ("right", "left")}
 SPREAD = {s: np.array([0, 0, k * 45.0, 0, 0, 0, 0, 0, 0]) for s, k in (("right", -1), ("left", 1))}
 
@@ -85,6 +90,8 @@ def pose(bend, hands, curl=0.0, turn=(0.0, 0.0, 0.0)):
             r[j] = hands[s][3 * n : 3 * n + 3]
     for s in ("right", "left"):
         r[J.index(s + "_hand_thumb_1")] = THUMB[s]
+    for name, q in FINGERS.items():
+        r[J.index(name)] = q
     r[J.index("spine_1"), 0] += 3 * bend
     r[J.index("spine_2"), 0] += 4 * bend
     r[J.index("neck"), 0] += 7 * bend
@@ -151,6 +158,49 @@ def goal(bend, s):
     return wrist, finger / np.linalg.norm(finger), side
 
 
+# 手を添える面。前から見た着物の表面の奥行き(y)を、横4mm・縦4mmの升目で持つ。小さいほど手前
+TOUCH = dict(np.load(os.environ["TOUCH"])) if "TOUCH" in os.environ else None
+GX, GZ, STEP = -0.26, 0.40, 0.004
+hand = {s: np.flatnonzero([p.startswith(s + "_hand") for p in part]) for s in ("right", "left")}
+
+
+def relief(points, filled=None, wide=1):
+    H = np.full((131, 201), 9.0)
+    i, j = np.round((points[:, 0] - GX) / STEP).astype(int), np.round((points[:, 2] - GZ) / STEP).astype(int)
+    ok = (i >= 0) & (i < H.shape[0]) & (j >= 0) & (j < H.shape[1])
+    np.minimum.at(H, (i[ok], j[ok]), points[ok, 1])
+    if filled is None:  # 着物。点のない升は、近くの値で埋める
+        return H[tuple(distance_transform_edt(H > 8, return_distances=False, return_indices=True))]
+    return np.minimum(filled, minimum_filter(H, 2 * wide + 1))
+
+
+def cloth_front(bend):
+    """倒すときと戻すときの着物のうち、手前にある方を使う"""
+    return np.minimum(cloth_at(bend, "down", "hold", False), cloth_at(bend, "up", "end", True))
+
+
+def cloth_at(bend, first_, last_, back_):
+    x_, f_ = TOUCH["x"], json.loads((Path(os.environ["TOUCH"]).parent / "frames.json").read_text())
+    if bend >= 1:
+        n = f_["hold"] + 8
+    else:
+        t = np.linspace(0, 1, 400)
+        s_ = np.interp(bend, t**2 * (3 - 2 * t), t)
+        n = int(round(f_[first_] + (1 - s_ if back_ else s_) * (f_[last_] - f_[first_] - 1)))
+    c = np.array([[*[i for i in q if i >= 0], q[2]][:4] for q in TOUCH["faces"]])
+    c = x_[n].astype(float)[c[(TOUCH["tag"][c] != "sleeve").all(1)]]
+    k = np.linspace(0, 1, 6)
+    b_ = np.load(Path(os.environ["TOUCH"]).parent / "turn.npz")["belt"][n]  # 帯は、締めた着物の外に張った厚さ3.5mmの面
+    ring = obi.band((x_[n][TOUCH["tag"] != "sleeve"].astype(float) - b_[:, 3]) @ b_[:, :3], more=0.005, rows=27)
+    fine = np.concatenate([ring * (1 - a) + np.roll(ring, -1, 1) * a for a in np.linspace(0, 1, 4)]).reshape(-1, 3) @ b_[:, :3].T + b_[:, 3]
+    return relief(np.concatenate([fine] + [c[:, 0] * (1 - a) * (1 - b) + c[:, 1] * (1 - a) * b + c[:, 2] * a * b + c[:, 3] * a * (1 - b) for a in k for b in k]))
+
+
+def clear(H, p):
+    """手の点から、奥にある面までの距離(m)。面に食い込めば負"""
+    return map_coordinates(H, [(p[:, 0] - GX) / STEP, (p[:, 2] - GZ) / STEP], order=1, mode="nearest") - p[:, 1]
+
+
 # 腕と胴の間に、布が通るすき間を空ける。脇から離れた腕の点と、胴の面との距離を測る
 quad = np.asarray(g.quads)
 torso = np.flatnonzero(np.array([p in ("hips", "spine_1", "spine_2", "spine_3") for p in part]))
@@ -160,7 +210,8 @@ for s, k in (("right", -1), ("left", 1)):
     top_ = pose(0, SPREAD)
     ids = np.flatnonzero((part == f"{s}_arm") | (part == f"{s}_elbow"))
     inner[s] = ids[abs(top_[ids, 0]) > abs(top_[part == f"{s}_shoulder", 0]).max() + 0.075][::7]
-ROOM = 0.022
+RAISE = float(os.environ.get("RAISE", 0.06))
+ROOM = 0.022 if TOUCH is None else 0.028  # 手を添えるときは肘が胴に寄るので、広めに求める
 
 
 def shell(v):
@@ -196,13 +247,37 @@ for n, s in enumerate(("right", "left")):  # 親指を、手のひらと同じ�
     best = least_squares(error, np.full(3, 0.5) + [0.05, 0.03, -0.04], diff_step=3e-3, bounds=(0, 1))
     error(best.x)
     print("親指", s, THUMB[s].round(0).tolist(), "目標とのずれcm", np.linalg.norm(best.fun[:3]).round(1))
+if TOUCH is not None:  # 指を付け根で横に回し、となりの指先と16mm間隔にそろえる
+    flat = raw(np.zeros((len(J), 3))) * size
+    for n, s in enumerate(("right", "left")):
+        a, c = [flat[i].mean(0) for i in knuckle[s]]
+        way = flat[marks["tip"][n]] - flat[marks["wrist"][n]]
+        axis = np.cross(way, a - c)
+        axis = np.array([axis[0], axis[2], -axis[1]]) / np.linalg.norm(axis)  # 骨の角度は、上がyの向きで渡す
+        names = [f"{s}_hand_{f}_1" for f in ("index", "middle", "ring", "pinky")]
+        ends = [np.flatnonzero(np.isin(part, [f"{s}_hand_{f}_3", f"{s}_hand_{f}_4"])) for f in ("index", "middle", "ring", "pinky")]
+
+        def error(u, names=names, axis=axis, ends=ends):
+            FINGERS.update({k: axis * x for k, x in zip(names, u * 60 - 30)})
+            v = pose(0, SPREAD)
+            m = [v[i].mean(0) for i in ends]
+            return np.r_[[(np.linalg.norm(m[i] - m[i + 1]) - 0.016) * 200 for i in range(3)], (u[1] - 0.5) * 6, (u - 0.5) * 0.3]
+
+        best = least_squares(error, np.array([0.52, 0.5, 0.49, 0.47]), diff_step=3e-3, bounds=(0, 1))
+        error(best.x)
+        print("指をそろえる角度", s, (best.x * 60 - 30).round(1).tolist(), "間隔mm", (best.fun[:3] * 5 + 16).round(1).tolist())
 EASE = np.array([0.006, 0.020, 0.006, 0.006, 0.012, 0.006, 0.016, 0.016, 0.016])
 keys, start = np.linspace(0, 1, 6), {s: np.array([-30.0, 0, k * -10, -40, 0, k * -30, 0, 0, 0]) for s, k in (("right", -1), ("left", 1))}
 found = {"right": [], "left": []}
+KEEP = np.load(os.environ["KEEP"]) if "KEEP" in os.environ else None  # 前に求めた腕の角度。渡すと、着物を計算し直さなくてよいよう、そこから少しだけ動かす
 for b in keys:
     side_ = shell(stand(pose(b, SPREAD)))
+    wall = None if TOUCH is None else cloth_front(b)
     for s in ("right", "left"):
         w_, f_, d_ = goal(b, s)
+        if TOUCH is not None:
+            w_ = w_ * [0.55, 1, 1] + [0, 0, RAISE]  # 指を重ねるため、両手を中央へ寄せる。肘を曲げて脇を空けるため、少し上げる
+        dots, lower = hand[s][::7], np.flatnonzero(part == f"{s}_elbow")[::9]
         n = 0 if s == "right" else 1
 
         def error(q, s=s, n=n):
@@ -211,16 +286,30 @@ for b in keys:
             a, c = [v[i].mean(0) for i in knuckle[s]]
             way = (tip - w) / np.linalg.norm(tip - w)
             across = (a - c) / np.linalg.norm(a - c)
+            if TOUCH is not None:  # 奥行きは、着物か右手の面で決める。近い方から4割の点を面に沿わせる
+                g_ = np.sort(clear(wall, v[dots]))
+                near_ = np.r_[(g_[0] - 0.004) * 1500, g_[: len(g_) * 2 // 5].mean() * 120, np.maximum(0.018 - clear(wall, v[lower]), 0) * 300]  # 前腕は、袖口の布が通るよう浮かせる
+                return np.r_[(w - w_)[[0, 2]] * [250, 100], (way - f_)[[0, 2]] * 5, (across - d_)[[0, 2]] * 3, near_, np.maximum(ROOM - room(v, s, side_), 0) * 400, q * EASE, (q - before) * (0.15 if KEEP is not None else 0.006 if b > 0 else 0)]
             return np.r_[(w - w_) * 100, (way - f_) * 5, (across - d_) * 3, np.maximum(ROOM - room(v, s, side_), 0) * 60, q * EASE, (q - before) * (0.006 if b > 0 else 0)]
 
         before = start[s].copy()
-        tries = [before] if b > 0 else [before, before + np.r_[0, 40 * (1 if s == "left" else -1), np.zeros(7)], before + np.r_[-20, 0, 0, -30, 0, 0, 0, 30 * (1 if s == "left" else -1), 0]]
+        if KEEP is not None:
+            before = KEEP[s][list(keys).index(b)]
+        tries = [before] if b > 0 or KEEP is not None else [before, before + np.r_[0, 40 * (1 if s == "left" else -1), np.zeros(7)], before + np.r_[-20, 0, 0, -30, 0, 0, 0, 30 * (1 if s == "left" else -1), 0]]
+        if TOUCH is not None and s == "left" and KEEP is None:  # 右手の答えを左右反転した形からも始める
+            tries.append(start["right"] * np.tile([1, -1, -1], 3))
         # 0から始めた角度も動くよう、範囲を0〜1にそろえて解く
         best = min((least_squares(lambda u: error(u * 280 - 140), (np.clip(t, -135, 135) + 140) / 280, diff_step=2e-3, bounds=(0, 1), max_nfev=80) for t in tries), key=lambda r: r.cost)
         start[s] = best.x * 280 - 140
         found[s].append(start[s])
         v = stand(pose(b, start))
+        if TOUCH is not None:
+            g_ = clear(wall, v[hand[s]]) * 1000
+            print("  手と面のすき間mm 最小 %.1f 近い4割の中央 %.1f" % (g_.min(), np.sort(g_)[: len(g_) * 2 // 5].mean()))
+            print("  前腕と面の最小のすき間mm %.1f" % (clear(wall, v[lower]).min() * 1000))
+            wall = relief(v[hand[s]], wall)  # 左手は、右手の上に重ねる
         print("お辞儀 %.1f %s 手首のずれ %.1fcm" % (b, s, np.linalg.norm(v[marks["wrist"][n]] - w_) * 100), "胴との最小のすき間 %.1fcm" % (room(v, s, side_).min() * 100), start[s].round(0).tolist())
+np.savez(out / "arms.npz", **{s: np.array(x) for s, x in found.items()})
 arm = {s: PchipInterpolator(keys, np.array(found[s])) for s in found}
 
 ease = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))

@@ -1,9 +1,10 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side]|gaze [wide|face]|talk [bust|face]|score [still|turn] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
 turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
 視線を動かせる原本(gaze/look.py)を使うときは、環境変数 FACE_NEW にその npz、FACE_OLD に体の動きを作ったときの npz を渡す。
 襦袢.npz の代わりに collar と書くと、着物の襟の端に沿って白い襟を張る。首を長く動かす場面では、襦袢の布が首に引きずられて崩れたため。
+環境変数 KNOT=1 で、帯の後ろに結び目(knot.py)を付ける。
 襦袢は襟の近くだけを使い、着物より外に出た点は着物の内側へ戻す。
 """
 
@@ -19,6 +20,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import knot
 import obi as sash
 import tone
 
@@ -140,6 +142,28 @@ w = obi.modifiers.new("Thick", "SOLIDIFY")
 w.thickness, w.offset = 0.0035, 1
 w = obi.modifiers.new("Edge", "BEVEL")
 w.width, w.segments, w.limit_method, w.angle_limit = 0.0014, 3, "ANGLE", 1.0
+
+
+def knot_at(f):
+    R, t = turned("belt", f)
+    c = (X[f][free].astype(float) - t) @ R
+    return knot.place(sash.band(c), c)
+
+
+KNOT = []  # 結び目。帯の後ろに、腰と一緒に動くように付ける
+if os.environ.get("KNOT"):
+    for n_, (p_, f_) in enumerate(knot_at(0)):
+        k_ = bpy.data.meshes.new("Knot")
+        k_.from_pydata(p_.tolist(), [], f_)
+        k_.polygons.foreach_set("use_smooth", np.ones(len(f_), bool))
+        k_.materials.append(o.materials[0])
+        q_ = bpy.data.objects.new(f"Knot{n_}", k_)
+        s.collection.objects.link(q_)
+        w = q_.modifiers.new("Thick", "SOLIDIFY")
+        w.thickness, w.offset = 0.0035, 0
+        w = q_.modifiers.new("Edge", "BEVEL")
+        w.width, w.segments, w.limit_method, w.angle_limit = 0.0012, 3, "ANGLE", 1.0
+        KNOT.append(q_)
 # 襦袢: 襟元だけを使う
 if STRIP:
     side_ = np.where(d["rest"][:, 1] > 0, 0, np.where(d["outer"], 1, -1))
@@ -241,7 +265,7 @@ bpy.ops.object.camera_add()
 cam = s.camera = bpy.context.object
 whole = bpy.data.objects.new("Whole", None)
 s.collection.objects.link(whole)
-for o in (root, kimono, obi, juban):
+for o in (root, kimono, obi, juban, *KNOT):
     o.parent = whole
 
 
@@ -272,6 +296,9 @@ def show(f, blink=0.0, target=None, face=None):
     m.update()
     obi.data.vertices.foreach_set("co", ring(f).astype("f4").ravel())
     obi.data.update()
+    for k_, (p_, _) in zip(KNOT, knot_at(f) if KNOT else []):
+        k_.data.vertices.foreach_set("co", (p_ @ turned("belt", f)[0].T + turned("belt", f)[1]).astype("f4").ravel())
+        k_.data.update()
     j_, moved = tucked(f)
     juban.data.vertices.foreach_set("co", j_.astype("f4").ravel())
     juban.data.update()
@@ -378,7 +405,7 @@ elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸�
         show(f, float(L["blink"][f]), L["target"][f])
         shoot(f"{sys.argv[8]}{n:03d}", 8, *SHOT, 800, 800, 32)
 elif "down" in at:  # お辞儀
-    YAW = {"front": 0, "angle": -35, "side": -90}
+    YAW = {"front": 0, "angle": -35, "side": -90, "back": 150}
     top = at["hold"]
     if mode == "still":
         for name, f in (("stand", at["down"] - 1), ("half", (at["down"] + top) // 2), ("deep", top + 8), ("back", at["total"] - 1)):
