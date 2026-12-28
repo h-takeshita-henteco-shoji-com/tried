@@ -86,25 +86,66 @@ def series():
 
 
 def steps():
-    """この記事の流れ。番号は見出しの番号と同じ"""
-    im, d = page(560)
-    rows = [
-        ("1", "7つの方法で作る", "同じ光、同じカメラで並べる"),
-        ("2", "体を見本に近づける", "正面と横の輪郭を測って直す"),
-        ("3", "顔を見本に近づける", "形、髪、肌。ここで本命を1つに決める"),
-        ("4", "肩幅だけを変える", "顔が変わらないかを確かめる"),
-        ("5", "着物を着せて動かす", "帯の浮きと、瞳の寄りを直す"),
-        ("6", "採点して決める", "全身と顔を5段階で採点する"),
+    """検証の一覧。番号は見出しの番号と同じ"""
+    groups = [
+        ("条件1　見本の人物に似せられるか", [
+            ("1", "7つの方法で作る", "数値で作る3つを残した"),
+            ("2", "体の形を合わせる", "横も測ると、斜めの重なりが70%から88%に増えた"),
+            ("3", "顔の形を合わせる", "GNMとMPFBは同程度。MHRを外した"),
+            ("4", "見本の絵を肌に貼る", "見本に近く見えたGNMを本命にした"),
+        ]),
+        ("条件2　一部だけを直せるか", [("5", "肩幅だけを広げる", "顔と髪は変わらなかった")]),
+        ("条件3　会話や家事の場面で動かせるか", [
+            ("6", "まばたきをさせる", "8割で止まっていたので、直した"),
+            ("7", "着物を着せる", "腕を動かしても崩れなかった"),
+            ("8", "会話の場面を作る", "約13秒の場面ができた"),
+        ]),
+        ("採用の判断", [
+            ("9", "採点する", "4項目とも5点満点の4点"),
+            ("10", "描く時間を測る", "さよ1人の5分30秒で、3時間あまり"),
+        ]),
     ]
-    for i, (n, t, s) in enumerate(rows):
-        y = 52 + i * 91
-        if i < len(rows) - 1:
-            d.line((92, y, 92, y + 91), fill=LINE, width=4)
-        d.ellipse((62, y - 30, 122, y + 30), fill=INK)
-        text(d, (92, y - 1), n, 28, 700, "white")
-        text(d, (160, y), t, 34, 700, anchor="lm")
-        text(d, (580, y), s, 28, 400, SUB, "lm")
+    im, d = page(1056)
+    y = 24
+    for g, rows in groups:
+        d.rounded_rectangle((24, y, 1256, y + 52), 8, fill=INK)
+        text(d, (48, y + 25), g, 27, 700, "white", "lm")
+        y += 60
+        for n, t, r in rows:
+            text(d, (66, y + 32), n, 28, 700, HIT)
+            text(d, (108, y + 32), t, 28, 700, anchor="lm")
+            text(d, (450, y + 32), r, 27, 400, INK, "lm")
+            d.line((48, y + 66, 1232, y + 66), fill=LINE, width=2)
+            y += 70
+        y += 24
     save(im, "note-steps")
+
+
+def parts():
+    """3Dの人物を作る部分。左が土台、右がその上に作るもの"""
+    im, d = page(600)
+    base = [
+        (load(A / "405/L1/front_side-full/best/oblique.webp", (60, 0, 480, 800)), "体の形"),
+        (load(C / "note/clay.png", (120, 0, 588, 847)), "顔の形")  # note_clay.py で描く,
+    ]
+    more = [
+        (load(C / "skin/gnm/final/S1/oblique.png", (40, 0, 568, 720)), "肌と髪"),
+        (load(C / "score/base/stand-angle.png", (170, 0, 805, 1150)), "着物"),
+        (load(C / "talk/faces/shy.png", (40, 0, 572, 725)), "表情と動き"),
+    ]
+    w, h = 232, 420
+    for x0, n, cells, on in ((20, "土台(今回選ぶもの)", base, True), (520, "土台の上に作るもの", more, False)):
+        width = len(cells) * (w + 12) - 12
+        d.rounded_rectangle((x0, 20, x0 + width, 72), 8, fill=HIT if on else INK)
+        text(d, (x0 + width / 2, 45), n, 27, 700, "white")
+        for i, (f, t) in enumerate(cells):
+            x = x0 + i * (w + 12)
+            r = max(w / f.width, h / f.height)
+            g = f.resize((round(f.width * r), round(f.height * r)), Image.LANCZOS)
+            a, b = (g.width - w) // 2, (g.height - h) // 2
+            im.paste(g.crop((a, b, a + w, b + h)), (x, 92))
+            text(d, (x + w / 2, 552), t, 29, 700)
+    save(im, "note-parts")
 
 
 def seven():
@@ -115,9 +156,9 @@ def seven():
         ("03", "MPFB", "数値で人体を作る"),
         ("06", "MHR", "数値で人体を作る"),
         ("01", "GNM Body", "数値で人体を作る"),
-        ("05", "輪郭合わせ", "絵の幅に人体を合わせる"),
-        ("04", "TripoSR", "絵1枚から立体を作る"),
-        ("02", "InstantHMR", "絵1枚から体形を読む"),
+        ("05", "輪郭合わせ", "画像の幅に人体を合わせる"),
+        ("04", "TripoSR", "画像1枚から立体を作る"),
+        ("02", "InstantHMR", "画像1枚から体形を読む"),
     ]
     im, d = page(860)
     w, h = 296, 320
@@ -173,6 +214,16 @@ def face():
         text(d, (x + 152, 465), n, 28, 700)
         text(d, (x + 152, 505), s, 22, 400, SUB)
     save(im, "note-face")
+
+
+def heads():
+    """絵を貼ったGNMとMPFB"""
+    im, d = page(560)
+    for i, (k, n) in enumerate((("gnm", "GNM Body(選んだ顔)"), ("mh", "MPFB(控え)"))):
+        for j, (v, box) in enumerate((("front", (60, 0, 552, 662)), ("oblique", (60, 0, 552, 662)))):
+            im.paste(load(C / f"skin/{k}/final/S1/{v}.png", box, (304, 409)), (20 + (i * 2 + j) * 312, 20))
+        text(d, (20 + i * 624 + 308, 485), n, 30, 700)
+    save(im, "note-heads")
 
 
 def shoulder():
@@ -249,6 +300,11 @@ def talk():
     gif("note-talk", out, 8)
 
 
+def turn():
+    """できあがったさよの一周"""
+    gif("note-turn", [load(C / f"score/base/body{i:03d}.png", (120, 0, 520, 744), (400, 744)) for i in range(0, 96, 2)], 12)
+
+
 def blink():
     """まばたきの修正前と修正後"""
     out = []
@@ -263,6 +319,6 @@ def blink():
     gif("note-blink", out, 12)
 
 
-FIGS = dict(series=series, steps=steps, seven=seven, side=side, face=face, shoulder=shoulder, obi=obi, eyes=eyes, talk=talk, blink=blink)
+FIGS = dict(series=series, steps=steps, parts=parts, seven=seven, side=side, face=face, heads=heads, shoulder=shoulder, turn=turn, obi=obi, eyes=eyes, talk=talk, blink=blink)
 for n in sys.argv[3:] or FIGS:
     FIGS[n]()
