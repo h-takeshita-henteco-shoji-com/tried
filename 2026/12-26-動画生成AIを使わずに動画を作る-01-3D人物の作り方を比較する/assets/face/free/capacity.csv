@@ -1,0 +1,4 @@
+model,face_vertices,start_mm,parameters_mm,free_mm,free_flipped_percent
+MakeHuman(細分化),6383,3.98,1.82,0.15,6.32
+MHR,2732,2.24,0.81,0.23,0.11
+MakeHuman,1606,3.98,2.04,0.28,2.76

@@ -1,0 +1,18 @@
+{
+ "used": [
+  "front"
+ ],
+ "items": "3",
+ "start": "F",
+ "prior": 0.01,
+ "stop": "no_better_step",
+ "rounds": 15,
+ "best_round": 14,
+ "generated": 66,
+ "seconds": 1.9,
+ "params": {
+  "arm_out": 6.805150531344998,
+  "leg_out": -0.7651023115238277,
+  "skel_arm": -0.001842367038841757
+ }
+}

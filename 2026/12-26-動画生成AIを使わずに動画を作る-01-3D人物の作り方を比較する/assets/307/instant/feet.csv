@@ -1,0 +1,9 @@
+subject,height_pct,reference_mm,estimated_mm,reference_loops,estimated_loops
+scan,4,289.1,16.8,2,2
+scan,6,284.0,14.4,2,2
+scan,8,281.0,12.8,2,2
+scan,10,273.8,11.6,2,2
+role,4,0.0,15.2,2,2
+role,6,0.0,27.0,2,2
+role,8,0.0,25.5,2,2
+role,10,0.0,23.8,2,2

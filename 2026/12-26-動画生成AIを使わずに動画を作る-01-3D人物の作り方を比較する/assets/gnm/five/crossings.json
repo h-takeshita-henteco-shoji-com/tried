@@ -1,0 +1,784 @@
+{
+  "rest": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "bow": {
+    "total": 484,
+    "added": 333,
+    "areas": {
+      "left_arm / spine_3": 85,
+      "left_arm / spine_2": 18,
+      "hips / left_leg": 10,
+      "left_leg / left_leg": 3,
+      "right_arm / spine_3": 92,
+      "right_arm / spine_2": 12,
+      "hips / hips": 1,
+      "hips / right_leg": 1,
+      "head / head": 2,
+      "left_arm / left_arm": 9,
+      "left_arm / left_shoulder": 47,
+      "right_arm / right_shoulder": 46,
+      "right_arm / right_arm": 7
+    }
+  },
+  "bow1": {
+    "total": 263,
+    "added": 112,
+    "areas": {
+      "left_arm / left_arm": 15,
+      "left_arm / left_shoulder": 34,
+      "left_arm / spine_3": 4,
+      "head / head": 2,
+      "right_arm / right_arm": 20,
+      "right_arm / right_shoulder": 30,
+      "right_arm / spine_3": 7
+    }
+  },
+  "bow2": {
+    "total": 322,
+    "added": 171,
+    "areas": {
+      "left_arm / left_shoulder": 38,
+      "left_arm / left_arm": 15,
+      "left_arm / spine_3": 35,
+      "head / head": 2,
+      "right_arm / right_arm": 14,
+      "right_arm / right_shoulder": 45,
+      "right_arm / spine_3": 22
+    }
+  },
+  "bow3": {
+    "total": 359,
+    "added": 208,
+    "areas": {
+      "left_arm / left_arm": 15,
+      "left_arm / left_shoulder": 41,
+      "left_arm / spine_3": 47,
+      "head / head": 2,
+      "right_arm / right_arm": 15,
+      "right_arm / right_shoulder": 41,
+      "right_arm / spine_3": 47
+    }
+  },
+  "bow4": {
+    "total": 385,
+    "added": 234,
+    "areas": {
+      "left_arm / left_arm": 17,
+      "left_arm / left_shoulder": 33,
+      "left_arm / spine_3": 68,
+      "right_arm / right_arm": 15,
+      "right_arm / right_shoulder": 42,
+      "right_arm / spine_3": 59
+    }
+  },
+  "bow5": {
+    "total": 402,
+    "added": 251,
+    "areas": {
+      "left_arm / left_arm": 14,
+      "left_arm / left_shoulder": 32,
+      "left_arm / spine_3": 72,
+      "left_arm / spine_2": 10,
+      "right_arm / right_arm": 15,
+      "right_arm / right_shoulder": 33,
+      "right_arm / spine_3": 72,
+      "right_arm / spine_2": 3
+    }
+  },
+  "bow6": {
+    "total": 422,
+    "added": 271,
+    "areas": {
+      "left_arm / spine_3": 82,
+      "right_arm / spine_3": 77,
+      "left_arm / left_arm": 11,
+      "left_arm / left_shoulder": 36,
+      "left_arm / spine_2": 7,
+      "right_arm / right_arm": 13,
+      "right_arm / right_shoulder": 39,
+      "right_arm / spine_2": 6
+    }
+  },
+  "bow7": {
+    "total": 446,
+    "added": 295,
+    "areas": {
+      "left_arm / spine_3": 83,
+      "left_arm / spine_2": 15,
+      "right_arm / spine_3": 81,
+      "right_arm / spine_2": 13,
+      "left_arm / left_arm": 11,
+      "left_arm / left_shoulder": 39,
+      "right_arm / right_arm": 10,
+      "right_arm / right_shoulder": 43
+    }
+  },
+  "sit": {
+    "total": 763,
+    "added": 612,
+    "areas": {
+      "left_leg / left_leg": 4,
+      "left_knee / left_leg": 59,
+      "right_knee / right_leg": 62,
+      "hips / left_leg": 87,
+      "left_leg / spine_1": 1,
+      "hips / right_leg": 90,
+      "right_leg / spine_1": 1,
+      "right_leg / right_leg": 1,
+      "left_arm / spine_3": 82,
+      "right_arm / spine_3": 78,
+      "left_arm / left_shoulder": 64,
+      "left_arm / left_arm": 7,
+      "right_arm / right_shoulder": 72,
+      "right_arm / right_arm": 4
+    }
+  },
+  "sit1": {
+    "total": 250,
+    "added": 99,
+    "areas": {
+      "left_arm / left_arm": 13,
+      "left_arm / left_shoulder": 32,
+      "left_arm / spine_3": 4,
+      "right_arm / right_arm": 16,
+      "right_arm / right_shoulder": 34
+    }
+  },
+  "sit2": {
+    "total": 325,
+    "added": 174,
+    "areas": {
+      "left_arm / left_arm": 16,
+      "left_arm / left_shoulder": 42,
+      "left_arm / spine_3": 29,
+      "head / head": 2,
+      "right_arm / right_arm": 17,
+      "right_arm / right_shoulder": 45,
+      "right_arm / spine_3": 23
+    }
+  },
+  "sit3": {
+    "total": 362,
+    "added": 211,
+    "areas": {
+      "left_arm / left_arm": 15,
+      "left_arm / left_shoulder": 35,
+      "left_arm / spine_3": 53,
+      "head / head": 2,
+      "right_arm / right_arm": 15,
+      "right_arm / right_shoulder": 50,
+      "right_arm / spine_3": 41
+    }
+  },
+  "sit4": {
+    "total": 409,
+    "added": 258,
+    "areas": {
+      "hips / left_leg": 10,
+      "left_leg / left_leg": 4,
+      "hips / right_leg": 10,
+      "right_leg / right_leg": 1,
+      "left_arm / left_shoulder": 47,
+      "left_arm / left_arm": 12,
+      "left_arm / spine_3": 57,
+      "right_arm / right_arm": 11,
+      "right_arm / right_shoulder": 45,
+      "right_arm / spine_3": 61
+    }
+  },
+  "sit5": {
+    "total": 446,
+    "added": 295,
+    "areas": {
+      "hips / left_leg": 18,
+      "hips / hips": 3,
+      "hips / right_leg": 20,
+      "left_leg / left_leg": 2,
+      "right_leg / right_leg": 2,
+      "left_arm / left_arm": 8,
+      "left_arm / left_shoulder": 46,
+      "left_arm / spine_3": 73,
+      "head / head": 2,
+      "right_arm / right_arm": 8,
+      "right_arm / right_shoulder": 45,
+      "right_arm / spine_3": 68
+    }
+  },
+  "sit6": {
+    "total": 644,
+    "added": 493,
+    "areas": {
+      "left_leg / left_leg": 4,
+      "left_knee / left_leg": 31,
+      "hips / left_leg": 69,
+      "hips / right_leg": 77,
+      "right_leg / right_leg": 1,
+      "right_knee / right_leg": 35,
+      "left_arm / spine_3": 80,
+      "hips / hips": 5,
+      "left_arm / left_arm": 7,
+      "left_arm / left_shoulder": 51,
+      "head / head": 2,
+      "right_arm / right_shoulder": 54,
+      "right_arm / spine_3": 73,
+      "right_arm / right_arm": 4
+    }
+  },
+  "sit7": {
+    "total": 708,
+    "added": 557,
+    "areas": {
+      "left_knee / left_leg": 49,
+      "left_leg / left_leg": 4,
+      "hips / left_leg": 79,
+      "hips / right_leg": 83,
+      "right_leg / right_leg": 2,
+      "right_knee / right_leg": 51,
+      "left_arm / spine_3": 84,
+      "right_arm / spine_3": 79,
+      "left_arm / left_shoulder": 53,
+      "left_arm / left_arm": 7,
+      "right_arm / right_shoulder": 63,
+      "right_arm / right_arm": 3
+    }
+  },
+  "walk": {
+    "total": 380,
+    "added": 229,
+    "areas": {
+      "left_arm / spine_3": 76,
+      "left_arm / spine_2": 8,
+      "left_arm / left_arm": 13,
+      "left_arm / left_shoulder": 30,
+      "right_arm / right_arm": 4,
+      "right_arm / right_shoulder": 43,
+      "right_arm / spine_3": 55
+    }
+  },
+  "walk1": {
+    "total": 380,
+    "added": 229,
+    "areas": {
+      "left_arm / spine_3": 76,
+      "left_arm / spine_2": 8,
+      "left_arm / left_arm": 13,
+      "left_arm / left_shoulder": 30,
+      "right_arm / right_arm": 4,
+      "right_arm / right_shoulder": 43,
+      "right_arm / spine_3": 55
+    }
+  },
+  "walk2": {
+    "total": 428,
+    "added": 277,
+    "areas": {
+      "left_knee / left_leg": 37,
+      "left_leg / left_leg": 1,
+      "left_arm / spine_3": 69,
+      "right_arm / spine_3": 69,
+      "right_arm / spine_2": 4,
+      "left_arm / left_shoulder": 36,
+      "left_arm / left_arm": 12,
+      "right_arm / right_shoulder": 38,
+      "right_arm / right_arm": 11
+    }
+  },
+  "walk3": {
+    "total": 392,
+    "added": 241,
+    "areas": {
+      "hips / left_leg": 10,
+      "left_leg / left_leg": 4,
+      "right_arm / spine_3": 76,
+      "right_arm / spine_2": 10,
+      "left_arm / left_shoulder": 34,
+      "left_arm / left_arm": 9,
+      "left_arm / spine_3": 57,
+      "right_arm / right_shoulder": 27,
+      "right_arm / right_arm": 14
+    }
+  },
+  "walk4": {
+    "total": 380,
+    "added": 229,
+    "areas": {
+      "hips / left_leg": 11,
+      "left_leg / left_leg": 4,
+      "right_arm / spine_3": 72,
+      "right_arm / spine_2": 6,
+      "left_arm / left_arm": 9,
+      "left_arm / left_shoulder": 35,
+      "left_arm / spine_3": 45,
+      "right_arm / right_shoulder": 35,
+      "right_arm / right_arm": 12
+    }
+  },
+  "walk5": {
+    "total": 378,
+    "added": 227,
+    "areas": {
+      "right_arm / spine_3": 76,
+      "right_arm / spine_2": 10,
+      "left_arm / left_shoulder": 34,
+      "left_arm / left_arm": 9,
+      "left_arm / spine_3": 57,
+      "right_arm / right_shoulder": 27,
+      "right_arm / right_arm": 14
+    }
+  },
+  "walk6": {
+    "total": 429,
+    "added": 278,
+    "areas": {
+      "right_knee / right_leg": 39,
+      "left_arm / spine_3": 69,
+      "right_arm / spine_3": 69,
+      "right_arm / spine_2": 4,
+      "left_arm / left_shoulder": 36,
+      "left_arm / left_arm": 12,
+      "right_arm / right_shoulder": 38,
+      "right_arm / right_arm": 11
+    }
+  },
+  "walk7": {
+    "total": 397,
+    "added": 246,
+    "areas": {
+      "hips / right_leg": 15,
+      "left_arm / spine_3": 76,
+      "left_arm / spine_2": 8,
+      "right_leg / right_leg": 1,
+      "hips / hips": 1,
+      "left_arm / left_arm": 13,
+      "left_arm / left_shoulder": 30,
+      "right_arm / right_arm": 4,
+      "right_arm / right_shoulder": 43,
+      "right_arm / spine_3": 55
+    }
+  },
+  "left": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "right": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "up": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "down": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "fist": {
+    "total": 394,
+    "added": 207,
+    "areas": {
+      "left_hand_middle_1 / left_hand_middle_2": 23,
+      "left_hand_ring_1 / left_hand_ring_2": 31,
+      "left_hand_pinky_1 / left_hand_pinky_2": 33,
+      "left_hand_pinky_1 / left_hand_pinky_1": 1,
+      "left_hand_thumb_1 / left_hand_thumb_2": 17,
+      "left_hand_thumb_2 / left_hand_thumb_2": 2,
+      "left_hand / left_hand_index_1": 15,
+      "left_hand_index_1 / left_hand_index_2": 29,
+      "left_hand / left_hand_middle_1": 2,
+      "left_hand_middle_1 / left_hand_middle_1": 3,
+      "left_hand / left_hand": 3,
+      "left_hand / left_hand_pinky_1": 15,
+      "left_hand_ring_1 / left_hand_ring_1": 12,
+      "left_hand_pinky_1 / left_hand_ring_1": 1,
+      "left_hand / left_hand_ring_1": 5,
+      "left_hand_pinky_2 / left_hand_pinky_3": 5,
+      "left_hand_pinky_3 / left_hand_pinky_3": 10
+    }
+  },
+  "fist1": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "fist2": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "fist3": {
+    "total": 188,
+    "added": 1,
+    "areas": {
+      "left_hand / left_hand_ring_1": 1
+    }
+  },
+  "fist4": {
+    "total": 198,
+    "added": 11,
+    "areas": {
+      "left_hand / left_hand_ring_1": 5,
+      "left_hand_ring_1 / left_hand_ring_1": 5,
+      "left_hand_pinky_1 / left_hand_ring_1": 1
+    }
+  },
+  "fist5": {
+    "total": 233,
+    "added": 46,
+    "areas": {
+      "left_hand_ring_1 / left_hand_ring_2": 15,
+      "left_hand_ring_1 / left_hand_ring_1": 6,
+      "left_hand / left_hand_ring_1": 7,
+      "left_hand_pinky_1 / left_hand_ring_1": 1,
+      "left_hand_pinky_1 / left_hand_pinky_1": 3,
+      "left_hand_pinky_1 / left_hand_pinky_2": 14
+    }
+  },
+  "fist6": {
+    "total": 310,
+    "added": 123,
+    "areas": {
+      "left_hand_ring_1 / left_hand_ring_2": 20,
+      "left_hand_pinky_1 / left_hand_pinky_2": 26,
+      "left_hand_pinky_1 / left_hand_pinky_1": 1,
+      "left_hand_index_3 / left_hand_thumb_3": 62,
+      "left_hand / left_hand_ring_1": 7,
+      "left_hand_ring_1 / left_hand_ring_1": 6,
+      "left_hand_pinky_1 / left_hand_ring_1": 1
+    }
+  },
+  "fist7": {
+    "total": 376,
+    "added": 189,
+    "areas": {
+      "left_hand_middle_1 / left_hand_middle_2": 10,
+      "left_hand_ring_1 / left_hand_ring_2": 30,
+      "left_hand_pinky_1 / left_hand_pinky_2": 33,
+      "left_hand_thumb_1 / left_hand_thumb_2": 19,
+      "left_hand_thumb_2 / left_hand_thumb_2": 1,
+      "left_hand_index_3 / left_hand_thumb_3": 56,
+      "left_hand_index_1 / left_hand_index_2": 16,
+      "left_hand_index_2 / left_hand_index_2": 1,
+      "left_hand / left_hand_middle_1": 1,
+      "left_hand_middle_1 / left_hand_middle_1": 1,
+      "left_hand_pinky_1 / left_hand_ring_1": 1,
+      "left_hand_pinky_1 / left_hand_pinky_1": 2,
+      "left_hand_ring_1 / left_hand_ring_1": 6,
+      "left_hand / left_hand_ring_1": 6,
+      "left_hand_pinky_2 / left_hand_pinky_3": 1,
+      "left_hand_pinky_3 / left_hand_pinky_3": 5
+    }
+  },
+  "hold": {
+    "total": 823,
+    "added": 672,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_hand / left_hand": 6,
+      "left_arm / left_elbow": 74,
+      "left_arm / spine_3": 87,
+      "left_arm / spine_2": 15,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 75,
+      "right_arm / spine_3": 76,
+      "right_arm / spine_2": 22,
+      "right_arm / right_arm": 14,
+      "left_arm / left_arm": 17,
+      "left_arm / left_shoulder": 28,
+      "right_arm / right_shoulder": 33
+    }
+  },
+  "hold1": {
+    "total": 735,
+    "added": 584,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_hand / left_hand": 6,
+      "left_arm / left_elbow": 51,
+      "left_arm / spine_2": 6,
+      "left_arm / spine_3": 78,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 52,
+      "right_arm / spine_3": 75,
+      "right_arm / spine_2": 8,
+      "left_arm / left_arm": 13,
+      "left_arm / left_shoulder": 31,
+      "right_arm / right_arm": 13,
+      "right_arm / right_shoulder": 26
+    }
+  },
+  "hold2": {
+    "total": 766,
+    "added": 615,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_hand / left_hand": 6,
+      "left_arm / left_elbow": 50,
+      "left_arm / spine_3": 80,
+      "left_arm / spine_2": 20,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 53,
+      "right_arm / spine_3": 73,
+      "right_arm / spine_2": 22,
+      "left_arm / left_shoulder": 30,
+      "left_arm / left_arm": 13,
+      "right_arm / right_shoulder": 29,
+      "right_arm / right_arm": 14
+    }
+  },
+  "hold3": {
+    "total": 770,
+    "added": 619,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_arm / left_elbow": 47,
+      "left_arm / spine_3": 73,
+      "left_arm / spine_2": 33,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand / left_hand": 6,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 47,
+      "right_arm / spine_3": 75,
+      "right_arm / spine_2": 25,
+      "right_arm / right_arm": 15,
+      "left_arm / left_arm": 11,
+      "left_arm / left_shoulder": 32,
+      "right_arm / right_shoulder": 30
+    }
+  },
+  "hold4": {
+    "total": 788,
+    "added": 637,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_hand / left_hand": 6,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "left_arm / spine_3": 79,
+      "left_arm / left_elbow": 44,
+      "left_arm / spine_2": 36,
+      "right_arm / spine_3": 76,
+      "right_arm / spine_2": 37,
+      "right_arm / right_elbow": 47,
+      "right_arm / right_arm": 17,
+      "left_arm / left_arm": 12,
+      "left_arm / left_shoulder": 33,
+      "right_arm / right_shoulder": 25
+    }
+  },
+  "hold5": {
+    "total": 799,
+    "added": 648,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_arm / left_elbow": 58,
+      "left_arm / spine_3": 75,
+      "left_arm / spine_2": 33,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "left_hand / left_hand": 6,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 59,
+      "right_arm / spine_3": 79,
+      "right_arm / spine_2": 29,
+      "right_arm / right_arm": 14,
+      "left_arm / left_arm": 12,
+      "left_arm / left_shoulder": 31,
+      "right_arm / right_shoulder": 27
+    }
+  },
+  "hold6": {
+    "total": 804,
+    "added": 653,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_arm / left_elbow": 62,
+      "left_arm / spine_3": 67,
+      "left_arm / spine_2": 35,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "left_hand / left_hand": 6,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 64,
+      "right_arm / spine_3": 78,
+      "right_arm / spine_2": 24,
+      "right_arm / right_arm": 18,
+      "left_arm / left_arm": 11,
+      "left_arm / left_shoulder": 34,
+      "right_arm / right_shoulder": 29
+    }
+  },
+  "hold7": {
+    "total": 812,
+    "added": 661,
+    "areas": {
+      "left_hand_index_1 / left_hand_thumb_2": 9,
+      "left_hand / left_hand_ring_1": 1,
+      "left_hand / left_hand_thumb_2": 49,
+      "left_hand / left_hand_thumb_1": 18,
+      "left_arm / left_elbow": 73,
+      "left_arm / spine_2": 32,
+      "left_arm / spine_3": 70,
+      "left_hand_index_1 / left_hand_thumb_3": 18,
+      "left_hand_thumb_1 / left_hand_thumb_1": 5,
+      "left_hand / left_hand": 6,
+      "right_hand_index_1 / right_hand_thumb_3": 35,
+      "right_hand / right_hand_thumb_2": 49,
+      "right_hand_index_1 / right_hand_thumb_2": 10,
+      "right_hand_thumb_1 / right_hand_thumb_1": 6,
+      "right_hand / right_hand_thumb_1": 23,
+      "right_hand_thumb_1 / right_hand_thumb_2": 1,
+      "right_hand_middle_1 / right_hand_ring_1": 1,
+      "right_arm / right_elbow": 69,
+      "right_arm / spine_3": 71,
+      "right_arm / spine_2": 25,
+      "right_arm / right_arm": 14,
+      "left_arm / left_arm": 14,
+      "left_arm / left_shoulder": 29,
+      "right_arm / right_shoulder": 33
+    }
+  },
+  "smile": {
+    "total": 36,
+    "added": 0,
+    "areas": {}
+  },
+  "anger": {
+    "total": 134,
+    "added": 41,
+    "areas": {
+      "head / head": 41
+    }
+  },
+  "sad": {
+    "total": 132,
+    "added": 62,
+    "areas": {
+      "head / head": 62
+    }
+  },
+  "surprise": {
+    "total": 36,
+    "added": 0,
+    "areas": {}
+  },
+  "blink": {
+    "total": 492,
+    "added": 308,
+    "areas": {
+      "head / head": 308
+    }
+  },
+  "height": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  },
+  "build": {
+    "total": 290,
+    "added": 143,
+    "areas": {
+      "left_arm / left_arm": 14,
+      "left_arm / left_shoulder": 23,
+      "left_arm / spine_3": 25,
+      "head / head": 13,
+      "right_arm / right_arm": 20,
+      "right_arm / right_shoulder": 28,
+      "right_arm / spine_3": 20
+    }
+  },
+  "face": {
+    "total": 190,
+    "added": 56,
+    "areas": {
+      "head / head": 56
+    }
+  },
+  "arm": {
+    "total": 151,
+    "added": 0,
+    "areas": {}
+  },
+  "leg": {
+    "total": 187,
+    "added": 0,
+    "areas": {}
+  }
+}

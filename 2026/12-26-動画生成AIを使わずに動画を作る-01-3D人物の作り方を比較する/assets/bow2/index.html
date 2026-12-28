@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>手、裾、帯の結び目を直す(#278)</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#222;--sub:#666;--line:#d5d0c6;--pick:#1f6f5c}
+@media(prefers-color-scheme:dark){:root{--bg:#191a1b;--card:#242628;--ink:#eee;--sub:#aaa;--line:#43474a;--pick:#6cc7ae}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans",sans-serif}
+h1{font-size:1.45rem;margin:0 0 8px}h2{font-size:1.2rem;margin:40px 0 8px}h3{font-size:1rem;margin:24px 0 8px}p{margin:4px 0;max-width:52em}a{color:var(--pick)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{font:inherit;padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--bg)}button:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.names{display:grid;grid-template-columns:1fr 1fr;max-width:860px;text-align:center;font-weight:600}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}img,video{width:100%;display:block}video{max-width:860px;border-radius:10px}figcaption{padding:6px 12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;background:var(--card)}th,td{border:1px solid var(--line);padding:6px 14px;text-align:right}th{text-align:left;font-weight:500}
+</style>
+<h1>手、裾、帯の結び目を直した</h1>
+<p>着物に残っていた3つの課題を直し、同じお辞儀で比べた。左が直す前、右が直した後。</p>
+<div class="row" id="tabs"><button data-v="angle" aria-pressed="true">斜め</button><button data-v="side" aria-pressed="false">横</button><button data-v="back" aria-pressed="false">後ろ</button><button id="slow" aria-pressed="false">半分の速さで見る</button></div>
+<div class="names"><span>直す前</span><span>直した後</span></div><video id="v" src="angle.webm" autoplay loop muted playsinline controls></video>
+<h2>直した所</h2><h3>手の位置　立ち姿</h3><div class="two"><figure><img src="img/old-stand.webp" alt="直す前"><figcaption>直す前</figcaption></figure><figure><img src="img/new-stand.webp" alt="直した後"><figcaption>直した後</figcaption></figure></div><h3>手の位置　お辞儀</h3><div class="two"><figure><img src="img/old-deep.webp" alt="直す前"><figcaption>直す前</figcaption></figure><figure><img src="img/new-deep.webp" alt="直した後"><figcaption>直した後</figcaption></figure></div><h3>帯の結び目</h3><div class="two"><figure><img src="img/old-knot.webp" alt="直す前"><figcaption>直す前</figcaption></figure><figure><img src="img/new-knot.webp" alt="直した後"><figcaption>直した後</figcaption></figure></div><h3>お辞儀のときの裾</h3><div class="two"><figure><img src="img/old-hem.webp" alt="直す前"><figcaption>直す前</figcaption></figure><figure><img src="img/new-hem.webp" alt="直した後"><figcaption>直した後</figcaption></figure></div>
+<h2>肩幅を5%増やした体</h2><p>同じ手順で作った。左が元の肩幅、右が5%増やした肩幅。</p>
+<div class="names"><span>元の肩幅</span><span>5%増やした肩幅</span></div><video src="wide.webm" autoplay loop muted playsinline controls></video>
+<h2>測った結果</h2><div class="scroll"><table><tr><th>見る点</th><td>直す前</td><td>直した後</td><td>直した後(肩幅5%増)</td></tr><tr><th>右手と着物のすき間</th><td>24.7〜49.1mm</td><td>0.0〜10.6mm</td><td>-1.8〜8.7mm</td></tr><tr><th>左手と右手のすき間</th><td>6.1〜16.0mm</td><td>2.2〜7.0mm</td><td>-1.1〜9.3mm</td></tr><tr><th>裾の最も低い所の高さ</th><td>-0.2cm</td><td>3.7cm</td><td>3.8cm</td></tr><tr><th>体が着物を突き抜けた点(5場面の合計)</th><td>0</td><td>0</td><td>0</td></tr></table></div>
+<p>すき間は、お辞儀の全140コマで、最も近い点を測った。負の値は食い込みを表す。</p>
+<p><a href="README.md">結果と限界</a> ／ <a href="PLAN.md">事前の計画</a></p>
+<script>
+const v=document.getElementById("v"),slow=document.getElementById("slow"),speed=()=>document.querySelectorAll("video").forEach(x=>x.playbackRate=slow.getAttribute("aria-pressed")==="true"?.5:1);
+slow.onclick=()=>{slow.setAttribute("aria-pressed",slow.getAttribute("aria-pressed")!=="true");speed()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const t=v.currentTime;document.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));v.src=b.dataset.v+".webm";v.onloadedmetadata=()=>{v.currentTime=t;speed();v.play()}});
+</script></html>

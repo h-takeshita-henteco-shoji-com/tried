@@ -1,0 +1,22 @@
+{
+ "prior": 0.01,
+ "numbers": 170,
+ "used_numbers": 162,
+ "rounds": 6,
+ "seconds": 1.4,
+ "first": {
+  "objective": 214.94859285897428,
+  "front_mark_px": 19.89,
+  "front_edge_px": 10.72,
+  "side_mark_px": 44.63,
+  "side_edge_px": 20.5
+ },
+ "last": {
+  "objective": 4.633297752061171,
+  "front_mark_px": 0.86,
+  "front_edge_px": 1.48,
+  "side_mark_px": 1.62,
+  "side_edge_px": 1.75
+ },
+ "at_limit": 0
+}

@@ -1,0 +1,43 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正面画から全身を作る｜第1回</title>
+<style>
+body{margin:3vw auto;max-width:1250px;padding:0 3vw;font:16px/1.6 system-ui;background:#f6f4ed;color:#173a3c}h1{font-size:clamp(22px,3vw,36px);margin:0}select,button{font:inherit;background:white;color:inherit;padding:8px;border:1px solid #94aaa7;border-radius:6px;margin:4px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}figure{margin:0;background:#bac2c1}figcaption{background:#183c40;color:white;padding:.6em;font-size:clamp(12px,1.3vw,18px)}img{display:block;width:100%}strong{float:right;color:#b5f0cb}nav{margin:1em 0}small{color:#486264}dialog{padding:0;border:0;background:#b9c0bf}dialog img{max-height:90vh;width:auto;max-width:90vw;object-fit:contain}button{cursor:pointer} @media(max-width:740px){main{grid-template-columns:repeat(2,1fr)}}
+figcaption{min-height:5em;line-height:1.45;font-size:14px}figcaption span{display:block;font-size:12px;color:#c6e6e4;margin-top:5px}figcaption b{display:block}figure{min-width:0}img{cursor:zoom-in}main.five{grid-template-columns:repeat(5,1fr)}@media(max-width:950px){main.five{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){figcaption{min-height:7em}select{max-width:96%}}
+</style>
+<header>人物制作の比較　／　全身</header><h1 id="heading">正面の輪郭をどこまで立体にできたか</h1>
+<nav><select aria-label="検証条件" id="wear"><option value="retest">今回 ｜ タイツ正面画で再検証</option><option value="suit">前回 ｜ タイツ表示のみ</option><option value="original">前回 ｜ 着衣で生成</option></select><select aria-label="見本" id="subject"><option value="role">架空の嫁</option><option value="scan">実在人物</option></select>
+<select aria-label="向き" id="angle"><option>正面</option><option>横</option><option>背面</option><option>斜め＋45°</option><option>斜め−45°</option></select>
+<select aria-label="比較" id="group"><option>修正後</option><option>初回</option><option>前回の3方式</option><option>G の修正前後</option><option>H の修正前後</option><option>I の修正前後</option><option>全方式を一覧</option></select></nav>
+<main></main><p id="detail">数字は見本と輪郭が重なる割合です。写実性は目で判断してください。画像を押すと拡大します。</p>
+<p id="notes" hidden>架空の嫁の修正版を使っています。見本と I は上着を外し、G は腰と太もも、H は胴を補いました。新しい見本からの再生成はしていません。</p><small>＋ は正面を見て1回修正した結果です。画面からはみ出した場合は採点を省きました。服や髪の作り込みは方式ごとに異なります。<br>実在人物の見本は Digital Reality Lab (2025) <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">HSRD-100</a> HSR0015-Body-023 を単色で描画しました（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。</small>
+<dialog onclick="this.close()"><img alt="拡大"></dialog>
+<script>
+const data=/*DATA*/,methods=/*METHODS*/;
+const [wear,subject,angle,group]=document.querySelectorAll('select'),main=document.querySelector('main'),pop=document.querySelector('dialog');
+const detail=document.querySelector('#detail'),heading=document.querySelector('#heading'),originalText=detail.textContent,originalHeading=heading.textContent;
+if(!data.suit){wear.value='original';wear.hidden=true}
+if(!data.retest){wear.options[0].disabled=true;wear.value=data.suit?'suit':'original'}
+const notes=document.querySelector('#notes'),oldNotes=notes.textContent;
+function show(){
+const test=wear.value==='retest';
+main.classList.toggle('five',test);
+
+const suit=wear.value==='suit';
+subject.hidden=group.hidden=document.querySelector('small').hidden=suit||test;
+notes.hidden=!(test||suit);
+notes.textContent=test?'T-F は画像を使わない対照です。見本には結い髪があり、生成した4体に髪はありません。髪も含む全高をそろえています。':oldNotes;
+heading.textContent=test?'同じ正面画から体形と姿勢を比べる':suit?'架空の嫁の体形を比べる':originalHeading;
+detail.textContent=test?'数字は見本と輪郭が重なる割合です。横や斜めに切り替えると、前傾や腕の位置を確認できます。画像を押すと拡大します。':suit?'肩から腰の線、腕の角度、脚の開きに注目してください。画像を押すと拡大します。':originalText;
+
+const v=angle.selectedIndex, keys=[['G+','H+','I+'],['G','H','I'],['C','D','E'],['G','G+'],['H','H+'],['I','I+'],['C','D','E','G+','H+','I+']][group.selectedIndex];
+main.replaceChildren();
+for(const k of (test?['見本','E','I','K','F']:suit?['見本','G','H','I']:['見本',...keys])){
+const [imgs,scores]=data[test?'retest':suit?'suit':subject.value][k],f=document.createElement('figure'),im=new Image();
+const ref=k==='見本', [title,description]=ref?['見本',v===0?'正面の入力画像と同じ向き':'比較だけに使用']:methods[k[0]];
+const id=ref?'':test?'T-'+k:suit?'表示変更 '+k:k[0]+(k.endsWith('+')?' 修正後':' 初回');
+im.src='data:image/png;base64,'+imgs[v];im.alt=id+' '+title;im.onclick=()=>{pop.firstElementChild.src=im.src;pop.firstElementChild.alt=im.alt;pop.showModal()};
+const score=suit||ref?'':scores[v]===null?'画面外':scores[v]+'%';
+f.innerHTML='<figcaption><strong>'+score+'</strong>'+(id||'参照')+'<b>'+title+'</b><span>'+description+'</span></figcaption>';f.append(im);main.append(f)
+}}
+document.onchange=show; show();
+</script></html>

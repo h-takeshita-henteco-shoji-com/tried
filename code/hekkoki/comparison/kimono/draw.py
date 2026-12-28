@@ -1,0 +1,431 @@
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+
+布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
+turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
+視線を動かせる原本(gaze/look.py)を使うときは、環境変数 FACE_NEW にその npz、FACE_OLD に体の動きを作ったときの npz を渡す。
+襦袢.npz の代わりに collar と書くと、着物の襟の端に沿って白い襟を張る。首を長く動かす場面では、襦袢の布が首に引きずられて崩れたため。
+環境変数 KNOT=1 で、帯の後ろに結び目(knot.py)を付ける。
+襦袢は襟の近くだけを使い、着物より外に出た点は着物の内側へ戻す。
+"""
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import knot
+import obi as sash
+import tone
+
+master, motion, work, cloth, under, out, mode = *[Path(p).resolve() for p in sys.argv[1:7]], sys.argv[7]
+STRIP = sys.argv[5] == "collar"
+out.mkdir(parents=True, exist_ok=True)
+seq, d, U = np.load(motion, mmap_mode="r"), np.load(cloth), None if STRIP else np.load(under)
+at = json.loads((work / "frames.json").read_text())
+X = d["x"]
+T = dict(np.load(work / "turn.npz")) if (work / "turn.npz").exists() else {}
+turned = lambda k, f: (T[k][f][:, :3], T[k][f][:, 3]) if k in T else (np.eye(3), np.zeros(3))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+s = bpy.context.scene
+with bpy.data.libraries.load(str(master)) as (a, b):
+    b.collections = ["Yome"]
+s.collection.children.link(b.collections[0])
+root, body = bpy.data.objects["Yome"], bpy.data.objects["before"]
+root.rotation_euler, root.location = (0, 0, 0), (0, 0, 0)
+for o in root.children:
+    if o.name.split(".")[0] in ("Tunic", "Sash"):
+        o.hide_render = True
+    if o.name.split(".")[0] == "Collar":
+        o.hide_render = True
+
+
+def cloth_material(name, colour, trim=None):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    t = m.node_tree
+    p = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Roughness"].default_value, p.inputs["Specular IOR Level"].default_value = 0.85, 0.15
+    p.inputs["Sheen Weight"].default_value = 0.05 if mode in ("talk", "score") else 0.25  # 寄りの画面では、輪郭が白く光りすぎる
+    noise, ramp = t.nodes.new("ShaderNodeTexNoise"), t.nodes.new("ShaderNodeMixRGB")
+    noise.inputs["Scale"].default_value = 350
+    at_ = t.nodes.new("ShaderNodeTexCoord")
+    t.links.new(at_.outputs["Generated"], noise.inputs["Vector"])
+    ramp.inputs["Color1"].default_value, ramp.inputs["Color2"].default_value = (*[c * 0.75 for c in colour], 1), (*[c * 1.25 for c in colour], 1)
+    t.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    t.links.new(ramp.outputs[0], p.inputs["Base Color"])
+    if trim:  # 端からの距離が襟の幅より小さい所を、襟の色にする
+        rim, edge, mix = t.nodes.new("ShaderNodeAttribute"), t.nodes.new("ShaderNodeMath"), t.nodes.new("ShaderNodeMixRGB")
+        rim.attribute_name = "rim"
+        edge.operation, edge.inputs[1].default_value = "LESS_THAN", trim
+        t.links.new(rim.outputs["Fac"], edge.inputs[0])
+        mix.blend_type, mix.inputs["Color2"].default_value = "MULTIPLY", (0.62, 0.64, 0.70, 1)
+        t.links.new(edge.outputs[0], mix.inputs["Fac"])
+        t.links.new(ramp.outputs[0], mix.inputs["Color1"])
+        t.links.new(mix.outputs[0], p.inputs["Base Color"])
+    return m
+
+
+names = [m.name.split(".")[0] for m in body.data.materials]
+tone.match(body, [i for i, n in enumerate(names) if n in ("Clay", "Indigo", "Hair", "Sash", "Pants", "Jade")])  # 体に塗っていた仮の服と靴も、肌に戻す
+keys = body.data.shape_keys.key_blocks
+basis = np.empty(len(keys[0].data) * 3, "f4")
+keys[0].data.foreach_get("co", basis)
+LIVE = "blink" in root.keys()  # 視線を動かせる原本か
+patch = np.load(os.environ["FACE_NEW"])["v"] - np.load(os.environ["FACE_OLD"])["v"] if "FACE_NEW" in os.environ else np.zeros((1, 3))
+rest_v = basis.reshape(-1, 3).copy()
+eyeball = np.array([bool({g_.group for g_ in v.groups} & {body.vertex_groups[n].index for n in ("eyeball.L", "eyeball.R")}) for v in body.data.vertices]) if LIVE else np.zeros(len(rest_v), bool)
+pose = body.shape_key_add(name="pose", from_mix=False)
+pose.value = 1
+co = np.empty(len(basis), "f4")
+keys["blink"].data.foreach_get("co", co)
+shut = co.reshape(-1, 3) - rest_v
+fallen = 0.0
+if LIVE:
+    keys["lookdown"].data.foreach_get("co", co)
+    fallen = co.reshape(-1, 3) - rest_v
+faces = {}  # 表情の形(元の向きでの移動量)
+if LIVE and "smile" in root.keys():
+    for n in ("brow_up", "brow_worry", "brow_down", "smile", "squint", "press", "A", "I", "U", "E", "O"):
+        keys[n].data.foreach_get("co", co)
+        faces[n] = co.reshape(-1, 3) - rest_v
+skull = bpy.data.objects.new("HeadTurn", None)  # 髪・眉・まつげ・瞳を、頭の動きに付ける
+s.collection.objects.link(skull)
+skull.parent = root
+for o in list(root.children):
+    if o not in (body, skull) and o.name.split(".")[0] not in ("Tunic", "Sash", "Collar"):
+        o.parent = skull
+m = bpy.data.meshes.new("Kimono")
+m.from_pydata(X[0].tolist(), [], [[int(i) for i in f if i >= 0] for f in d["faces"]])
+m.polygons.foreach_set("use_smooth", np.ones(len(m.polygons), bool))
+P = json.loads(str(d["setting"]))
+m.materials.append(cloth_material("Cotton", (0.035, 0.060, 0.115), P["collar"]))
+rx, rt = d["rest"][:, 0], -d["rest"][:, 2]
+edge = P["neck"] - (P["neck"] + P["over"]) * np.minimum(rt / P["slope"], 1)
+lean = np.where(rt < P["slope"], P["slope"] / np.hypot(P["slope"], P["neck"] + P["over"]), 1.0)
+rim = np.where(d["rest"][:, 1] > 0, np.hypot(np.maximum(abs(rx) - P["neck"], 0), rt), (np.where(d["outer"], 1, -1) * rx - edge) * lean)
+rim[np.isin(d["tag"], ["sleeve"])] = 1
+m.attributes.new("rim", "FLOAT", "POINT").data.foreach_set("value", rim.astype("f4"))
+kimono = bpy.data.objects.new("Kimono", m)
+s.collection.objects.link(kimono)
+even = kimono.modifiers.new("Even", "SMOOTH")
+even.factor, even.iterations = 0.5, 4
+fine = kimono.modifiers.new("Fine", "SUBSURF")
+fine.levels = fine.render_levels = 1
+thick = kimono.modifiers.new("Thick", "SOLIDIFY")
+thick.thickness, thick.offset = 0.0012, 0
+# 帯: 締めた着物の外周に張る。コマごとに張り直す
+free = d["tag"] != "sleeve"
+
+
+def ring(f):
+    R, t = turned("belt", f)  # 腰がまっすぐ立った向きに直してから張り、元の向きへ戻す
+    return sash.band((X[f][free].astype(float) - t) @ R) @ R.T + t
+
+
+R0 = ring(0)
+rows, turns = R0.shape[:2]
+f = [(k * turns + j, k * turns + (j + 1) % turns, (k + 1) * turns + (j + 1) % turns, (k + 1) * turns + j) for k in range(rows - 1) for j in range(turns)]
+o = bpy.data.meshes.new("Obi")
+o.from_pydata(R0.reshape(-1, 3).tolist(), [], f)
+o.polygons.foreach_set("use_smooth", np.ones(len(f), bool))
+o.materials.append(cloth_material("ObiCloth", (0.23, 0.055, 0.035)))
+obi = bpy.data.objects.new("Obi", o)
+s.collection.objects.link(obi)
+w = obi.modifiers.new("Thick", "SOLIDIFY")
+w.thickness, w.offset = 0.0035, 1
+w = obi.modifiers.new("Edge", "BEVEL")
+w.width, w.segments, w.limit_method, w.angle_limit = 0.0014, 3, "ANGLE", 1.0
+
+
+def knot_at(f):
+    R, t = turned("belt", f)
+    c = (X[f][free].astype(float) - t) @ R
+    return knot.place(sash.band(c), c)
+
+
+KNOT = []  # 結び目。帯の後ろに、腰と一緒に動くように付ける
+if os.environ.get("KNOT"):
+    for n_, (p_, f_) in enumerate(knot_at(0)):
+        k_ = bpy.data.meshes.new("Knot")
+        k_.from_pydata(p_.tolist(), [], f_)
+        k_.polygons.foreach_set("use_smooth", np.ones(len(f_), bool))
+        k_.materials.append(o.materials[0])
+        q_ = bpy.data.objects.new(f"Knot{n_}", k_)
+        s.collection.objects.link(q_)
+        w = q_.modifiers.new("Thick", "SOLIDIFY")
+        w.thickness, w.offset = 0.0035, 0
+        w = q_.modifiers.new("Edge", "BEVEL")
+        w.width, w.segments, w.limit_method, w.angle_limit = 0.0012, 3, "ANGLE", 1.0
+        KNOT.append(q_)
+# 襦袢: 襟元だけを使う
+if STRIP:
+    side_ = np.where(d["rest"][:, 1] > 0, 0, np.where(d["outer"], 1, -1))
+    path = []  # 着物の襟の端の点。着る人の右の前 → 首の後ろ → 左の前
+    for want in (-1, 0, 1):
+        k_ = np.flatnonzero((rim < 1e-4) & (d["tag"] != "sleeve") & (side_ == want) & (rt < 0.25) & ((rt < 1e-4) if want == 0 else (rt > 1e-4)) & ((abs(rx) <= P["neck"] + 1e-6) if want == 0 else True))
+        path += list(k_[np.argsort(rx[k_] if want == 0 else rt[k_] * want)])
+    path = np.array(path)
+    inner_ = []
+    for i in path:  # 端から2cm内側の点
+        want = side_[i]
+        goal_ = np.array([rx[i], 0.02]) if want == 0 else np.array([rx[i] + want * 0.0188, rt[i] + 0.0067])
+        k_ = np.flatnonzero((d["tag"] != "sleeve") & ((side_ == want) | (rt < 1e-4)) & (rim > 0.012) & (rim < 0.034))
+        inner_.append(k_[np.hypot(rx[k_] - goal_[0], rt[k_] - goal_[1]).argmin()])
+    inner_ = np.array(inner_)
+    REACH = np.array([-0.030, -0.018, -0.008, 0.0, 0.004, 0.008, 0.0115])
+    used, wide_ = np.arange(len(path) * len(REACH)), len(REACH)
+
+    def strip(f):
+        x = X[f].astype(float)
+        e, way = x[path], x[path] - x[inner_]
+        way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
+        for _ in range(6):  # 襟に沿ってならす
+            e[1:-1] = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
+            way[1:-1] = (way[:-2] + 2 * way[1:-1] + way[2:]) / 4
+        way /= np.linalg.norm(way, axis=1, keepdims=True)
+        p = e[:, None] + way[:, None] * REACH[None, :, None]
+        skin_ = BVHTree.FromPolygons([tuple(q) for q in np.array(seq[f], float)], torso_faces)
+        for q in p.reshape(-1, 3):
+            near, normal, _, far = skin_.find_nearest(Vector(q), 0.05)
+            if near is not None:  # 着物の裏へ2.5mm下げ、肌からは1.8mm以上離す
+                high = max((Vector(q) - near).dot(normal) - 0.0025, 0.0018)
+                q[:] = np.array(near + normal * high) + (q - np.array(near) - np.array(normal) * (Vector(q) - near).dot(normal))
+        return p.reshape(-1, 3)
+
+    chest_ = (rest_v[:, 2] > 1.02) & (rest_v[:, 2] < 1.40) & (abs(rest_v[:, 0]) < 0.17)
+    torso_faces = [tuple(q.vertices) for q in body.data.polygons if all(chest_[i] for i in q.vertices)]
+    n_ = len(path)
+    j = bpy.data.meshes.new("Juban")
+    j.from_pydata(strip(0).tolist(), [], [(i * wide_ + a_, (i + 1) * wide_ + a_, (i + 1) * wide_ + a_ + 1, i * wide_ + a_ + 1) for i in range(n_ - 1) for a_ in range(wide_ - 1)])
+    j.polygons.foreach_set("use_smooth", np.ones(len(j.polygons), bool))
+    j.materials.append(cloth_material("JubanCloth", (0.80, 0.78, 0.74)))
+else:
+    ur, uf = U["rest"], [[int(i) for i in f if i >= 0] for f in U["faces"]]
+    V = json.loads(str(U["setting"]))
+    ux, ut = ur[:, 0], -ur[:, 2]
+    line = V["neck"] - (V["neck"] + V["over"]) * np.minimum(ut / V["slope"], 1)
+    into = np.where(ur[:, 1] > 0, np.hypot(np.maximum(abs(ux) - V["neck"], 0), ut), (np.where(U["outer"], 1, -1) * ux - line) * 0.94)
+    shown = (U["tag"] != "sleeve") & (into < np.where(ur[:, 1] > 0, 0.045, 0.085)) & (ut < 0.32)
+    uf = [f for f in uf if shown[f].all()]
+    used = np.unique([i for f in uf for i in f])
+    place = np.full(len(ur), -1)
+    place[used] = np.arange(len(used))
+    j = bpy.data.meshes.new("Juban")
+    j.from_pydata(U["x"][0][used].tolist(), [], [[int(place[i]) for i in f] for f in uf])
+    j.polygons.foreach_set("use_smooth", np.ones(len(uf), bool))
+    j.materials.append(cloth_material("JubanCloth", (0.80, 0.78, 0.74)))
+juban = bpy.data.objects.new("Juban", j)
+s.collection.objects.link(juban)
+w = juban.modifiers.new("Even", "SMOOTH")
+w.factor, w.iterations = 0.5, 3
+w = juban.modifiers.new("Fine", "SUBSURF")
+w.levels = w.render_levels = 1
+if STRIP:  # 首の皮膚が襟を突き抜けないよう、最後に肌の1.5mm外へ押し出す
+    w = juban.modifiers.new("Clear", "SHRINKWRAP")
+    w.target, w.wrap_method, w.wrap_mode, w.offset = body, "NEAREST_SURFACEPOINT", "OUTSIDE", 0.0015
+kf = [[int(i) for i in f if i >= 0] for f in d["faces"]]
+
+
+def tucked(f):
+    """襦袢の点が着物の外に出ていたら、着物の2.5mm内側へ戻す"""
+    R, t = turned("chest", f)
+    p, axis = ((strip(f) if STRIP else U["x"][f][used].astype(float)) - t) @ R, np.array([0.0, -0.02])
+    tree = BVHTree.FromPolygons([tuple(q) for q in (X[f].astype(float) - t) @ R], kf)
+    moved = 0
+    for i, q in enumerate(p):
+        way = np.array([q[0] - axis[0], q[1] - axis[1], 0.04])
+        way /= np.linalg.norm(way)
+        start = Vector(q - way * 0.03)
+        near = tree.ray_cast(start, Vector(way), 0.09)
+        if near[3] is not None and near[3] < 0.0325:
+            p[i] = np.array(near[0]) - way * 0.0025
+            moved += 1
+    return p @ R.T + t, moved
+
+
+s.render.engine, s.cycles.use_denoising = "CYCLES", True
+s.view_settings.view_transform = "AgX"
+s.cycles_curves.shape = "RIBBONS"
+s.cycles.transparent_max_bounces = 24
+s.world = bpy.data.worlds.new("Room")
+s.world.color = (0.60, 0.63, 0.67)
+for pos, power, size in (((-1.6, -2.6, 2.6), 95, 1.6), ((1.9, -1.6, 1.6), 30, 1.6), ((0.8, 2.0, 2.4), 60, 1.6)):
+    bpy.ops.object.light_add(type="AREA", location=pos)
+    lamp = bpy.context.object
+    lamp.data.energy, lamp.data.size = power, size
+    lamp.rotation_euler = (Vector((0, 0, 1.0)) - lamp.location).to_track_quat("-Z", "Y").to_euler()
+bpy.ops.object.camera_add()
+cam = s.camera = bpy.context.object
+whole = bpy.data.objects.new("Whole", None)
+s.collection.objects.link(whole)
+for o in (root, kimono, obi, juban, *KNOT):
+    o.parent = whole
+
+
+def show(f, blink=0.0, target=None, face=None):
+    R, t = turned("head", f)
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = R, t
+    skull.matrix_basis = Matrix(M.tolist())
+    if LIVE:
+        root["blink"] = blink
+        for k_, x_ in (face or {}).items():
+            root[k_] = float(x_)
+        if target is not None:  # 見る点。人物の座標(m)で渡す
+            bpy.data.objects["LookAt"].location = (np.array(target) - t) @ R
+        root.update_tag()
+        bpy.context.view_layer.update()
+        close, fall = keys["blink"].value, keys["lookdown"].value
+    else:
+        keys["blink"].value = close = blink
+        fall = 0.0
+    now = np.array(seq[f]) + patch @ R.T if LIVE else np.array(seq[f])
+    now = now + close * (shut @ R.T - shut) + (fall * (fallen @ R.T - fallen) if LIVE else 0)  # まぶたの向きも頭に合わせる
+    mood = sum((float(x_) * faces[k_] for k_, x_ in (face or {}).items() if k_ in faces and x_), np.zeros((1, 3)))
+    now = now + mood @ R.T - mood  # 表情の向きも頭に合わせる
+    now[eyeball] = rest_v[eyeball]  # 眼球は、軸に付けた変形が動かす
+    pose.data.foreach_set("co", now.astype("f4").ravel())
+    m.vertices.foreach_set("co", X[f].astype("f4").ravel())
+    m.update()
+    obi.data.vertices.foreach_set("co", ring(f).astype("f4").ravel())
+    obi.data.update()
+    for k_, (p_, _) in zip(KNOT, knot_at(f) if KNOT else []):
+        k_.data.vertices.foreach_set("co", (p_ @ turned("belt", f)[0].T + turned("belt", f)[1]).astype("f4").ravel())
+        k_.data.update()
+    j_, moved = tucked(f)
+    juban.data.vertices.foreach_set("co", j_.astype("f4").ravel())
+    juban.data.update()
+    body.data.update()
+    bpy.context.view_layer.update()
+
+
+def shoot(name, yaw, at_, frm, wide, w, h, samples):
+    whole.rotation_euler.z = np.deg2rad(yaw)
+    cam.location = frm
+    cam.rotation_euler = (Vector(at_) - Vector(frm)).to_track_quat("-Z", "Y").to_euler()
+    cam.data.type, cam.data.ortho_scale = "ORTHO", wide
+    s.render.resolution_x, s.render.resolution_y, s.cycles.samples = w, h, samples
+    s.render.filepath = str(out / (name + ".png"))
+    begin = time.time()
+    bpy.ops.render.render(write_still=True)
+    print("SHOT", name, round(time.time() - begin, 3), flush=True)
+
+
+FULL = ((0, 0, 0.77), (0, -5, 0.77), 1.66)
+if os.environ.get("GPU"):
+    q_ = bpy.context.preferences.addons["cycles"].preferences
+    q_.compute_device_type = "METAL"
+    q_.get_devices()
+    for d_ in q_.devices:
+        d_.use = d_.type == "METAL"
+    s.cycles.device = "GPU"
+    s.cycles.denoising_use_gpu = os.environ.get("LOOK_ENGINE") != "C1"  # ノイズを消す処理もGPUで行う。CPUのままだと約2.7倍遅い
+s.render.use_persistent_data = True
+if mode == "score":  # 採点に使う画像。立ち姿・お辞儀・顔の3方向と、一周
+    s.world.color = (0.46, 0.42, 0.37)
+    f = at["down"] - 1
+    calm = {"blush": 0.4}
+
+    def ahead(yaw_=0.0):  # まっすぐ前を見る
+        return (lids_mid + np.array([np.sin(np.radians(yaw_)), -np.cos(np.radians(yaw_)), 0.0]) * 1.6)
+
+    lids_mid = np.array([0.0, -0.089, 1.418])
+    if sys.argv[8] == "still":
+        if "ONLY" in os.environ:
+            shoot_ = shoot
+            shoot = lambda name, *a_: shoot_(name, *a_) if name in os.environ["ONLY"].split(",") else None
+        for tag, g_ in (("stand", f), ("deep", at["hold"] + 8)):
+            show(g_, 0.0 if tag == "stand" else 0.45, ahead() if tag == "stand" else None, calm)
+            for v_, yaw_ in (("front", 0), ("angle", -35), ("side", -90), ("back", 180)):
+                shoot(f"{tag}-{v_}", yaw_, *FULL, 1000, 1150, 96)
+        for tag, face_, blink_ in (("face", calm, 0.0), ("shut", calm, 1.0), ("smile", {**calm, "smile": 0.9, "squint": 0.7}, 0.0)):
+            for v_, yaw_ in (("front", 0), ("angle", -40), ("side", -90)):
+                show(f, blink_, ahead(-yaw_ * 0.0), face_)
+                shoot(f"{tag}-{v_}", yaw_, (0.0, -0.045, 1.405), (0.0, -2.4, 1.415), 0.40, 1000, 1000, 96)
+    else:
+        show(f, 0.0, ahead(), calm)
+        for n in range(96):
+            shoot(f"body{n:03d}", n * 3.75, *FULL, 640, 744, 32)
+        for n in range(96):
+            shoot(f"head{n:03d}", n * 3.75, (0.0, -0.02, 1.405), (0.0, -2.4, 1.415), 0.40, 640, 640, 32)
+elif mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばたき、表情を動かす
+    K = np.load(work / "tracks.npz")
+    size, at_, frm, wide = {"bust": ((1280, 720), (-0.005, -0.03, 1.358), (-0.005, -2.4, 1.388), 0.78), "face": ((720, 720), (-0.02, -0.06, 1.405), (-0.02, -2.4, 1.43), 0.36)}[sys.argv[8]]
+    s.world.color = (0.46, 0.42, 0.37)
+    picks = range(at["talk"], at["total"], int(os.environ.get("STEP", 1)))
+    if "PART" in os.environ:  # 手分けして描くとき。「何番目/いくつ」
+        i_, m_ = (int(x) for x in os.environ["PART"].split("/"))
+        picks = list(picks)[i_::m_]
+    if "FRAMES" in os.environ:  # 比べるときに、決めたコマだけを描く。「始め-終わり」か「1,2,3」
+        q_ = os.environ["FRAMES"]
+        picks = [at["talk"] + int(x) for x in (range(*map(int, q_.split("-"))) if "-" in q_ else q_.split(","))]
+    if os.environ.get("LOOK_ENGINE"):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "render"))
+        import engine
+
+        engine.use(s, os.environ["LOOK_ENGINE"])
+    if "SIZE" in os.environ:
+        size = tuple(int(x) for x in os.environ["SIZE"].split("x"))
+    if os.environ.get("TWIN"):  # 2人が映るときの重さを測るため、形と布を複製した人物を隣に置く(動かない)
+        show(picks[0], 0.0, K["target"][picks[0]])
+        deps = bpy.context.evaluated_depsgraph_get()
+        for o_ in [x for x in s.objects if x.type in ("MESH", "CURVES") and not x.hide_render]:
+            c_ = bpy.data.objects.new(o_.name + ".twin", bpy.data.meshes.new_from_object(o_.evaluated_get(deps)) if o_.type == "MESH" else o_.data.copy())
+            s.collection.objects.link(c_)
+            c_.matrix_world = Matrix.Translation((-0.42, 0.10, 0)) @ o_.matrix_world
+    for f in picks:
+        begin_ = time.time()
+        show(f, float(K["blink"][f]), K["target"][f], {k_[5:]: K[k_][f] for k_ in K.files if k_.startswith("face_")})
+        print("POSE", f, round(time.time() - begin_, 3), flush=True)
+        shoot(f"{sys.argv[8]}{f - at['talk']:03d}", 6, at_, frm, wide, *size, s.get("samples", 28))
+elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸ばし、相手に目を戻す
+    clay, wood = cloth_material("BowlClay", (0.20, 0.085, 0.045)), cloth_material("Board", (0.36, 0.25, 0.16))
+    ring_ = [(0.030, 1.020), (0.052, 1.036), (0.062, 1.060), (0.065, 1.080), (0.062, 1.080), (0.058, 1.060), (0.048, 1.040), (0.0, 1.032)]
+    q = np.arange(64) / 64 * 2 * np.pi
+    bm = bpy.data.meshes.new("Bowl")
+    bm.from_pydata([(0.44 + a_ * np.cos(b_), -0.47 + a_ * np.sin(b_), z) for a_, z in ring_ for b_ in q], [], [(i * 64 + j, i * 64 + (j + 1) % 64, (i + 1) * 64 + (j + 1) % 64, (i + 1) * 64 + j) for i in range(7) for j in range(64)])
+    bm.polygons.foreach_set("use_smooth", np.ones(len(bm.polygons), bool))
+    bm.materials.append(clay)
+    bowl = bpy.data.objects.new("Bowl", bm)
+    s.collection.objects.link(bowl)
+    bowl.parent = whole
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0.44, -0.53, 1.005), scale=(0.26, 0.19, 0.03))
+    bpy.context.object.data.materials.append(wood)
+    bpy.context.object.parent = whole
+    L = np.load(work / "look.npz")  # コマごとの見る点とまばたき
+    SHOT = {"wide": ((0.17, 0, 1.23), (0.17, -2.4, 1.31), 0.90), "face": ((0.0, -0.02, 1.405), (0.0, -2.4, 1.43), 0.34)}[sys.argv[8]]
+    for n, f in enumerate(range(at["settle"], at["total"], int(os.environ.get("STEP", 1)))):
+        show(f, float(L["blink"][f]), L["target"][f])
+        shoot(f"{sys.argv[8]}{n:03d}", 8, *SHOT, 800, 800, 32)
+elif "down" in at:  # お辞儀
+    YAW = {"front": 0, "angle": -35, "side": -90, "back": 150}
+    top = at["hold"]
+    if mode == "still":
+        for name, f in (("stand", at["down"] - 1), ("half", (at["down"] + top) // 2), ("deep", top + 8), ("back", at["total"] - 1)):
+            show(f)
+            for view, yaw in YAW.items():
+                shoot(f"{name}-{view}", yaw, *FULL, 860, 1000, 64)
+            if name in ("stand", "deep"):
+                shoot(f"{name}-close", -50, (0, 0, 1.08), (0, -2.4, 1.16), 0.92, 1000, 1000, 96)
+    else:
+        view = sys.argv[8]
+        for n, f in enumerate(range(at["down"] - 14, at["total"])):
+            show(f, float(np.interp(f, [at["down"], at["down"] + 14, at["up"] + 8, at["up"] + 26], [0, 0.45, 0.45, 0])))  # 伏し目にする
+            shoot(f"{view}{n:03d}", YAW[view], *FULL, 640, 744, 20)
+elif mode == "still":
+    for name, f in (("rest", at["reach"] - 1), ("reach", at["back"] - 1)):
+        show(f)
+        for view, yaw in (("front", 0), ("side", -90), ("back", 180), ("angle", -35)):
+            shoot(f"{name}-{view}", yaw, *FULL, 760, 1080, 64)
+        shoot(f"{name}-bust", -20, (0, 0, 1.20), (0, -2.4, 1.24), 0.72, 1000, 1000, 96)
+else:
+    for n, f in enumerate(range(at["lower"] - 6, at["total"], 2)):
+        show(f, float(np.interp(f, [84, 87, 88, 93, 160, 163, 164, 169], [0, 1, 1, 0, 0, 1, 1, 0])))
+        shoot(f"m{n:03d}", -30, (0, 0, 0.80), (0, -5, 0.95), 1.66, 560, 760, 20)

@@ -1,0 +1,50 @@
+{
+ "file_mb": 35.6,
+ "load_seconds": 0.08,
+ "missing_images": [],
+ "linked_parts": [
+  "Brows",
+  "Cornea.002",
+  "Cornea.003",
+  "Lashes",
+  "LidLine",
+  "TearLine"
+ ],
+ "open": {
+  "before": 0.0,
+  "Brows": 0.0,
+  "Cornea.002": 0.0,
+  "Cornea.003": 0.0,
+  "Lashes": 0.0,
+  "LidLine": 0.0,
+  "TearLine": 0.0
+ },
+ "half": {
+  "before": 3.81,
+  "Brows": 0.76,
+  "Cornea.002": 0.56,
+  "Cornea.003": 0.56,
+  "Lashes": 5.38,
+  "LidLine": 3.8,
+  "TearLine": 1.59
+ },
+ "shut": {
+  "before": 7.61,
+  "Brows": 1.52,
+  "Cornea.002": 0.9,
+  "Cornea.003": 0.9,
+  "Lashes": 10.46,
+  "LidLine": 7.61,
+  "TearLine": 3.19
+ },
+ "mouth": {
+  "before": 7.87,
+  "Brows": 0.0,
+  "Cornea.002": 0.0,
+  "Cornea.003": 0.0,
+  "Lashes": 0.0,
+  "LidLine": 0.0,
+  "TearLine": 0.0
+ },
+ "back_to_rest_mm": 0.0
+}
