@@ -121,11 +121,21 @@ def load(path):
 
 
 def load_sound(rel):
-    """assets の音のファイルを、声と同じ形(SR、モノラル)にして読む。"""
+    """assets の音のファイルを、声と同じ形(SR、モノラル)にして読む。
+
+    "ファイル名#始めの秒-終わりの秒" と書くと、その区間だけを読む(#211)。長い音を分けて、字幕の名前を替えるため。
+    """
+    rel, _, part = rel.partition("#")
     src = f"{A}/{rel}"
     dst = f"{WORK}/snd-{os.path.basename(rel)}"
     run(["-i", src, "-ac", "1", "-ar", str(SR), dst])
-    return load(dst)
+    x = load(dst)
+    if part:
+        a, b = (float(v) for v in part.split("-"))
+        x = x[int(a * SR):int(b * SR)].copy()
+        n = min(len(x), int(0.05 * SR))
+        x[-n:] *= np.linspace(1, 0, n)  # 切った所で、雑音が出ないようにする
+    return x
 
 
 # ---- 1. 台詞を並べる ----
