@@ -6,8 +6,8 @@ parent: 275
 ai: Codex、Claude Code
 minutes:
 result: 7つの方法を比べ、GNM Bodyを採用した。
-status: 未公開
-url:
+status: 公開済
+url: https://note.com/tried_hs/n/n22d0e929df01
 qiita_url:
 ---
 

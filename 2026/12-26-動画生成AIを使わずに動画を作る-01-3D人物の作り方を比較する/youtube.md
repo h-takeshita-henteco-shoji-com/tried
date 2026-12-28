@@ -33,7 +33,7 @@
 人物の顔の見本は、画像生成AIで作った架空の人物です。肌の色も、この絵から作りました。
 プログラムは、CodexとClaude Codeに書いてもらいました。へんロボの声は、AIの音声合成(Irodori-TTS)です。
 
-記事(note): (公開後に入れる)
+記事(note): https://note.com/tried_hs/n/n22d0e929df01
 前回の歴史ドラマ「値切らなくていい店」: https://youtu.be/kJqzbpC7Qts
 コードと記録: https://github.com/h-takeshita-henteco-shoji-com/tried/tree/main/code/hekkoki/comparison
 
