@@ -21,6 +21,7 @@ C, A = Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser()
 FONT = Path("~/Library/Fonts/NotoSansJP-Variable.ttf").expanduser()
 BG, INK, SUB, LINE, HIT = "#f7f5f0", "#22303a", "#5c6870", "#cfd3d1", "#b4472f"
 W = 1280
+WHO = {"さよ": "さよ", "きぬ": "姑のきぬ"}  # 字幕に出す名前
 REF_EYES = (194, 300, 449, 388)
 SHUT = 18
 
@@ -146,6 +147,31 @@ def parts():
             im.paste(g.crop((a, b, a + w, b + h)), (x, 92))
             text(d, (x + w / 2, 552), t, 29, 700)
     save(im, "note-parts")
+
+
+VIEWS = ("正面", "斜め", "横")
+
+
+def pairs(w, h):
+    """見本の絵と、できたさよ。それぞれ正面、斜め、横を w×h で返す"""
+    ref = Image.open(A / "403/angles-v1.png").convert("RGB")
+    refs = [ref.crop((x, 0, x + 612, 851)).resize((w, h), Image.LANCZOS) for x in (2, 619, 1235)]
+    heads = [load(C / f"score/base/head{i:03d}.png", size=(w, h)) for i in (0, 12, 24)]
+    return refs, heads
+
+
+def base():
+    """見本の絵と、できたさよ"""
+    im, d = page(1010)
+    for r, (cells, n, s, c) in enumerate(zip(pairs(330, 440), ("見本の絵", "できたさよ"), ("画像生成AIで作成", "GNM Bodyで作成"), (INK, HIT))):
+        y = 20 + r * 480
+        text(d, (124, y + 200), n, 32, 700, c)
+        text(d, (124, y + 250), s, 22, 400, SUB)
+        for i, f in enumerate(cells):
+            im.paste(f, (246 + i * 340, y))
+    for i, v in enumerate(VIEWS):
+        text(d, (246 + i * 340 + 165, 972), v, 26, 500, SUB)
+    save(im, "note-base")
 
 
 def seven():
@@ -294,7 +320,7 @@ def talk():
         d = ImageDraw.Draw(f)
         for a, b, who, s in lines:
             if a <= i / 24 < b:
-                s = f"{who}「{s}」" if who else s
+                s = f"{WHO[who]}「{s}」" if who else s
                 d.text((360, 376), s, font=font(23, 600), fill="white", stroke_width=3, stroke_fill="#2a2a2a", anchor="mm")
         out.append(f)
     gif("note-talk", out, 8)
@@ -319,7 +345,7 @@ def blink():
     gif("note-blink", out, 12)
 
 
-FIGS = dict(series=series, steps=steps, parts=parts, seven=seven, side=side, face=face, heads=heads, shoulder=shoulder, turn=turn, obi=obi, eyes=eyes, talk=talk, blink=blink)
+FIGS = dict(series=series, steps=steps, base=base, parts=parts, seven=seven, side=side, face=face, heads=heads, shoulder=shoulder, turn=turn, obi=obi, eyes=eyes, talk=talk, blink=blink)
 if __name__ == "__main__":
     for n in sys.argv[3:] or FIGS:
         FIGS[n]()
