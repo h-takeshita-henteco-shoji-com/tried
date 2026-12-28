@@ -4,7 +4,7 @@ title: 3D人物の作り方を比較する
 issue: 276
 parent: 275
 ai: Codex、Claude Code
-minutes:
+minutes: 60
 result: 7つの方法を比べ、GNM Bodyを採用した。
 status: 公開済
 url: https://note.com/tried_hs/n/n22d0e929df01
