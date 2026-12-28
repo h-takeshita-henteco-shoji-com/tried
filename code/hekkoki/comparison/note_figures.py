@@ -90,7 +90,7 @@ def steps():
     groups = [
         ("条件1　見本の人物に似せられるか", [
             ("1", "7つの方法で作る", "数値で作る3つを残した"),
-            ("2", "体の形を合わせる", "横も測ると、斜めの重なりが70%から88%に増えた"),
+            ("2", "体の形を合わせる", "43項目を直すと、斜めの重なりが70%から88%に増えた"),
             ("3", "顔の形を合わせる", "GNMとMPFBは同程度。MHRを外した"),
             ("4", "見本の絵を肌に貼る", "見本に近く見えたGNMを本命にした"),
         ]),
@@ -320,5 +320,6 @@ def blink():
 
 
 FIGS = dict(series=series, steps=steps, parts=parts, seven=seven, side=side, face=face, heads=heads, shoulder=shoulder, turn=turn, obi=obi, eyes=eyes, talk=talk, blink=blink)
-for n in sys.argv[3:] or FIGS:
-    FIGS[n]()
+if __name__ == "__main__":
+    for n in sys.argv[3:] or FIGS:
+        FIGS[n]()
