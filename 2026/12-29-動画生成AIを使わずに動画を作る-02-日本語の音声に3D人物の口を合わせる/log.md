@@ -6,8 +6,8 @@ parent: 275
 ai: Claude Code、Qwen3-TTS、Irodori-TTS
 minutes:
 result: 音の時刻に合わせて口の形を切り替える方法を採用した。
-status: 未公開
-url:
+status: 公開済
+url: https://note.com/tried_hs/n/n3618a892729c
 qiita_url:
 ---
 
