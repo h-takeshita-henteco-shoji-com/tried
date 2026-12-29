@@ -6,8 +6,8 @@ parent: 275
 ai: Claude Code、Codex(見本の絵)
 minutes: 60
 result: 顔の形で別の人に、肌の色としわで年上に見えた。しわは見本の絵の濃淡ごと写すと自然に見えた。髪と服を隠した6枚で、2人をすべて見分けた。
-status: 未公開
-url:
+status: 公開済
+url: https://note.com/tried_hs/n/ne67a89794cb8
 qiita_url:
 ---
 
