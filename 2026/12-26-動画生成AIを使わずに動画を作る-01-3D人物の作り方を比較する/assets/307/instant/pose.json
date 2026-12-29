@@ -1,0 +1,142 @@
+{
+  "scan": [
+    {
+      "name": "首を前に傾ける",
+      "indices": [
+        26,
+        29
+      ],
+      "target": [
+        0.35,
+        0.25
+      ],
+      "max_displacement_mm": 146.007,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右肘を曲げる",
+      "indices": [
+        36
+      ],
+      "target": [
+        1.6
+      ],
+      "max_displacement_mm": 706.84,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右膝を曲げる",
+      "indices": [
+        53
+      ],
+      "target": [
+        1.6
+      ],
+      "max_displacement_mm": 579.149,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右手の4本の指を曲げる",
+      "indices": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "target": [
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6
+      ],
+      "max_displacement_mm": 83.874,
+      "return_error_mm": 0.0
+    }
+  ],
+  "role": [
+    {
+      "name": "首を前に傾ける",
+      "indices": [
+        26,
+        29
+      ],
+      "target": [
+        0.35,
+        0.25
+      ],
+      "max_displacement_mm": 118.264,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右肘を曲げる",
+      "indices": [
+        36
+      ],
+      "target": [
+        1.6
+      ],
+      "max_displacement_mm": 533.079,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右膝を曲げる",
+      "indices": [
+        53
+      ],
+      "target": [
+        1.6
+      ],
+      "max_displacement_mm": 533.836,
+      "return_error_mm": 0.0
+    },
+    {
+      "name": "右手の4本の指を曲げる",
+      "indices": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "target": [
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6,
+        1,
+        1.2,
+        0.6
+      ],
+      "max_displacement_mm": 80.979,
+      "return_error_mm": 0.0
+    }
+  ]
+}

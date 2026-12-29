@@ -1,0 +1,35 @@
+{
+  "model": "instanthmr-medium-commercial-fit1.onnx",
+  "load_s": 0.5772,
+  "provider": "CPUExecutionProvider",
+  "scan": {
+    "input_sha256": "ab75770c0a059681201b2ebcd8a09a4e9ebc35d3630e826e358f1594f1717169",
+    "box": [
+      386,
+      61,
+      638,
+      966
+    ],
+    "prepare_s": 0.0384,
+    "predict_s": 0.035,
+    "vertices": 18439,
+    "faces": 36874,
+    "mesh_sha256": "0b65d81f6766c7188bfbc9508fd41a8a970d74e10a57fb5382c10cde0f9a82a8",
+    "prediction_sha256": "aecc644f743bff58558a8f54fbe063656838dee5a4afeed43384048fc770f32c"
+  },
+  "role": {
+    "input_sha256": "15a89330b9928821b47da355ce86114a0b84f54c4daf6cb9e05ce9e06d3c55f6",
+    "box": [
+      241,
+      53,
+      783,
+      965
+    ],
+    "prepare_s": 0.0396,
+    "predict_s": 0.0516,
+    "vertices": 18439,
+    "faces": 36874,
+    "mesh_sha256": "a2b9277274d0e9bfb156f34c88b5c3814de831e3fa5b3040fe7fd4ea4de7aea0",
+    "prediction_sha256": "d14e3dd9ef3f6d5a69b5d2c02b7fc4e9429c8f8ab800ea25b6b43fb8c150868b"
+  }
+}

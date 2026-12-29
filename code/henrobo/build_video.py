@@ -35,6 +35,8 @@ import thumbnail  # noqa: E402
 CHAR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../2026/10-29-AIと図面のコラボレーション-01-AIに図面が何を表すか説明させる/assets/charactor/henrobo-front.png"))
 DAY = A = VOICE = WORK = ISSUE = None
 SCENES, THUMB, SOUNDS = {}, {}, {}
+MARKS = {}                  # at を付けた場面の、項目ごとの始まりの秒
+LEAD = 0.25                 # 台詞より先に、図を出しておく秒数
 FF = "ffmpeg"
 
 FPS = 30
@@ -79,6 +81,12 @@ def play(path):
     return {"kind": "clip", "path": path, "start": 0.0, "end": dur, "full": True}
 
 
+def at(line, item):
+    """場面の line 行目(1から)の台詞が始まる時に、この図や録画に切り替える(#276)。場面の項目すべてに付ける。
+    前の項目が play なら、録画が終わるまで台詞を待たせる。付けない場面は、これまでどおり同じ長さで割る。"""
+    return {**item, "at": line}
+
+
 def configure(day):
     """その日のフォルダを読み込む。場面とタイトルは <day>/henrobo_scenes.py に書く。"""
     global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB, SOUNDS, GAP_LINE, GAP_PAUSE, HEAD, TAIL
@@ -88,7 +96,7 @@ def configure(day):
     ISSUE = re.search(r"^issue: *(\d+)", open(f"{DAY}/log.md", encoding="utf-8").read(), re.M).group(1)
     WORK = os.path.expanduser(f"~/henrobo-video/{ISSUE}")
     ns = runpy.run_path(f"{DAY}/henrobo_scenes.py", init_globals={"A": A, "still": still, "card": card, "code": code,
-                                                                    "clip": clip, "play": play})
+                                                                    "clip": clip, "play": play, "at": at})
     SCENES, THUMB, SOUNDS = ns["SCENES"], ns["THUMB"], ns.get("SOUNDS", {})
     # 間を変える日は henrobo_scenes.py に GAP_SCALE を書く(#210。Irodori の声で間を1.5倍にした)
     k = ns.get("GAP_SCALE", 1.0)
@@ -138,6 +146,9 @@ def place():
     for sc in scenes:
         pos, first = t + HEAD, True
         sounds = SOUNDS.get(sc["no"], [])
+        items = SCENES.get(sc["no"], [])
+        timed = any("at" in it for it in items)
+        marks = [0.0] * len(items)
 
         def add_sounds(k):
             nonlocal pos, first
@@ -154,12 +165,22 @@ def place():
             if not first:
                 pos += GAP_PAUSE if ln["pauseBefore"] else GAP_LINE
             first = False
+            for i, it in enumerate(items):
+                if i and it.get("at") == k:
+                    before = items[i - 1]
+                    if before.get("full"):
+                        pos = max(pos, t + marks[i - 1] + before["end"] - before["start"] + LEAD)
+                    marks[i] = pos - t - LEAD
             x = load(f"{VOICE}/{ln['file']}")
             clips.append((pos, x, ln["text"], ln.get("glint", False), False))
             pos += len(x) / SR
             add_sounds(k)
         end = pos + TAIL
-        full = sum(it["end"] - it["start"] for it in SCENES.get(sc["no"], []) if it.get("full"))
+        if timed:
+            MARKS[sc["no"]] = marks
+            full = marks[-1] + items[-1]["end"] - items[-1]["start"] if items[-1].get("full") else 0
+        else:
+            full = sum(it["end"] - it["start"] for it in items if it.get("full"))
         end = max(end, t + full)          # 等速で流す録画(play)は、切らずに最後まで流す
         spans[sc["no"]] = (t, end - t)
         t = end
@@ -264,13 +285,18 @@ def clip_video(it, dur, out):
 def render_scene(no, dur):
     out = f"{WORK}/scene-{no:02d}.mp4"
     items = SCENES[no]
+    marks = MARKS.get(no)
+    spans = [b - a for a, b in zip(marks, marks[1:] + [dur])] if marks else [dur / len(items)] * len(items)
     if not any(it["kind"] == "clip" for it in items):
+        if marks:
+            frames_video([item_images(it)[0] for it in items], spans, out)
+            return out
         ims = [im for it in items for im in item_images(it)]
         frames_video(ims, [dur / len(ims)] * len(ims), out)
         return out
     # 録画を含む場面: 項目ごとに同じ長さを割り当て、つないで1本にする
-    share, parts = dur / len(items), []
-    for i, it in enumerate(items):
+    parts = []
+    for i, (it, share) in enumerate(zip(items, spans)):
         part = f"{WORK}/scene-{no:02d}-{i}.mp4"
         if it["kind"] == "clip":
             clip_video(it, share, part)

@@ -1,0 +1,64 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GNMの人物を採用するか採点する(#276)</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#222;--sub:#666;--line:#d5d0c6;--pick:#1f6f5c}
+@media(prefers-color-scheme:dark){:root{--bg:#191a1b;--card:#242628;--ink:#eee;--sub:#aaa;--line:#43474a;--pick:#6cc7ae}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:20px 24px 60px;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans",sans-serif}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.2rem;margin:0 0 4px}p{margin:4px 0;max-width:54em}a{color:var(--pick)}.sub{color:var(--sub);font-size:.9rem}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button[aria-current=step],button.go{background:var(--pick);border-color:var(--pick);color:var(--bg)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+nav button.done::after{content:" ✓"}
+.stage{display:flex;gap:12px;align-items:flex-start}.stage figure{flex:1 1 0;min-width:0}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img,figure video{width:100%;height:min(66vh,680px);object-fit:contain;display:block;background:#8f8b84}figcaption{padding:6px 12px;font-size:.9rem;color:var(--sub)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.marks button{border-radius:10px;padding:8px 12px;flex:1 1 150px;text-align:left;line-height:1.45}.marks b{display:block;font-size:1.2rem}
+textarea{width:100%;min-height:56px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%}table{border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:6px 14px 6px 0;text-align:left;vertical-align:top}pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:700px){.stage{flex-direction:column}.stage figure{width:100%}}
+</style>
+<h1>GNMの人物を採用するか採点する</h1>
+<p>全身と会話の顔、肩幅を変えた後の全身と顔を採点する。4項目がすべて4以上なら、GNMを採用する。</p>
+<nav id="nav" aria-label="手順"></nav>
+<main id="main"></main>
+<script>
+const LINES=[[0.75, 1.7, "", "(ぐう、と腹が鳴る)"], [2.0, 4.0, "きぬ", "おや。今のは、どの椀だい"], [5.0, 7.1, "さよ", "……この、一番下の"], [7.5, 10.2, "きぬ", "そりゃ新吉のだ。持ち主によく似て、腹が減る"]];
+const REF="../398/references/fit/",KEY="yome-score-1";
+const S=Object.assign({},JSON.parse(localStorage.getItem(KEY)||"{}"));
+const keep=()=>{localStorage.setItem(KEY,JSON.stringify(S));nav()};
+const MARKS=[["1","一部が欠ける、または崩れる"],["2","人工的な形や反射がすぐ目に入る"],["3","自然だが、違和感のある箇所を特定できる"],["4","実写に近い。見比べると小さな差が分かる"],["5","実写と並べても違和感がない"]];
+const FEEL=["自然に見える","違和感がある","判断保留"];
+const im=(n,t)=>({img:`img/${n}.webp`,t}),ph=(n,t)=>({img:REF+n+".jpg",t:"実写　"+t}),mv=(n,t,sub)=>({video:n,t,sub});
+const STEPS=[
+ {id:"look_body",kind:"feel",name:"1 全身の印象",head:"全身を、単独で見る",note:"実写はまだ見せない。最初に感じたことを残す。",views:[["立ち姿",[im("base-stand-angle","GNMの嫁")]],["お辞儀",[mv("bow.webm","GNMの嫁")]]]},
+ {id:"look_face",kind:"feel",name:"2 顔の印象",head:"会話の顔を、単独で見る",note:"声は付いていない。最初に感じたことを残す。",views:[["会話",[mv("talk.webm","GNMの嫁",true)]],["正面",[im("base-face-front","GNMの嫁")]]]},
+ {id:"body",kind:"mark",name:"3 全身の採点",head:"全身を、角度を変えて採点する",note:"服と照明は実写と違う。体つきや立ち方が人として自然かを見る。",views:[["正面",[im("base-stand-front","GNMの嫁"),ph("rest","立ち姿")]],["斜め",[im("base-stand-angle","GNMの嫁(対応する実写なし)")]],["横",[im("base-stand-side","GNMの嫁(対応する実写なし)")]],["背面",[im("base-stand-back","GNMの嫁(対応する実写なし)")]],["一周","turn-body"],["お辞儀",[mv("bow.webm","GNMの嫁")]]]},
+ {id:"face",kind:"mark",name:"4 顔の採点",head:"会話の顔を、実写と並べて採点する",note:"実写は別人なので、似ているかは採点しない。人の顔として自然かを見る。",views:[["正面",[im("base-face-front","GNMの嫁"),ph("front","正面")]],["斜め",[im("base-face-angle","GNMの嫁"),ph("oblique","斜め(向きは左右が逆)")]],["横",[im("base-face-side","GNMの嫁"),ph("profile","横顔")]],["閉眼",[im("base-shut-front","GNMの嫁"),ph("blink","閉眼")]],["ほほえみ",[im("base-smile-front","GNMの嫁　正面(対応する実写なし)"),im("base-smile-angle","GNMの嫁　斜め")]],["一周","turn-head"],["会話",[mv("talk.webm","GNMの嫁",true)]]]},
+ {id:"wide_body",kind:"mark",name:"5 肩幅を変えた全身",head:"肩幅を5%増やした全身を採点する",note:"左が元の肩幅、右が5%増やした肩幅。右を採点する。",views:[["正面","front"],["斜め","angle"],["横","side"],["背面","back"]].map(([t,v])=>[t,[im(`base-stand-${v}`,"元の肩幅"),im(`wide-stand-${v}`,"5%増やした肩幅")]]).concat([["お辞儀",[mv("bow.webm","元の肩幅"),mv("bow-wide.webm","5%増やした肩幅")]]])},
+ {id:"wide_face",kind:"mark",name:"6 肩幅を変えた顔",head:"肩幅を5%増やした体の顔を採点する",note:"左が元の肩幅、右が5%増やした肩幅。右を採点する。",views:[["正面","front"],["斜め","angle"],["横","side"]].map(([t,v])=>[t,[im(`base-face-${v}`,"元の肩幅"),im(`wide-face-${v}`,"5%増やした肩幅")]])},
+ {id:"end",kind:"end",name:"7 結果"}];
+let at=0;
+const $=(h)=>{const d=document.createElement("template");d.innerHTML=h.trim();return d.content.firstChild},main=document.getElementById("main");
+const got=(s)=>s.kind!=="end"&&S[s.id]&&S[s.id].v;
+function nav(){const n=document.getElementById("nav");n.replaceChildren(...STEPS.map((s,i)=>{const b=$(`<button class="${got(s)?"done":""}">${s.name}</button>`);if(i===at)b.setAttribute("aria-current","step");
+  // 印象を残す前に実写を見ると、最初の印象が変わるため
+  b.disabled=i>1&&!(got(STEPS[0])&&got(STEPS[1]));if(b.disabled){b.style.opacity=.45;b.title="先に1と2の印象を残す"}b.onclick=()=>go(i);return b}))}
+function figure(x){const f=$(`<figure>${x.video?`<video src="${x.video}" autoplay loop muted playsinline controls></video>`:`<img src="${x.img}" alt="${x.t}">`}<figcaption>${x.t}</figcaption></figure>`);
+  if(x.sub){const p=$(`<p style="min-height:1.7em;text-align:center;margin:6px auto;font-weight:600"></p>`),v=f.querySelector("video");v.ontimeupdate=()=>{const l=LINES.find(l=>v.currentTime>=l[0]&&v.currentTime<l[1]+.15);p.textContent=l?(l[2]?`${l[2]}「${l[3]}」`:l[3]):""};f.querySelector("figcaption").before(p)}return f}
+function show(stage,v){if(typeof v!=="string"){stage.replaceChildren(...v.map(figure));return}
+  const f=$(`<figure><img alt="GNMの嫁の一周"><figcaption>つまみを動かすと回る<input type="range" min="0" max="47" value="0" aria-label="回す角度"></figcaption></figure>`),i=f.querySelector("img"),r=f.querySelector("input"),src=n=>`img/${v}${String(n).padStart(2,"0")}.webp`;
+  for(let n=0;n<48;n++)new Image().src=src(n);i.src=src(0);r.oninput=()=>i.src=src(r.value);stage.replaceChildren(f)}
+function result(){const v=k=>S[k]&&S[k].v||"未回答",w=k=>S[k]&&S[k].w?`(${S[k].w})`:"",m=STEPS.filter(s=>s.kind==="mark"),all=m.every(got),ok=all&&m.every(s=>+S[s.id].v>=4);
+  return{all,ok,text:STEPS.filter(s=>s.kind!=="end").map(s=>`${s.name.slice(2)}: ${v(s.id)}${w(s.id)}`).join("\n")}}
+function go(i){at=i;const s=STEPS[i];nav();scrollTo(0,0);
+  if(s.kind==="end"){const r=result();main.replaceChildren($(`<section class="sheet"><h2>${!r.all?"まだ採点していない項目がある":r.ok?"4項目とも4以上。GNMを採用する条件を満たす":"3以下の項目がある。採用を保留し、理由をもとに直す"}</h2><pre></pre><div class="row"><button class="go">結果をコピー</button></div><p class="sub">コピーした結果をチャットに貼る。記録はこのブラウザーにも残る。</p></section>`));main.querySelector("pre").textContent=r.text;const b=main.querySelector("button");b.onclick=()=>navigator.clipboard.writeText(r.text).then(()=>b.textContent="コピーした",()=>{getSelection().selectAllChildren(main.querySelector("pre"));b.textContent="選択した。⌘C でコピー"});foot();return}
+  const a=S[s.id]||{},box=$(`<section><h2>${s.head}</h2><p>${s.note}</p><div class="row views"></div><div class="stage"></div><div class="sheet"><div class="row marks"></div><label>${s.kind==="feel"?"最初に気になった箇所":"気になる箇所"}(なければ空欄)<textarea></textarea></label><div class="row"><button class="go">次へ</button></div></div></section>`),stage=box.querySelector(".stage"),views=box.querySelector(".views");
+  s.views.forEach(([t,v],k)=>{const b=$(`<button aria-pressed="${!k}">${t}</button>`);b.onclick=()=>{views.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));show(stage,v)};views.append(b)});show(stage,s.views[0][1]);
+  const marks=box.querySelector(".marks");(s.kind==="feel"?FEEL.map(f=>[f,""]):MARKS).forEach(([v,t])=>{const b=$(`<button aria-pressed="${a.v===v}">${t?`<b>${v}</b>${t}`:v}</button>`);b.onclick=()=>{S[s.id]=Object.assign(S[s.id]||{},{v});marks.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));keep()};marks.append(b)});
+  const w=box.querySelector("textarea");w.value=a.w||"";w.oninput=()=>{S[s.id]=Object.assign(S[s.id]||{},{w:w.value.trim()});keep()};
+  box.querySelector(".go").onclick=()=>{if(!got(s)){marks.scrollIntoView({block:"center"});marks.animate([{opacity:.2},{opacity:1}],400);return}go(i+1)};
+  main.replaceChildren(box);foot()}
+function foot(){if(at<2)return;main.append($(`<p class="sub" style="margin-top:20px">実写: James Varhegyi, <a href="https://www.dvidshub.net/video/925274/female-flight-suit-sizing-instructions">Female Flight Suit Sizing Instructions(DVIDS 925274)</a>、PUBLIC DOMAIN。見比べるためだけに使い、生成の入力には使わない。The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. ／ <a href="PLAN.md">事前の計画</a></p>`))}
+go(0);
+</script></html>

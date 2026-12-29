@@ -1,0 +1,19 @@
+{
+ "file_mb": 31.1,
+ "load_seconds": 0.03,
+ "missing_images": [],
+ "linked_parts": [],
+ "open": {
+  "Body": 0.0
+ },
+ "half": {
+  "Body": 5.12
+ },
+ "shut": {
+  "Body": 10.23
+ },
+ "mouth": {
+  "Body": 17.54
+ },
+ "back_to_rest_mm": 0.0
+}

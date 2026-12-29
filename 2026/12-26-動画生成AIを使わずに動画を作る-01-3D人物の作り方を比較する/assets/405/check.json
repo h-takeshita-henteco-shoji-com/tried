@@ -1,0 +1,239 @@
+{
+ "L1/front-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 236.6
+ },
+ "L1/front-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 245.1
+ },
+ "L1/front_side-3": {
+  "flipped_faces": 2,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 236.8
+ },
+ "L1/front_side-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 254.7
+ },
+ "L1/front_side_back-3": {
+  "flipped_faces": 2,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 236.7
+ },
+ "L1/front_side_back-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 252.9
+ },
+ "L1-nohair/front-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 264.1
+ },
+ "L1-nohair/front-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 263.2
+ },
+ "L1-nohair/front_side-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 264.4
+ },
+ "L1-nohair/front_side-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 266.0
+ },
+ "L1-nohair/front_side_back-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 264.4
+ },
+ "L1-nohair/front_side_back-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 265.2
+ },
+ "L1-startI/front-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 237.1
+ },
+ "L1-startI/front-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 243.7
+ },
+ "L1-startI/front_side-3": {
+  "flipped_faces": 2,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 237.2
+ },
+ "L1-startI/front_side-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 255.0
+ },
+ "L1-startI/front_side_back-3": {
+  "flipped_faces": 2,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 236.9
+ },
+ "L1-startI/front_side_back-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 253.4
+ },
+ "L1-startK/front-3": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 241.1
+ },
+ "L1-startK/front-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 245.1
+ },
+ "L1-startK/front_side-3": {
+  "flipped_faces": 2,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 240.0
+ },
+ "L1-startK/front_side-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 255.4
+ },
+ "L1-startK/front_side_back-3": {
+  "flipped_faces": 4,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 239.6
+ },
+ "L1-startK/front_side_back-full": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 253.3
+ },
+ "L4/L2-1": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 248.5
+ },
+ "L4/L2-2": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 247.9
+ },
+ "L4/L3-1": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 248.5
+ },
+ "L4/L3-2": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 251.3
+ },
+ "L4/T-F": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 251.8
+ },
+ "LLM/L2-1": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [
+   "skel_neck"
+  ],
+  "hand_to_trunk_mm": 250.6
+ },
+ "LLM/L2-2": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [],
+  "hand_to_trunk_mm": 237.2
+ },
+ "LLM/L3-1": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [
+   "skel_neck"
+  ],
+  "hand_to_trunk_mm": 251.5
+ },
+ "LLM/L3-2": {
+  "flipped_faces": 0,
+  "faces": 37000,
+  "at_limit": [],
+  "over_2sd": [
+   "skel_shoulder"
+  ],
+  "hand_to_trunk_mm": 257.9
+ }
+}

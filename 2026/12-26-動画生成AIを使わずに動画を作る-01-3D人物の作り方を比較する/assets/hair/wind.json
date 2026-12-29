@@ -1,0 +1,26 @@
+{
+ "H3": {
+  "points": 455856,
+  "deeper_1mm": 0.00855,
+  "by_part": {
+   "before": 3897,
+   "Collar": 0,
+   "Tunic": 0
+  },
+  "still": 0.00484,
+  "most_in_one_frame": 0.01432,
+  "worst_mm": 4.18
+ },
+ "H2": {
+  "points": 84672,
+  "deeper_1mm": 0.00655,
+  "by_part": {
+   "before": 555,
+   "Collar": 0,
+   "Tunic": 0
+  },
+  "still": 0.0034,
+  "most_in_one_frame": 0.01247,
+  "worst_mm": 3.7
+ }
+}
