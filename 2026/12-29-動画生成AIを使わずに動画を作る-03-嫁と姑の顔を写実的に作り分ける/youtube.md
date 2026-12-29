@@ -1,5 +1,6 @@
 # YouTube に投稿する文面(へんロボの解説動画)
 
+投稿: https://youtu.be/ePVw92bAkmA (非公開。記事と同時に公開する)
 動画: `~/henrobo-video/277/henrobo-277.mp4`(10分29秒)
 サムネイル: `assets/thumbnail.jpg`
 字幕: `~/henrobo-video/277/henrobo-277.srt`
@@ -38,6 +39,7 @@
 
 第1回「3Dの人物を作る方法を比べてみた」: https://youtu.be/xPbaDbChy6Q
 第2回「3Dの人物に声を付けて、口の動きを合わせてみた」: https://youtu.be/vhARuuZ_Jw0
+記事(note): (URL)
 コードと記録: https://github.com/h-takeshita-henteco-shoji-com/tried/tree/main/code/hekkoki/comparison/kinu
 
 チャプター
