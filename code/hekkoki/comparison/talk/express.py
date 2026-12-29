@@ -32,6 +32,8 @@ for s, w in ((1, "L"), (-1, "R")):  # 唇の中央と口角の間
 P["jaw"] = at((0, -103, 1340))
 P["brow_c"] = at((0, -105, 1436))
 P["fore"] = at((0, -98, 1458))
+if len(sys.argv) > 3:  # ほかの人物では、さよで決めた点の番号を使う。面の並びが同じなので、同じ部位を指す
+    P = {k: int(i) for k, i in json.loads(str(np.load(sys.argv[3])["marks"])).items()}
 HOLD_EYE = ["lid_up", "lid_low", "eye_in", "eye_out"]
 HOLD_LOW = ["cheek", "corner", "nose", "fold"]
 Z, X, Y = 2, 0, 1

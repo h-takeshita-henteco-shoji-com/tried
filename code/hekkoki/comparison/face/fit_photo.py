@@ -1,6 +1,8 @@
 """カメラの位置が分からない画像に、頭の形と表情を分けて合わせる。向きと位置は画像ごとに求める。"""
 
+import json
 import time
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -13,6 +15,12 @@ from head import BASIS, HEAD, MEAN, SKIN, axes, g, normals
 
 EXPR = axes(np.asarray(g.expression_basis, float))
 TURN = {"front": 0, "front2": 0, "oblique": 45, "side": 90, "reverse": -45, "half": 22}
+
+
+def person(folder):
+    """人物ごとの値。見本のフォルダに hair.json が無ければ、さよの値を使う"""
+    p = Path(folder) / "hair.json"
+    return json.loads(p.read_text()) if p.exists() else {}
 
 
 def regions(path):
@@ -28,6 +36,9 @@ def regions(path):
         lab, n = ndimage.label(~back)
         back |= (np.bincount(lab.ravel()) < 0.01 * back.size)[lab] & (lab > 0)
     dark = ndimage.gaussian_filter(im.max(2).astype(float), 2) < 112
+    if person(Path(path).parents[1]).get("gray"):  # 白髪: 明るくても、肌より色みの少ない所を髪とみなす
+        soft = np.stack([ndimage.gaussian_filter(im[..., i].astype(float), 3) for i in range(3)], -1)
+        dark |= (soft.max(2) < 150) & (soft[..., 0] - soft[..., 2] < 0.27 * soft[..., 0]) & ~back
     lab, n = ndimage.label(dark)
     size = np.bincount(lab.ravel())
     hair = (size > 0.012 * dark.size)[lab] & (lab > 0)

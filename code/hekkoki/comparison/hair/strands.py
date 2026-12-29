@@ -39,8 +39,9 @@ at = lambda a, p, h: mid + (look(a, p, D["rs"]) + h)[..., None] * unit(a, p)
 pr = ndimage.gaussian_filter(D["pr"], (0.6, 1.5), mode=("nearest", "wrap"))
 line = np.array([A[: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(len(B))])
 line = ndimage.gaussian_filter1d(ndimage.median_filter(line, 5, mode="wrap"), 1.5, mode="wrap")
+line = D["line"] if "line" in D else line  # 絵から細かく読んだ生え際があれば、それを使う
 gate = np.full(len(B), np.deg2rad(16.0))
-INTO = CB - 0.62 * HALF[1] * axes[1] * np.sign(axes[1] @ [0, 0, 1])  # 毛の先は、まげの下側の中へ入れる
+INTO = CB - (float(D["into"]) if "into" in D else 0.62) * HALF[1] * axes[1] * np.sign(axes[1] @ [0, 0, 1])  # 毛の先は、まげの下側の中へ入れる
 SEAT = 1.15 if axes[2] @ pole < 0 else None
 assert SEAT, "まげの軸の向きが逆"
 ring = lambda p, table: np.interp(p % (2 * np.pi), np.r_[B, 2 * np.pi], np.r_[table, table[:1]])
@@ -79,7 +80,7 @@ def pixel(x, v, size):
 scores = {}
 j = rng.uniform(0, 2 * np.pi, 5000)
 base = ring(j, line) * rng.uniform(0.75, 1.0, 5000)
-for sag in [(k, 1.4, f, g) for k in (0, 0.1, 0.2, 0.3) for f in (0, 0.3, 0.6, 0.9) for g in (0.5, 1.0)]:
+for sag in [(k, 1.4, f, g) for k in (0, 0.1, 0.2, 0.3) for f in ((0,) if "whole" in D and D["whole"] else (0, 0.3, 0.6, 0.9)) for g in (0.5, 1.0)]:
     gap = []
     for v in ("front", "side"):
         im = np.asarray(Image.open(ref / "hair" / (v + ".png")).convert("L"), float)
@@ -107,11 +108,17 @@ def wobble(n, k, size, amount):
     return w * amount * smooth(s / 0.15)
 
 
+def edge_soft(p):
+    """生え際のばらつき(度)。soft があれば、額とこめかみで変える"""
+    a, b = D["soft"] if "soft" in D else (1.6, 1.6)
+    return a + (b - a) * np.abs(np.cos(p)) ** 1.5
+
+
 def roots(n, start=0.0):
     """頭皮の上に、面積に比例して根元を置く。生え際では急に途切れないよう薄くする"""
     p = rng.uniform(0, 2 * np.pi, n * 8)
     a = np.arccos(rng.uniform(-0.6, 1, n * 8))
-    keep = (a < ring(p, line) + np.deg2rad(rng.normal(0, 1.6, n * 8))) & (a > ring(p, gate) + np.deg2rad(4))
+    keep = (a < ring(p, line) + np.deg2rad(rng.normal(0, 1.0, n * 8) * edge_soft(p))) & (a > ring(p, gate) + np.deg2rad(4))
     keep &= at(a, p, 0.0)[..., 2] > 0.203  # うなじの生え際より下には生やさない
     return a[keep][:n], p[keep][:n]
 
@@ -258,10 +265,32 @@ def block(na=420, nb=2600):
     return x, ridge, y, r2
 
 
+def whiten(main, knot, fine):
+    """白髪にする毛を選ぶ。生え際とこめかみに多く、束でまとまる。割合は design.npz の silver(全体、生え際)"""
+    if "silver" not in D or not D["silver"].any():
+        return {}
+    low, high = D["silver"]
+    g = np.random.default_rng(277)  # ほかの乱数の順を変えない
+    done = {}
+    for name, x in (("main", main), ("knot", knot), ("wisp", fine)):
+        root = x[:, 0]
+        v = root - mid
+        a = np.arccos(np.clip(v @ pole / np.linalg.norm(v, axis=1), -1, 1))
+        p = np.arctan2(v @ e2, v @ e1)
+        side = np.abs(np.cos(p)) ** 0.7
+        edge = np.exp(-np.maximum(np.rad2deg(ring(p, line) - a), 0) / 14)
+        share = np.full(len(x), low) if name == "knot" else low + (high - low) * edge * (0.35 + 0.65 * side)
+        seed = root[g.choice(len(x), max(len(x) // 60, 8), replace=False)]
+        bunch = np.exp(g.normal(-0.1, 0.45, len(seed)))[cKDTree(seed).query(root)[1]]
+        done["white_" + name] = (g.random(len(x)) < share * bunch).astype("f4")
+    return done
+
+
 t0 = time.time()
 main, knot, fine = strands(62000, 16000, 2700)
 t1 = time.time()
-np.savez(out / "hair.npz", main=main.astype("f4"), knot=knot.astype("f4"), wisp=fine.astype("f4"))
+silver = whiten(main, knot, fine)
+np.savez(out / "hair.npz", **silver, main=main.astype("f4"), knot=knot.astype("f4"), wisp=fine.astype("f4"))
 t2 = time.time()
 c = cards(2400, 700, 420)
 t3 = time.time()

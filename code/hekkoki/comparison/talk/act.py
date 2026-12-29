@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import numpy as np
 from mathutils.kdtree import KDTree
 
 source, shapes, target = [Path(p).resolve() for p in sys.argv[1:4]]
+MEET = float(os.environ.get("MEET", 0.28))
 BLUSH = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
 assert source != target
 bpy.ops.wm.open_mainfile(filepath=str(source))
@@ -50,6 +52,13 @@ for n in names:
     k.slider_max = 1.5
     k.data.foreach_set("co", (base + S[n] * free[:, None]).astype("f4").ravel())
     drive(k, n)
+# 目を細めると下まぶたが上がる。その分だけ、目を閉じるときの上まぶたの下げ方を減らす。減らさないと、まぶたが重なってまつげが隠れる
+lid = body.data.shape_keys.animation_data.drivers.find('key_blocks["blink"].value').driver
+if "squint" in names and "blink" in lid.expression:
+    v = lid.variables.new()
+    v.name = "squint"
+    v.targets[0].id, v.targets[0].data_path = root, '["squint"]'
+    lid.expression = lid.expression.replace("blink", f"(blink*(1-{MEET}*squint))")
 apart = 0.0
 for o in list(root.children_recursive):  # 眉の毛、まつげ、まぶたの線、涙の線は、近くの皮膚6点の動きに従う
     if o.type != "MESH" or not o.data.shape_keys or o.name.split(".")[0] not in ("Brows", "Lashes", "LidLine", "TearLine"):

@@ -5,6 +5,7 @@ MakeHuman の体は環境変数 BODY=mh と MHWORK を付ける。どの肌も�
 """
 
 import json
+import os
 import runpy
 import sys
 from pathlib import Path
@@ -27,8 +28,10 @@ target = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base
 tree.links.new(node.outputs["Color"], gain.inputs[0])
 tree.links.new(gain.outputs[0], target)
 linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+# 形と肌を別の人物から取るときは、見本と画素が合わないので、色をそろえる倍率を GAIN(赤,緑,青)で渡す
+GAIN = np.array([float(x) for x in os.environ["GAIN"].split(",")]) if os.environ.get("GAIN") else None
 tone = np.asarray(Image.open(folder / "tone.png")) > 128
-want = np.median(linear(np.asarray(Image.open(ref).convert("RGB")) / 255.0)[tone], 0)
+want = np.median(linear(np.asarray(Image.open(ref).convert("RGB")) / 255.0)[tone], 0) if GAIN is None else np.ones(3)
 info = json.loads((folder / "textures.json").read_text())
 clay = [m for m in bpy.data.materials if m.name.split(".")[0] == "Clay"]
 lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
@@ -59,9 +62,10 @@ for name in names:
     to = out / name
     to.mkdir(parents=True, exist_ok=True)
     node.image = bpy.data.images.load(str((folder / f"{name}.png").resolve()))
-    g = np.ones(3)
+    g = np.ones(3) if GAIN is None else GAIN
+    got = want
     light(None)
-    for step in range(5):  # 正面の肌の色の中央値を、見本に合わせる
+    for step in range(5 if GAIN is None else 0):  # 正面の肌の色の中央値を、見本に合わせる
         gain.inputs[1].default_value = g
         for m in clay:
             m.diffuse_color = (*np.clip(np.array(info[name]["median"]) * g, 0, 1), 1)
@@ -70,7 +74,7 @@ for name in names:
         if np.abs(got / want - 1).max() < 0.01:
             break
         g = np.clip(g * (want / got) ** 1.25, 0.2, 1.6)
-    (to / "tone.png").unlink()
+    (to / "tone.png").unlink(missing_ok=True)
     result[name] = {"gain": g.round(3).tolist(), "tone_error": (got / want - 1).round(3).tolist()}
     for v in views:
         light({"left": -1, "right": 1}.get(v))

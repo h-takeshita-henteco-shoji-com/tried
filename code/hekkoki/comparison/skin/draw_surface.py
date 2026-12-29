@@ -94,6 +94,8 @@ gains = {}
 
 def match(name, kind):
     """正面の肌の色の中央値を見本に合わせる倍率を求める"""
+    if S["GAIN"] is not None:
+        return S["GAIN"]
     if (name, kind) in gains:
         return gains[name, kind]
     g = np.array([0.44, 0.43, 0.39])

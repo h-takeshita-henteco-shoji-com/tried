@@ -131,6 +131,7 @@ cd ~/src/Irodori-TTS && git checkout f3c7855 && uv sync --extra cpu
 ```
 
 - 題の文言と背景の図面は、`henrobo_scenes.py` の `THUMB` に書く
+- 背景は暗くなる。暗くせずに見せたい絵は、`THUMB` の `pasted` に `(ファイル, 左, 上, 幅)` で書く(#277)
 - サムネイルは `assets/thumbnail.jpg`(1280x720)。動画の先頭には、`build_video.py` が同じ絵を入れる
 
 ## 7. YouTube に上げる

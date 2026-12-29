@@ -262,7 +262,7 @@ for s, (x, y, r2, _) in feat["iris"].items():
     a = a[:, col].reshape(-1, 3)
     a = a[np.ptp(a, 1) < 42]
     white.append(linear(np.quantile(a, 0.8, 0) / 255))
-white = CLAY.mean() * np.mean(white, 0) / skin_rgb.mean() / 0.6
+white = CLAY.mean() * np.mean(white, 0) / skin_rgb.mean() / 0.6 * P.person(ref).get("white", 1.0)
 print("白目の色", white.round(3))
 iris = {}
 for s, (x, y, r, w) in feat["iris"].items():
