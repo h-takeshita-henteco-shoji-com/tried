@@ -1,6 +1,6 @@
 # 口合わせと表情: 調べたことと、試した結果(#280)
 
-2026年12月29日。検証の途中の記録。会話の場面への組み込みは作業中。
+2026年12月29日。記事は、第2回の `article.md`。
 
 ## 決まったこと
 
@@ -23,6 +23,8 @@
 |日本語の顎の開きは、あ＞え＞お＞い＞う。「え」は「う」から「あ」までの幅の66〜86%(比は表の値から計算した)|[川原ほか(2017)](https://www.jstage.jst.go.jp/article/ast/38/2/38_E1638/_pdf/-char/en)|
 |口の動きと、眉・視線・首・感情は別の層で作り、重ねても口の形を優先する|[Cyberpunk 2077 での JALI(2020)](https://history.siggraph.org/wp-content/uploads/2022/08/2020-Talks-Edwards_JALI-Driven-Expressive-Facial-Animation-and-Multilingual-Speech-in-Cyberpunk-2077.pdf)|
 |頭の動きと声の高さの相関は平均0.83。著者は、一般化はまだできないとしている|[Kuratate ほか(1999)](https://www.isca-archive.org/eurospeech_1999/kuratate99_eurospeech.pdf)|
+|恐れの顔は、驚きの顔に、眉を寄せる動きか、口角を横に引く動きか、その両方を足したもの|[Michaud ほか(2025)](https://www.mdpi.com/2076-328x/15/2/166)|
+|自転車をこぐ負荷が上がるほど、歯を食いしばる筋肉の活動が増えた。眉を寄せる筋肉は、主に高い負荷で増えた|[Huang ほか(2014)](https://www.jssm.org/jssm-13-921.xml-Fulltext)|
 |頭は、目より100〜200ms遅れて動く|[S3(2024)](https://www.dgp.toronto.edu/projects/s3-conversational-gaze/S3_Gaze_Animation/paper_pdf.pdf)|
 
 叫び声の口の開きをmmで測った研究は、見つからなかった。18mmは、JALIの比から求めた候補を見比べて選んだ値である。
@@ -46,6 +48,10 @@
 - 制作者は、台詞2と4で発音の方法を選んだ。ただし「あまり大差がない」とのことだった。
 - 発音の方法は、台詞5で口が開く時刻が基準を0.001秒超えた。口を先に動かす規則による。
 - 音の時刻(MFA)は、スペクトログラムに重ねて目で確かめた。
+
+**会話の場面**(14.6秒)
+
+口が開く時刻は声の始まりより0.02秒早く、口が閉じる時刻は声の終わりより0.05秒遅い。「一番」の「ば」で唇が閉じ、きぬが話す間はさよの口が閉じている。
 
 **直したこと**
 

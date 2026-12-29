@@ -20,4 +20,5 @@ V は採用した台詞の音声、T は `talk` のキャッシュ、O は出力
 口の規則は [JALI](https://dgp.toronto.edu/~elf/JALISIG16.pdf)、「え」の顎の開きは[川原ほか(2017)](https://www.jstage.jst.go.jp/article/ast/38/2/38_E1638/_pdf/-char/en)による。
 体と着物は1コマに固定している。
 `gesture.py` の最後に `tense.py` の名前(`A-強`、`B-強` など)を書くと、台詞5に緊張した顔を当てる。この顔には、`talk/express.py` と `talk/act.py` で作り直した原本(`wide`、`stretch`、`clench` を足したもの)が要る。
-`scene.py` は、会話の場面(#400)の時刻表を、実際の声の長さに合わせて作り直す。続きは [talk](../talk/README.md) の順6からと同じ。
+`scene.py` は、会話の場面(#400)の時刻表を、実際の声の長さに合わせて作り直す。続きは [talk](../talk/README.md) の順6からと同じ。`scene_page.py` で、描いた映像に字幕と声を付ける。
+`note_figures.py` は記事の図を、`explainer_slides.py` は解説動画の画面を作る。使い方は、それぞれのファイルの先頭に書いた。

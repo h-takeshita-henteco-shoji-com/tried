@@ -87,6 +87,13 @@ def at(line, item):
     return {**item, "at": line}
 
 
+def voiced(line, path, captions=()):
+    """場面の line 行目の台詞が終わってから、録画を音ごと等速で流す(#280)。流している間、次の台詞を待たせる。
+    録画の後は、最後のコマを、次の項目まで映しておく。at の項目と混ぜて、流す順に並べる。
+    captions は、字幕に出す [(始めの秒, 終わりの秒, 文), ...]。"""
+    return {**play(path), "after": line, "captions": list(captions)}
+
+
 def configure(day):
     """その日のフォルダを読み込む。場面とタイトルは <day>/henrobo_scenes.py に書く。"""
     global DAY, A, VOICE, WORK, ISSUE, SCENES, THUMB, SOUNDS, GAP_LINE, GAP_PAUSE, HEAD, TAIL
@@ -96,7 +103,7 @@ def configure(day):
     ISSUE = re.search(r"^issue: *(\d+)", open(f"{DAY}/log.md", encoding="utf-8").read(), re.M).group(1)
     WORK = os.path.expanduser(f"~/henrobo-video/{ISSUE}")
     ns = runpy.run_path(f"{DAY}/henrobo_scenes.py", init_globals={"A": A, "still": still, "card": card, "code": code,
-                                                                    "clip": clip, "play": play, "at": at})
+                                                                    "clip": clip, "play": play, "at": at, "voiced": voiced})
     SCENES, THUMB, SOUNDS = ns["SCENES"], ns["THUMB"], ns.get("SOUNDS", {})
     # 間を変える日は henrobo_scenes.py に GAP_SCALE を書く(#210。Irodori の声で間を1.5倍にした)
     k = ns.get("GAP_SCALE", 1.0)
@@ -118,6 +125,18 @@ def load(path):
         x = x.mean(axis=1)
     assert sr == SR, path
     return x
+
+
+def load_movie_sound(it):
+    """録画の音を、声と同じ形(SR、モノラル)にして読み、字幕の時刻で区切って [(文, 音), ...] を返す(#280)。"""
+    dst = f"{WORK}/snd-{os.path.basename(os.path.dirname(it['path']))}-{os.path.basename(it['path'])}.wav"
+    run(["-i", it["path"], "-vn", "-ac", "1", "-ar", str(SR), dst])
+    x = load(dst)
+    n = round((it["end"] - it["start"]) * SR)
+    x = np.pad(x, (0, max(0, n - len(x))))[:n]
+    cuts = [0.0] + [t for a, b, _ in it["captions"] for t in (a, b)] + [n / SR]
+    names = [""] + [t for _, _, c in it["captions"] for t in (c, "")]
+    return [(t, x[round(a * SR):round(b * SR)]) for t, a, b in zip(names, cuts, cuts[1:]) if b > a]
 
 
 def load_sound(rel):
@@ -147,7 +166,7 @@ def place():
         pos, first = t + HEAD, True
         sounds = SOUNDS.get(sc["no"], [])
         items = SCENES.get(sc["no"], [])
-        timed = any("at" in it for it in items)
+        timed = any("at" in it or "after" in it for it in items)
         marks = [0.0] * len(items)
 
         def add_sounds(k):
@@ -175,6 +194,13 @@ def place():
             clips.append((pos, x, ln["text"], ln.get("glint", False), False))
             pos += len(x) / SR
             add_sounds(k)
+            for i, it in enumerate(items):
+                if it.get("after") == k:
+                    pos += GAP_LINE
+                    marks[i] = pos - t
+                    for name, part in load_movie_sound(it):
+                        clips.append((pos, part, name, False, True))
+                        pos += len(part) / SR
         end = pos + TAIL
         if timed:
             MARKS[sc["no"]] = marks
@@ -385,7 +411,7 @@ def layers(clips, total):
         subtitle_png(text, f)
         sub_files.append(f)
         end = p + len(x) / SR
-        subs[int(p * FPS):min(nf, int((end + 0.25) * FPS))] = len(sub_files) - 1
+        subs[int(p * FPS):min(nf, int((end + 0.25) * FPS))] = len(sub_files) - 1 if text else 0
         if glint:
             glint_at.append(end + GLINT_DELAY)
     mix = mix / (np.max(np.abs(mix)) or 1) * 0.9
@@ -430,7 +456,7 @@ def write_srt(clips, offset, out):
         ms = round(t * 1000)
         return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
     with open(out, "w", encoding="utf-8") as f:
-        for i, (p, x, text, *_) in enumerate(clips, 1):
+        for i, (p, x, text, *_) in enumerate((c for c in clips if c[2]), 1):
             a = p + offset
             f.write(f"{i}\n{ts(a)} --> {ts(a + len(x) / SR + 0.25)}\n{text}\n\n")
 
