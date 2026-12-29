@@ -1,0 +1,44 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>声の調整</title>
+<style>
+body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;background:#f6f5ef;color:#22313a;margin:0;padding:24px 28px 60px;line-height:1.6}main{max-width:1100px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 2px}p{margin:0 0 10px;font-size:14px;color:#55626a}
+button,select{font:inherit;font-size:15px;background:#e7ecea;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;color:inherit}button.on{background:#b04a30;color:#fff}button.main{background:#22313a;color:#fff;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}section{background:#fff;border:2px solid #dedcd2;border-radius:10px;padding:16px}
+.knob{border-top:1px solid #eceae2;padding:10px 0 6px}.knob b{font-size:16px}.knob output{float:right;font-variant-numeric:tabular-nums;color:#b04a30;font-weight:700}.knob input{width:100%;margin:6px 0 0;accent-color:#b04a30}.ends{display:flex;justify-content:space-between;font-size:13px;color:#66727a}
+.kept{display:flex;gap:10px;align-items:center;border-top:1px solid #eceae2;padding:8px 0;flex-wrap:wrap}.kept span{font-size:14px;color:#55626a}table{border-collapse:collapse;font-size:14px}td,th{padding:4px 18px 4px 0;text-align:left;font-weight:400;border-top:1px solid #eceae2}th{color:#66727a}td b{color:#b04a30}#state{font-size:14px;color:#66727a}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style><main><h1>声の調整</h1><p>目標の声を選び、つまみを動かして近づけます。つまみを動かすと、その声で台詞が流れます。気に入った声は「候補に残す」を押してください。残した値は、自動で保存されます。</p>
+<div class="bar"><button data-who="sayo">さよ</button><button data-who="kinu">きぬ</button><select id="line"></select><button id="play" class="main">▶ 聴く</button><button id="base">▶ 変える前の声</button><button id="keep">候補に残す</button><span id="state"></span></div>
+<div class="bar" id="start"></div>
+<section style="margin-bottom:16px"><h2>目標の声</h2><div class="bar" style="margin:8px 0"><select id="goal"></select><button id="hear" class="main">▶ 目標を聴く</button><button id="both">▶ 今の声 → 目標</button></div><table id="num"></table></section>
+<div class="cols"><section><h2>骨格</h2><p>個性を確実に形作る要素。まずここを決めます。</p><div id="k1"></div></section><section><h2>薄く足すもの</h2><p>強くすると不自然になりやすいので、少しずつ動かします。</p><div id="k0"></div></section></div>
+<section style="margin-top:16px"><h2>残した候補</h2><div id="kept"></div></section></main>
+<script>
+const D=__DATA__,$=s=>document.querySelector(s),a=new Audio();let who='sayo',kept=D.kept,timer,V={sayo:{},kinu:{}};
+const NAME={sayo:'さよ',kinu:'きぬ'},val=k=>V[who][k]??D.knobs[k][6];
+const say=t=>$('#state').textContent=t;
+const N=[['f0','高さ',v=>Math.round(v)+' Hz','低い','高い',8],['vtl','のどの長さ(目安)',v=>v.toFixed(1)+' cm','短い','長い',.7],['hnr','澄み具合',v=>v.toFixed(1),'濁っている','澄んでいる',1.5],['h1h2','息まじりの目安',v=>v.toFixed(1),'少ない','多い',2],['tilt','上の倍音の弱まり',v=>v.toFixed(1),'急に弱まる','ゆるやか',1.5]];let ask=0;
+async function numbers(){const me=++ask,q=new URLSearchParams({who,line:$('#line').value,goal:$('#goal').value,...V[who]});try{const r=await(await fetch('/numbers?'+q)).json();if(me!==ask)return;
+ $('#num').innerHTML='<tr><th>測った値</th><th>今の声</th><th>目標</th><th>目標と比べて</th></tr>'+N.map(([k,n,f,lo,hi,near])=>{const d=r.have[k]-r.want[k];return `<tr><td>${n}</td><td>${f(r.have[k])}</td><td>${f(r.want[k])}</td><td>${Math.abs(d)<=near?'ほぼ同じ':'<b>'+(d>0?hi:lo)+'</b>'}</td></tr>`}).join('')}catch(e){}}
+const ended=()=>new Promise(r=>a.addEventListener('ended',r,{once:true}));
+async function play(values,w=who){const q=new URLSearchParams({who:w,line:w===who?$('#line').value:0,...values});say('声を作っています…');a.src='/voice.wav?'+q;try{await a.play();say('');numbers()}catch(e){if(e.name!=='AbortError')say('「聴く」を押してください')}}
+function draw(){document.querySelectorAll('[data-who]').forEach(b=>b.classList.toggle('on',b.dataset.who===who));
+ for(const k in D.knobs){const i=$('#i-'+k);i.value=val(k);$('#o-'+k).textContent=show(k,val(k))}
+ $('#start').innerHTML='<span style="font-size:14px">出発点:</span>'+D.start[who].map((s,i)=>`<button data-start="${i}">${s[0]}</button>`).join('')+'<button data-start="-1">すべて元に戻す</button>'}
+function show(k,v){v=+v;if(k==='semitone')return(v>0?'+':'')+v+' 半音';if(k==='formant')return'響き '+Math.round(v*100)+'%';return Math.round(v*100)+'%'}
+function lines(){$('#line').innerHTML=D.lines[who].map((t,i)=>`<option value="${i}">${t}</option>`).join('')}
+function list(){$('#kept').innerHTML=kept.length?'':'<p>まだありません。</p>';kept.forEach((r,i)=>{const d=document.createElement('div');d.className='kept';const t=Object.entries(r.values).map(([k,v])=>D.knobs[k][0]+' '+show(k,v)).join('、')||'変更なし';
+ d.innerHTML=`<b></b><button data-kp="${i}">▶ 聴く</button><button data-ke="${i}">つまみに戻す</button><button data-kd="${i}">消す</button><span></span>`;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=t;$('#kept').append(d)})}
+async function save(){const r=await fetch('/keep',{method:'POST',body:JSON.stringify(kept)});say(r.ok?'保存しました':'保存できませんでした');list()}
+for(const k in D.knobs){const[n,l,h,lo,hi,st,,sk]=D.knobs[k];$('#k'+sk).insertAdjacentHTML('beforeend',`<div class="knob"><output id="o-${k}"></output><b>${n}</b><input type="range" id="i-${k}" data-k="${k}" min="${lo}" max="${hi}" step="${st}" aria-label="${n}"><div class="ends"><span>${l}</span><span>${h}</span></div></div>`)}
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;V[who][k]=+e.target.value;$('#o-'+k).textContent=show(k,e.target.value);clearTimeout(timer);timer=setTimeout(()=>play(V[who]),350)});
+$('#line').addEventListener('change',()=>play(V[who]));
+document.addEventListener('click',e=>{const b=e.target,d=b.dataset||{};if(d.who){who=d.who;lines();draw();numbers()}else if(d.start){V[who]=d.start<0?{}:{...D.start[who][d.start][1]};draw();play(V[who])}
+ else if(b.id==='play')play(V[who]);else if(b.id==='base')play({});
+ else if(b.id==='keep'){const n=kept.filter(r=>r.who===who).reduce((m,r)=>Math.max(m,+r.name.match(/\d+$/)?.[0]||0),0)+1;kept.push({who,name:NAME[who]+'の候補'+n,values:{...V[who]}});save()}
+ else if(d.kp)play(kept[d.kp].values,kept[d.kp].who);else if(d.ke){who=kept[d.ke].who;V[who]={...kept[d.ke].values};lines();draw()}else if(d.kd){kept.splice(d.kd,1);save()}});
+$('#goal').innerHTML=D.goals.map((g,i)=>`<option value="${i}">${g}</option>`).join('');
+const goal=async()=>{a.src='/goal.wav?i='+$('#goal').value;await a.play()};
+$('#hear').addEventListener('click',goal);$('#goal').addEventListener('change',()=>{goal();numbers()});
+$('#both').addEventListener('click',async()=>{await play(V[who]);await ended();setTimeout(goal,350)});
+lines();draw();list();numbers();
+</script></html>
