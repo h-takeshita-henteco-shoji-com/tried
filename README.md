@@ -310,7 +310,7 @@ noteの記事に動画を埋め込むため、動画の URL が先に要るか�
 1. 投稿の文面を `youtube.md` に書く。タイトル、説明、チャプター、タグの4つ。noteの URL は、記事の公開後に入れる。
 2. 動画は非公開で上げ、サムネイルを付ける。記事と同時に公開する。
 3. API で上げるときは、許可のしるし(`~/.config/cutout-chronicles/youtube/token.json`)の期限を、動画を作り始める前に確かめる。切れていたら、先に取り直す。chrome-devtools の Chrome では Google にログインできないため、間に合わなければ人が YouTube Studio から上げる。
-4. noteの公開後、説明文に記事の URL を入れる。
+4. noteの公開後、説明文に記事の URL を入れる。`code/henrobo/youtube_note_link.py` で足せる。
 
 動画の作り方は `code/henrobo/README.md` にまとめています。
 

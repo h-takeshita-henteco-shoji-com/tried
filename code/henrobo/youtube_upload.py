@@ -1,4 +1,4 @@
-"""#132 の動画を YouTube に上げ、タイトル・説明・サムネイルを付ける。#106 の youtube_upload.py を流用。
+"""その日の動画を YouTube に上げ、タイトル・説明・サムネイルを付ける。#106 の youtube_upload.py を流用。
 
 YouTube Data API(プログラムから YouTube を操作する窓口)を使う。chrome-devtools の Chrome では
 Google にログインできなかったため、cutout-chronicles と同じ許可のしるしを使う(同じチャンネル)。
@@ -8,8 +8,10 @@ Google にログインできなかったため、cutout-chronicles と同じ許�
 公開は記事と同時に人が決めるので、ここでは非公開(private)で上げる。
 
 使い方:
-  uv run --with google-auth --with google-api-python-client python code/henrobo/youtube_upload.py
-  uv run ... youtube_upload.py --update <動画ID>   タイトルと説明だけ送り直す(記事の URL を入れたあとなど)
+  uv run --with google-auth --with google-api-python-client python code/henrobo/youtube_upload.py <その日のフォルダ>
+  uv run ... youtube_upload.py <その日のフォルダ> --check           投稿先のチャンネルと文面を表示する。何も送らない
+  uv run ... youtube_upload.py <その日のフォルダ> --update <動画ID>  タイトルと説明だけ送り直す(記事の URL を入れたあとなど)
+動画は ~/henrobo-video/<Issue番号>/henrobo-<Issue番号>.mp4。Issue番号は log.md の issue から読む。
 文面は youtube.md から読む。記事の URL がまだ「(URL)」のときは、その行を外す。
 """
 import os
@@ -22,8 +24,11 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-DAY = Path(__file__).resolve().parents[2] / "2026/10-29-AIと図面のコラボレーション-01-AIに図面が何を表すか説明させる"
-VIDEO = Path.home() / "henrobo-video/132/henrobo-132.mp4"
+if len(sys.argv) < 2 or not (Path(sys.argv[1]) / "log.md").is_file():
+    sys.exit("使い方: youtube_upload.py <その日のフォルダ> [--check | --update <動画ID>]")
+DAY = Path(sys.argv[1]).resolve()
+ISSUE = re.search(r"^issue:\s*(\d+)", (DAY / "log.md").read_text(encoding="utf-8"), re.M).group(1)
+VIDEO = Path.home() / f"henrobo-video/{ISSUE}/henrobo-{ISSUE}.mp4"
 THUMB = DAY / "assets/thumbnail.jpg"
 TOKEN = Path.home() / ".config/cutout-chronicles/youtube/token.json"
 
@@ -50,11 +55,20 @@ def main():
     yt = youtube()
     snippet = {"title": title, "description": desc, "tags": tags, "categoryId": "28",
                "defaultLanguage": "ja", "defaultAudioLanguage": "ja"}
-    if len(sys.argv) > 2 and sys.argv[1] == "--update":
-        vid = sys.argv[2]
+    args = sys.argv[2:]
+    if args == ["--check"]:
+        ch = yt.channels().list(part="snippet", mine=True).execute()["items"][0]
+        print("チャンネル:", ch["snippet"]["title"], ch["id"])
+        print("動画:", VIDEO, f"{VIDEO.stat().st_size / 1e6:.0f}MB", "サムネイル:", THUMB.is_file())
+        print("タイトル:", title, f"{len(title)}字", "説明:", f"{len(desc)}字", "タグ:", tags)
+        return
+    if len(args) == 2 and args[0] == "--update":
+        vid = args[1]
         yt.videos().update(part="snippet", body={"id": vid, "snippet": snippet}).execute()
         print("updated", vid)
         return
+    if args:
+        sys.exit(f"分からない引数です: {args}")
     body = {"snippet": snippet, "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(str(VIDEO), chunksize=16 * 1024 * 1024, resumable=True))

@@ -11,11 +11,22 @@ videos.update は、送らなかった項目を消すことがあるので、タ
 """
 import sys
 import time
+from pathlib import Path
 
-from youtube_upload import youtube
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
 
+TOKEN = Path.home() / ".config/cutout-chronicles/youtube/token.json"
 KEEP = ("title", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage")
 MARK = "コードと記録:"
+
+
+def youtube():
+    c = Credentials.from_authorized_user_file(str(TOKEN))
+    if not c.valid:
+        c.refresh(Request())
+    return build("youtube", "v3", credentials=c)
 
 
 def read(yt, vid):
