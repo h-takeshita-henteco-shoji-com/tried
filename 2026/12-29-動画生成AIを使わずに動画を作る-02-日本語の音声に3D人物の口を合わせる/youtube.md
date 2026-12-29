@@ -6,7 +6,7 @@
 作り方: 台本 `henrobo-script.md`、場面 `henrobo_scenes.py`、読みの表 `tts-readings.tsv`。画面は `code/hekkoki/comparison/lips/explainer_slides.py` で作り、`~/henrobo-video/280/slides` に置いた。効果音は、ユーザーが用意したもの(リポジトリには置かない)。
 声: へんロボは Irodori-TTS v5 Small(`code/henrobo/voice_lines_irodori.py`)。
 
-動画ID: vhARuuZ_Jw0(https://youtu.be/vhARuuZ_Jw0 、2026-12-29に非公開で上げた。記事と同時に公開する)
+動画ID: vhARuuZ_Jw0(https://youtu.be/vhARuuZ_Jw0 、2026-12-29に公開)
 
 ## タイトル
 
@@ -37,7 +37,7 @@
 ・音ごとの時刻: Montreal Forced Aligner と日本語のモデル(McAuliffe、Sonderegger、CC BY 4.0)
 ・3D: Blender、GNM(Google)
 
-記事(note): (URL)
+記事(note): https://note.com/tried_hs/n/n3618a892729c
 第1回「3Dの人物を作る方法を比べてみた」: https://youtu.be/xPbaDbChy6Q
 コードと記録: https://github.com/h-takeshita-henteco-shoji-com/tried/tree/main/code/hekkoki/comparison/lips
 
@@ -62,4 +62,4 @@ Blender, 3DCG, リップシンク, 音声合成, Qwen3-TTS, Irodori-TTS, Montrea
 
 ## 再生リスト
 
-第1回の `youtube.md` に書いた再生リストの後ろに足す: https://www.youtube.com/playlist?list=PLAkzEnc6DG60
+第1回の `youtube.md` に書いた再生リストの4本目に足した: https://www.youtube.com/playlist?list=PLAkzEnc6DG60
