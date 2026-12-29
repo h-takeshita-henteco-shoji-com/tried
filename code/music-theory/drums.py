@@ -43,6 +43,23 @@ def _hat():
 KICK, SNARE, HAT = _kick(), _snare(), _hat()
 
 
+def open_until(sec):
+    """開いたハイハットを、sec 秒後に足で閉じて止めた音。閉じる瞬間の音は CLOSE_HAT を重ねる(#213)"""
+    t = _t(sec)
+    return _noise(len(t)) * np.exp(-t * 4) * np.minimum(1, (sec - t) / 0.006)
+
+
+def _close_hat():
+    """足で2枚を合わせて閉じたときの、短くつまった音"""
+    t = _t(0.05)
+    x = _rng.standard_normal(len(t))
+    x = np.diff(x, prepend=0)  # 差分を1回にして、叩いた音より低い音を残す
+    return x / np.abs(x).max() * np.exp(-t * 90)
+
+
+CLOSE_HAT = _close_hat()
+
+
 def pluck(f, sec):
     """弦をはじいたような音。旋律とベースに使う"""
     t = _t(sec + 0.2)
