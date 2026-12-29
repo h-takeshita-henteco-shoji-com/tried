@@ -23,6 +23,7 @@ F = 2070
 ref, paint, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 H0 = heads.load("mh" if "mh" in sys.argv else "gnm", paint)
 neutral, pose, EARS, SKIN = H0.neutral, H0.pose, H0.ears, H0.skin
+MINE = P.person(ref)  # 人物ごとの値(hair.json)。無ければ、下に書いたさよの値を使う
 VIEWS = ("front", "side")
 mask = {v: P.regions(ref / "hair" / (v + ".png")) for v in VIEWS}
 size = {v: mask[v][0].shape[::-1] for v in VIEWS}
@@ -56,7 +57,7 @@ for v in VIEWS:
 seen = weight > 0.05
 prob = np.where(seen, prob / np.maximum(weight, 1e-9), 0)
 # 真後ろは正面にも横にも写らないので、横から見えるうなじの生え際の高さより上を髪とみなす
-NAPE = 535  # 横の画像で、うなじの生え際の下の端(px)。その下は首の影や着物なので髪とみなさない
+NAPE = MINE.get("nape", 535)  # 横の画像で、うなじの生え際の下の端(px)。その下は首の影や着物なので髪とみなさない
 nape = -(NAPE - size["side"][1] / 2) / F * pose["side"][4] - pose["side"][5]
 prob = np.where(seen, prob, smooth01((neutral[:, 2] - nape) / 0.012))
 print("うなじの生え際の高さ", nape.round(3))
@@ -75,6 +76,7 @@ OUTLINE = {
     "side": [(62, 234), (50, 228), (35, 195), (28, 150), (40, 115), (60, 88), (100, 52), (130, 30), (160, 24), (190, 38), (208, 60), (175, 95), (150, 125), (120, 152), (100, 185)],
     "front": [(222, 80), (240, 60), (290, 38), (320, 27), (345, 24), (380, 35), (400, 55), (415, 85)],
 }
+OUTLINE = {**OUTLINE, **MINE.get("outline", {})}  # 正面からまげが見えない人物では、front を空にする
 solid = {v: ndimage.binary_fill_holes(ndimage.binary_opening(~mask[v][0], iterations=5)) for v in VIEWS}
 hairy = {v: ndimage.binary_opening(mask[v][1], iterations=5) for v in VIEWS}
 
@@ -96,7 +98,7 @@ def bun_axes(b):
 
 
 side = np.array(OUTLINE["side"], float)
-gx, gy = np.meshgrid(np.arange(0, 320, 2), np.arange(0, 320, 2))
+gx, gy = np.meshgrid(np.arange(0, 440, 2), np.arange(0, 440, 2))
 grid = np.stack([gx.ravel(), gy.ravel()], 1).astype(float)
 
 
@@ -107,8 +109,9 @@ def within(p):
 
 lump = within(side)
 # まげと頭の境目より頭の側は、まげが埋まっていても見えないので数えない
-seam = np.array([208 - 62, 60 - 234.0])
-shown = (grid[:, 0] - 62) * seam[1] - (grid[:, 1] - 234) * seam[0] > -8 * np.linalg.norm(seam)
+low, high = np.array(MINE.get("seam", [[62, 234], [208, 60]]), float)
+seam = high - low
+shown = (grid[:, 0] - low[0]) * seam[1] - (grid[:, 1] - low[1]) * seam[0] > -8 * np.linalg.norm(seam)
 top = np.array(OUTLINE["front"], float)
 
 
@@ -117,10 +120,13 @@ def bun_cost(b):
         return 9.0
     x = bun_points(b)
     a = within(pixel(x, "side")[0])
+    loss = 1 - (a & lump).sum() / ((a & shown) | lump).sum() + 0.3 * max(0, 0.45 - (a & shown).sum() / a.sum())
+    if not len(top):
+        return loss + abs(b[6]) / 0.02
     f = pixel(x, "front")[0]
     f = f[ConvexHull(f).vertices]
     edge = np.concatenate([f + (np.roll(f, -1, 0) - f) * k for k in (0, 0.25, 0.5, 0.75)])
-    return 1 - (a & lump).sum() / ((a & shown) | lump).sum() + 0.3 * max(0, 0.45 - (a & shown).sum() / a.sum()) + cKDTree(edge).query(top)[0].mean() / 40
+    return loss + cKDTree(edge).query(top)[0].mean() / 40
 
 
 R = Rotation.from_rotvec(pose["side"][:3]).as_matrix()
@@ -138,7 +144,7 @@ a = within(pixel(x, "side")[0])
 print("まげ", bun.round(4), "外れ", round(best.fun, 3), "横の重なり", round(float((a & lump).sum() / ((a & shown) | lump).sum()), 3))
 
 # 3. 極座標の格子
-GATHER = (100, 200)  # 横の画像で、毛が集まって見える点(px)。まげの下の端にあたる
+GATHER = MINE.get("gather", (100, 200))  # 横の画像で、毛が集まって見える点(px)。まげの下の端にあたる
 g3 = np.array([(GATHER[0] - size["side"][0] / 2) / F * depth, depth, -(GATHER[1] - size["side"][1] / 2) / F * depth])
 g3 = ((g3 - pose["side"][3:]) @ R) * [0, 1, 1]
 pole = g3 - mid  # 毛の流れは左右対称にする
@@ -180,9 +186,41 @@ for v in VIEWS:
     rim = solid[v] & ndimage.binary_dilation(~solid[v], iterations=2) & ndimage.binary_dilation(hairy[v], iterations=14)
     y, x = np.nonzero(rim)
     e = np.stack([x, y], 1)[::2].astype(float)
-    bunny = ConvexHull(OUTLINE[v]).equations
-    e = e[(e @ bunny[:, :2].T + bunny[:, 2]).max(1) > (30 if v == "front" else 8)]
-    edge_px[v] = e[e[:, 1] < (560 if v == "side" else 340)]  # 着物と、正面の耳より下は除く
+    if len(OUTLINE[v]):
+        bunny = ConvexHull(OUTLINE[v]).equations
+        e = e[(e @ bunny[:, :2].T + bunny[:, 2]).max(1) > (30 if v == "front" else 8)]
+    edge_px[v] = e[e[:, 1] < (MINE.get("bottom", 560) if v == "side" else 340)]  # 着物と、正面の耳より下は除く
+LINE = np.array([A[: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(nb)])  # 生え際の角度
+LINE = ndimage.gaussian_filter1d(ndimage.median_filter(LINE, 5, mode="wrap"), 1.5, mode="wrap")
+extra = {}
+if MINE.get("fine"):  # 生え際を、なめらかにする前の絵から1度の細かさで読む。中央のとがりや、こめかみの後退を残す
+    fine = np.deg2rad(np.arange(25, 135, 0.25))
+    total, share = np.zeros(nb), np.zeros(nb)
+    for v in VIEWS:
+        soft = ndimage.gaussian_filter(mask[v][1].astype(float), 1.5)
+        R = Rotation.from_rotvec(pose[v][:3]).as_matrix()
+        for flip in ((1,) if v == "front" else (1, -1)):
+            f2, p2 = np.meshgrid(fine, B, indexing="ij")
+            r2 = ndimage.map_coordinates(np.concatenate([rs, rs[:, :1]], 1), [f2 / (A[1] - A[0]), p2 / (B[1] - B[0])], order=1, mode="nearest")
+            d2 = unit(f2, p2) * [flip, 1, 1]
+            uv, y = pixel(mid * [flip, 1, 1] + r2[..., None] * d2, v)
+            face = np.clip(-((d2 @ R.T) * y).sum(-1) / np.linalg.norm(y, axis=-1), 0, 1)
+            inside = sample(soft, uv) > 0.5
+            for j in range(nb):
+                # 生え際らしい所の近くで、髪から肌に変わる角度を探す
+                near = np.flatnonzero((np.abs(fine - LINE[j]) < np.deg2rad(16)) & (face[:, j] > 0.3))
+                turn = [k for k in near[:-1] if inside[k, j] and not inside[k + 1, j]]
+                if turn:
+                    k = min(turn, key=lambda q: abs(fine[q] - LINE[j]))
+                    w = face[k, j] ** 4
+                    total[j] += fine[k] * w
+                    share[j] += w
+    LINE = np.where(share > 0.02, total / np.maximum(share, 1e-9), LINE)
+    LINE = (LINE + LINE[(-np.arange(nb) + nb // 2) % nb]) / 2 if MINE.get("even") else LINE
+    LINE = ndimage.gaussian_filter1d(ndimage.median_filter(LINE, 5, mode="wrap"), 1.8, mode="wrap")
+    pr = 1 / (1 + np.exp(-(LINE[None] - aa) / np.deg2rad(1.2)))
+    bald = pr.ravel() < 0.45
+    extra = {"line": LINE, "soft": np.array(MINE.get("soft", [1.6, 1.6]))}
 t = np.full((na, nb), 0.012)
 t[pr < 0.45] = 0
 for step in range(14):
@@ -216,6 +254,10 @@ for step in range(14):
     H = smooth.T @ smooth * lam + diags(seen.astype(float) + bald * 30.0 + under)
     t = spsolve(H.tocsc(), want * seen + under * 0.012).reshape(na, nb)
     t = np.clip(t, 0, 0.045)
+    if "rise" in MINE:  # 生え際からの角度1度につき、厚みを何mmまで増やしてよいか。急に厚くすると、髪が前へ突き出す
+        t = np.minimum(t, np.maximum(LINE[None] - aa, 0) * np.rad2deg(1) * MINE["rise"] / 1000 + 0.001)
+if MINE.get("even_out"):  # 厚みの急な山をならす。山があると、毛先が折れて逆立つ
+    t = ndimage.gaussian_filter(t, (MINE["even_out"], MINE["even_out"] * 3.5), mode=("nearest", "wrap")) * np.clip((LINE[None] - aa) / np.deg2rad(5), 0, 1)
 print("外形との差 平均mm", {k: round(v, 2) for k, v in gaps.items()}, "厚みmm 中央/最大", np.median(t[pr > 0.5] * 1000).round(1), (t.max() * 1000).round(1))
 
 # 採点用に、斜めの画像のカメラの向きだけを、顔の特徴点から求める。髪の設計には使わない
@@ -238,7 +280,7 @@ def off(q):
 res = least_squares(off, pose["oblique"], loss="soft_l1", x_scale=[0.1, 0.1, 0.1, 0.05, 0.05, 0.05])
 pose["oblique"] = res.x
 print("斜めの向き 度", np.rad2deg(Rotation.from_rotvec(res.x[:3]).as_euler("zyx")).round(1), "点のずれpx", np.linalg.norm(off(res.x).reshape(-1, 2) * 3, axis=1).mean().round(2))
-np.savez_compressed(out, scale=H0.scale, shift=H0.shift, pose_oblique=res.x, gather=g3, mid=mid, pole=pole, e1=e1, e2=e2, A=A, B=B, rs=rs, t=t, pr=pr, bun=bun, bun_axes=bun_axes(bun), prob=prob, neutral=neutral, pose_front=pose["front"], pose_side=pose["side"])
+np.savez_compressed(out, **extra, size_front=size["front"], size_side=size["side"], size_oblique=size["oblique"], whole=bool(MINE.get("whole")), into=MINE.get("into", 0.62), silver=np.array(MINE.get("silver", [0.0, 0.0])), scale=H0.scale, shift=H0.shift, pose_oblique=res.x, gather=g3, mid=mid, pole=pole, e1=e1, e2=e2, A=A, B=B, rs=rs, t=t, pr=pr, bun=bun, bun_axes=bun_axes(bun), prob=prob, neutral=neutral, pose_front=pose["front"], pose_side=pose["side"])
 
 if "check" in sys.argv:
     from PIL import Image

@@ -1,9 +1,14 @@
 """まぶたの皮膚を、眼球の面に沿って鼻のほうへ滑らせる。体・まつげ・まぶたの線・涙の線に同じ式を使う。"""
 
+import os
+
 import numpy as np
 
 CENTER = {1: np.array([0.0273, -0.0887, 1.4177]), -1: np.array([-0.0272, -0.0889, 1.4176])}  # 左目(着る人から見て)が1
 RADIUS = 0.01304
+if os.environ.get("EYES_AT"):  # さよ以外の人物の眼球の中心。左目、右目の順に x,y,z,x,y,z(m)
+    _c = np.array([float(x) for x in os.environ["EYES_AT"].split(",")])
+    CENTER = {1: _c[:3], -1: _c[3:]}
 # 眼球の中心から見た、鼻のほうへの角度(度)と、滑らせる角度(度)
 AT = np.array([-80.0, -50.0, 0.0, 38.0, 58.0, 85.0])
 MOVE = np.array([0.0, 3.0, 5.0, 13.0, 9.0, 0.0])
