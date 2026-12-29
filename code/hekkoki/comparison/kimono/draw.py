@@ -92,7 +92,9 @@ if LIVE:
     fallen = co.reshape(-1, 3) - rest_v
 faces = {}  # 表情の形(元の向きでの移動量)
 if LIVE and "smile" in root.keys():
-    for n in ("brow_up", "brow_worry", "brow_down", "smile", "squint", "press", "A", "I", "U", "E", "O"):
+    for n in ("brow_up", "brow_worry", "brow_down", "smile", "squint", "wide", "stretch", "clench", "press", "A", "I", "U", "E", "O"):
+        if n not in keys:  # wide、stretch、clench は、#280 で足した
+            continue
         keys[n].data.foreach_get("co", co)
         faces[n] = co.reshape(-1, 3) - rest_v
 skull = bpy.data.objects.new("HeadTurn", None)  # 髪・眉・まつげ・瞳を、頭の動きに付ける

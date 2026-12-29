@@ -42,6 +42,9 @@ SHAPES = {
     "brow_down": (dict(brow_in={Z: -3.5, X: -1.8}, brow_mid={Z: -2.2}, brow_out={Z: 0.3}), HOLD_EYE + HOLD_LOW, ["up", "low", "jaw"]),
     "smile": (dict(corner={Z: 4.0, X: 4.4, Y: 1.4}, cheek={Z: 2.4}, fold={Z: 1.4, X: 1.2}, upq={Z: 1.5, X: 1.8, Y: 0.5}, lowq={Z: 1.9, X: 1.8, Y: 0.5}), ["brow_in", "brow_mid", "brow_out", "lid_up", "eye_in", "eye_out", "nose"], ["jaw"]),
     "squint": (dict(lid_low={Z: 2.6}, cheek={Z: 1.8}), ["brow_in", "brow_mid", "brow_out", "corner", "nose", "eye_in"], ["up", "low", "jaw"]),
+    "wide": (dict(lid_up={Z: 2.6}, lid_low={Z: -0.5}), ["brow_in", "brow_mid", "brow_out", "eye_in", "eye_out"] + HOLD_LOW, ["up", "low", "jaw"]),  # 目を見開く
+    "stretch": (dict(corner={X: 4.2, Z: 0.3, Y: 1.2}, upq={X: 1.6, Z: 0.1}, lowq={X: 1.8, Z: 0.0}), ["brow_in", "brow_mid", "brow_out", "nose"] + HOLD_EYE, ["jaw"]),  # 口角を真横に引く。下げると、への字に見える
+    "clench": (dict(corner={Z: 0.4, X: 0.6}), ["brow_in", "brow_mid", "brow_out", "nose", "cheek"] + HOLD_EYE, []),  # 口角を下げずに、唇を固く結ぶ
     "press": (dict(corner={Z: -0.8, X: 0.8}), ["brow_in", "brow_mid", "brow_out", "nose", "cheek"] + HOLD_EYE, []),
     "A": (dict(corner={X: -0.6, Z: -1.5}), ["brow_in", "brow_mid", "brow_out", "nose"] + HOLD_EYE, []),
     "I": (dict(corner={X: 3.0, Z: 0.4}), ["brow_in", "brow_mid", "brow_out", "nose"] + HOLD_EYE, []),
@@ -50,7 +53,7 @@ SHAPES = {
     "O": (dict(corner={X: -3.4, Y: -1.2, Z: -0.6}), ["brow_in", "brow_mid", "brow_out", "nose"] + HOLD_EYE, []),
 }
 CENTER = {"brow_worry": {"brow_c": {Z: 3.2}, "fore": {Z: 0.8}}, "brow_up": {"brow_c": {Z: 3.6}, "fore": {Z: 1.5}}, "brow_down": {"brow_c": {Z: -2.6}},
-          "smile": {"up": {Z: 0.3}, "low": {Z: 0.7}}, "press": {"up": {Z: -1.4, Y: 0.8}, "low": {Z: 1.4, Y: 0.8}, "jaw": {Z: 0.6}},
+          "smile": {"up": {Z: 0.3}, "low": {Z: 0.7}}, "stretch": {"up": {Z: 0.0}, "low": {Z: 0.0}}, "clench": {"up": {Z: -1.5, Y: 1.0}, "low": {Z: 1.5, Y: 1.0}, "jaw": {Z: 0.6}}, "press": {"up": {Z: -1.4, Y: 0.8}, "low": {Z: 1.4, Y: 0.8}, "jaw": {Z: 0.6}},
           "A": {"up": {Z: 1.2}, "low": {Z: -11.0}, "jaw": {Z: -11.0}}, "I": {"up": {Z: 1.0}, "low": {Z: -3.6}, "jaw": {Z: -2.4}}, "U": {"up": {Z: 0.2, Y: -3.2}, "low": {Z: -2.6, Y: -3.2}, "jaw": {Z: -2.0}},
           "E": {"up": {Z: 1.2}, "low": {Z: -6.2}, "jaw": {Z: -5.0}}, "O": {"up": {Z: 0.6, Y: -2.4}, "low": {Z: -7.0, Y: -2.2}, "jaw": {Z: -7.0}}}
 out, report = {}, {}
@@ -77,7 +80,7 @@ for name, (move, hold, still) in SHAPES.items():
     for k in still:
         for axis in (X, Y, Z):
             ask(P[k], axis, 0.0)
-    if name in ("U", "O", "A", "I", "E", "press"):  # 左右の対称を保つ
+    if name in ("U", "O", "A", "I", "E", "press", "stretch", "clench"):  # 左右の対称を保つ
         for k in ("up", "low", "jaw"):
             ask(P[k], X, 0.0)
     M, y = np.array(rows), np.array(want)

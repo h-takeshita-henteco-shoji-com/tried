@@ -1,0 +1,42 @@
+# design_compare.py の設定。1回の実行で、この1パターンから wav を1本だけ生成する
+output: ~/Downloads/voice
+name: sayo        # ファイル名の頭に付ける名前
+model: qwen              # qwen(Qwen3-TTS VoiceDesign)か voxcpm(VoxCPM2)。下の同じ名前の設定が使われる
+
+text: あの、すみません。えっと、もしよかったら、なんですけど。この席、隣に座ってもいいですか？あ、だめなら全然、大丈夫です。
+
+instruct: |-
+  A woman in her mid-20s. Soft, delicate, slender voice with a smooth, gently rounded tone, in a medium pitch, with low volume. Timid and shy, speaking hesitantly at a slightly slow pace, with small pauses and sentence endings that trail off quietly. Natural, everyday conversational tone, as if nervously talking to someone she has just met.
+
+seed: 1
+min_free_memory_percent: 15  # 空きメモリがこれを下回っていたら、生成しない
+
+# model: qwen のときに使う設定
+qwen:
+  generate:  # generate_voice_design に渡す引数。値は generation_config.json のデフォルト値
+    language: Japanese
+    non_streaming_mode: true
+    do_sample: true
+    temperature: 0.9
+    top_k: 50
+    top_p: 1.0
+    repetition_penalty: 1.05
+    # sub-talker(細かい音色のコードブックを予測する側)のサンプリング
+    subtalker_dosample: true
+    subtalker_temperature: 0.9
+    subtalker_top_k: 50
+    subtalker_top_p: 1.0
+    max_new_tokens: 8192
+  load:  # from_pretrained に渡す引数
+    pretrained_model_name_or_path: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+    device_map: mps
+    dtype: bfloat16
+
+# model: voxcpm のときに使う設定
+voxcpm:
+  generate:  # generate に渡す引数
+    cfg_value: 2.0
+    inference_timesteps: 10
+  load:  # from_pretrained に渡す引数
+    hf_model_id: openbmb/VoxCPM2
+    load_denoiser: false
