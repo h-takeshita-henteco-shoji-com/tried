@@ -15,6 +15,7 @@ K は `~/Library/Caches/tried/277`。見本は `run kinu/crop.py 第3回の asse
 |6|`run talk/faces.py K/master/kinu-act.blend 出力先 名前=値…`|表情を変えて描く。`YAW` は顔の向き(度)|
 |7|`run kinu/judge.py K K/judge`|名前を伏せて、年齢と人物を答える画面を作る|
 
+- `note_figures.py` は記事の図を、`explain.py` は解説動画の画面を作る。どちらも、描いた画像を並べるだけである。
 - `blend.py` は、しわを深くした見本(`K/ref/angles-older-v1.png`)の目じりだけを、肌の色を取る絵に重ねる。頭の形を合わせる絵は変えない。
 - しわの筋の場所は `folds.py` が正面の絵から読み取る。`skin/textures.py` の `AGE=1` は、しわ、目じり、涙袋の濃淡を肌に残す。
 - 倍率は、肌の色を見本に合わせる値。きぬは `1.008,0.761,0.465`、さよは `0.647,0.632,0.551`。
