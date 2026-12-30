@@ -4,7 +4,7 @@ YouTube Data API(プログラムから YouTube を操作する窓口)を使う�
 Google にログインできなかったため、cutout-chronicles と同じ許可のしるしを使う(同じチャンネル)。
 許可のしるしは ~/.config/cutout-chronicles/youtube/token.json。リポジトリには入れない。
 
-カテゴリは 28(科学と技術)、言語 ja、子ども向けではない。
+カテゴリは 28(科学と技術)。youtube.md に「## カテゴリ」の節があれば、その先頭の番号を使う(音楽理論の連載は 27 教育。#214)。言語 ja、子ども向けではない。
 公開は記事と同時に人が決めるので、ここでは非公開(private)で上げる。
 
 使い方:
@@ -40,7 +40,8 @@ def texts():
     desc = "\n".join(l for l in sec("説明").splitlines() if "(URL)" not in l)
     desc = re.sub(r"\n{3,}", "\n\n", desc)
     tags = [t.strip() for t in sec("タグ").split(",") if t.strip()]
-    return title, desc, tags
+    cat = re.match(r"\d+", sec("カテゴリ")).group() if "## カテゴリ\n" in s else "28"
+    return title, desc, tags, cat
 
 
 def youtube():
@@ -51,16 +52,16 @@ def youtube():
 
 
 def main():
-    title, desc, tags = texts()
+    title, desc, tags, cat = texts()
     yt = youtube()
-    snippet = {"title": title, "description": desc, "tags": tags, "categoryId": "28",
+    snippet = {"title": title, "description": desc, "tags": tags, "categoryId": cat,
                "defaultLanguage": "ja", "defaultAudioLanguage": "ja"}
     args = sys.argv[2:]
     if args == ["--check"]:
         ch = yt.channels().list(part="snippet", mine=True).execute()["items"][0]
         print("チャンネル:", ch["snippet"]["title"], ch["id"])
         print("動画:", VIDEO, f"{VIDEO.stat().st_size / 1e6:.0f}MB", "サムネイル:", THUMB.is_file())
-        print("タイトル:", title, f"{len(title)}字", "説明:", f"{len(desc)}字", "タグ:", tags)
+        print("タイトル:", title, f"{len(title)}字", "説明:", f"{len(desc)}字", "タグ:", tags, "カテゴリ:", cat)
         return
     if len(args) == 2 and args[0] == "--update":
         vid = args[1]
