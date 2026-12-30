@@ -139,12 +139,13 @@ def load_movie_sound(it):
     return [(t, x[round(a * SR):round(b * SR)]) for t, a, b in zip(names, cuts, cuts[1:]) if b > a]
 
 
-def load_sound(rel):
+def load_sound(rel, fade=True):
     """assets の音のファイルを、声と同じ形(SR、モノラル)にして読む。
 
     "ファイル名#始めの秒-終わりの秒" と書くと、その区間だけを読む(#211)。長い音を分けて、字幕の名前を替えるため。
+    頭の "+" は、前の音から止めずに鳴らす印(#214)。次の音が "+" なら、fade を False にして、終わりを小さくしない。
     """
-    rel, _, part = rel.partition("#")
+    rel, _, part = rel.lstrip("+").partition("#")
     src = f"{A}/{rel}"
     dst = f"{WORK}/snd-{os.path.basename(rel)}"
     run(["-i", src, "-ac", "1", "-ar", str(SR), dst])
@@ -152,8 +153,9 @@ def load_sound(rel):
     if part:
         a, b = (float(v) for v in part.split("-"))
         x = x[int(a * SR):int(b * SR)].copy()
-        n = min(len(x), int(0.05 * SR))
-        x[-n:] *= np.linspace(1, 0, n)  # 切った所で、雑音が出ないようにする
+        if fade:
+            n = min(len(x), int(0.05 * SR))
+            x[-n:] *= np.linspace(1, 0, n)  # 切った所で、雑音が出ないようにする
     return x
 
 
@@ -171,14 +173,14 @@ def place():
 
         def add_sounds(k):
             nonlocal pos, first
-            for after, rel, label in sounds:
-                if after == k:
-                    if not first:
-                        pos += GAP_LINE
-                    first = False
-                    x = load_sound(rel)
-                    clips.append((pos, x, f"♪ {label}", False, True))
-                    pos += len(x) / SR
+            here = [(rel, label) for after, rel, label in sounds if after == k]
+            for (rel, label), (following, _) in zip(here, here[1:] + [("", "")]):
+                if not first and not rel.startswith("+"):
+                    pos += GAP_LINE
+                first = False
+                x = load_sound(rel, fade=not following.startswith("+"))
+                clips.append((pos, x, f"♪ {label}", False, True))
+                pos += len(x) / SR
         add_sounds(0)
         for k, ln in enumerate(sc["lines"], 1):
             if not first:
