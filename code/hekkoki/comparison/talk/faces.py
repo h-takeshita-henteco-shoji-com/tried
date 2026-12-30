@@ -1,5 +1,6 @@
 """python faces.py 原本.blend 出力先 名前=値の並び ... : 表情を変えて顔を描く。値は brow_up:0.8,blink:0.2 のように書く。look は 横/縦(度)。Blender環境で実行する。"""
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,8 +12,8 @@ out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
 s = bpy.context.scene
 root, look = bpy.data.objects["Yome"], bpy.data.objects["LookAt"]
-root.rotation_euler.z = np.radians(0.75)
-s.cycles.samples = 64
+root.rotation_euler.z = np.radians(0.75 + float(os.environ.get("YAW", 0)))  # YAW は、右を向かせる角度(度)
+s.cycles.samples = int(os.environ.get("SAMPLES", 64))
 rest = {k: root[k] for k in root.keys() if isinstance(root[k], float)}
 middle = (bpy.data.objects["Eye.L"].location + bpy.data.objects["Eye.R"].location) / 2
 for a in sys.argv[3:]:

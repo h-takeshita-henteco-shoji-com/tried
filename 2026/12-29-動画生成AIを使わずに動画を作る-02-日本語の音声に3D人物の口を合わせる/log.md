@@ -4,7 +4,7 @@ title: 日本語の音声に3D人物の口を合わせる
 issue: 280
 parent: 275
 ai: Claude Code、Qwen3-TTS、Irodori-TTS
-minutes:
+minutes: 60
 result: 音の時刻に合わせて口の形を切り替える方法を採用した。
 status: 公開済
 url: https://note.com/tried_hs/n/n3618a892729c

@@ -57,9 +57,10 @@ if os.environ.get("BODY") == "mh":  # MakeHuman の体。写した結果のフ�
     go = lambda x: (x - D["shift"]) * k
 else:
     s = studio.start()
-    root, body, center = render.load("F2parts")
-    keys = render.expressions("F2parts", body)
-    d = np.load(render.folder / "F2parts.npz")
+    CODE = os.environ.get("CODE", "F2parts")  # 体の名前。さよは F2parts
+    root, body, center = render.load(CODE)
+    keys = render.expressions(CODE, body)
+    d = np.load(render.folder / (CODE + ".npz"))
 
 
 
@@ -172,13 +173,15 @@ def strips(name, x, material, seed):
     return add(bpy.data.objects.new(name, m))
 
 
-def curves(name, x, material, radius, tip=0.35):
+def curves(name, x, material, radius, tip=0.35, white=None):
     n, a = x.shape[:2]
     h = bpy.data.hair_curves.new(name)
     h.add_curves([a] * n)
     h.attributes["position"].data.foreach_set("vector", go(x.reshape(-1, 3)).astype("f4").ravel())
     r = radius * (1 - (1 - tip) * np.linspace(0, 1, a) ** 3)
     h.attributes.new("radius", "FLOAT", "POINT").data.foreach_set("value", np.tile(r, n).astype("f4"))
+    if white is not None:
+        h.attributes.new("white", "FLOAT", "CURVE").data.foreach_set("value", white.astype("f4"))
     h.materials.append(material)
     return add(bpy.data.objects.new(name, h))
 
@@ -224,6 +227,12 @@ def strand_material():
         h.inputs[key].default_value = value
     info = t.nodes.new("ShaderNodeHairInfo")
     t.links.new(info.outputs["Random"], h.inputs["Random"])
+    if WHITE:  # 白髪は、色素(メラニン)をほとんど持たない毛にする
+        tag, less = t.nodes.new("ShaderNodeAttribute"), t.nodes.new("ShaderNodeMapRange")
+        tag.attribute_name = "white"
+        less.inputs["To Min"].default_value, less.inputs["To Max"].default_value = 0.97, 0.06
+        t.links.new(tag.outputs["Fac"], less.inputs["Value"])
+        t.links.new(less.outputs["Result"], h.inputs["Melanin"])
     t.links.new(h.outputs[0], o.inputs[0])
     return m
 
@@ -299,12 +308,14 @@ if kind == "H2":
         strips(key, z[key], ink, i)
 if kind in ("H3", "H4"):
     z = np.load(folder / "hair.npz")
+    WHITE = "white_main" in z and not os.environ.get("BLACK")  # BLACK=1 で、白髪も黒く描く
     ink = strand_material()
+    tag = lambda k, step=1: z["white_" + k][::step] if WHITE else None
     part = 4 if kind == "H4" else 1  # 塊と合わせるときは、外側の毛だけを4分の1の本数で使う
     thick = 0.000056 * (1.25 if kind == "H4" else 1)
-    curves("main", z["main"][::part], ink, thick)
-    curves("knot", z["knot"][::part], ink, thick)
-    curves("wisp", z["wisp"], ink, 0.000045, 0.3)
+    curves("main", z["main"][::part], ink, thick, white=tag("main", part))
+    curves("knot", z["knot"][::part], ink, thick, white=tag("knot", part))
+    curves("wisp", z["wisp"], ink, 0.000045, 0.3, white=tag("wisp"))
 build = time.time() - t1
 
 if "gpu" in sys.argv:
@@ -322,6 +333,7 @@ cam.data.type = "PERSP"
 F = 2070.0
 times = {}
 SIZE = {"front": (612, 848), "side": (608, 848), "oblique": (608, 848)}
+SIZE = {v: tuple(int(x) for x in D["size_" + v]) if "size_" + v in D else q for v, q in SIZE.items()}
 
 
 def shoot(path, w, h):

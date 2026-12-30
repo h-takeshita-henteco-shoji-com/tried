@@ -36,6 +36,9 @@ def title_image(thumb, w=1920, h=1080):
     for x in range(w):  # 左ほど暗くして、題を読みやすくする
         sd.line((x, 0, x, h), fill=(20, 24, 32, int(235 - 120 * x / w)))
     im.paste(shade, (0, 0), shade)
+    for path, px, py, pw in thumb.get("pasted", ()):  # 暗くせずに見せる絵。(ファイル, 左, 上, 幅)は1920×1080の座標(#277)
+        pic = Image.open(path).convert("RGB")
+        im.paste(pic.resize((int(pw * s), int(pw * s * pic.height / pic.width)), Image.LANCZOS), (int(px * s), int(py * s)))
     d = ImageDraw.Draw(im)
     x, y = int(90 * s), int(150 * s)
     for text, size, color, gap in ((thumb["tag"], 64, (170, 210, 255), 40), (thumb["title"][0], 150, (255, 255, 255), 30),

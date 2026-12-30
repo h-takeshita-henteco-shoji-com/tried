@@ -19,6 +19,7 @@ A, B, mid = D["A"], D["B"], D["mid"]
 pr = ndimage.gaussian_filter(D["pr"], (0.6, 1.5), mode=("nearest", "wrap"))
 line = np.array([A[: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(len(B))])
 line = ndimage.gaussian_filter1d(ndimage.median_filter(line, 5, mode="wrap"), 1.5, mode="wrap")
+line = D["line"] if "line" in D else line  # 絵から細かく読んだ生え際があれば、それを使う
 v = D["neutral"] - mid
 u = v / np.linalg.norm(v, axis=1, keepdims=True)
 a = np.arccos(np.clip(u @ D["pole"], -1, 1))

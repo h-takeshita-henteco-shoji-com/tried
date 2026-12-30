@@ -39,6 +39,7 @@ w = np.stack([(1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b], 1)
 pos = np.einsum("sk,qkd->qsd", w, v[H.quads[box]]).reshape(-1, 3)
 at = np.einsum("sk,qkd->qsd", w, H.uv[box]).reshape(-1, 2)
 row, col = (at[:, 1] * N).astype(int).clip(0, N - 1), (at[:, 0] * N).astype(int).clip(0, N - 1)
+LID = P.person(ref).get("lid", 1.0)  # 二重の線の高さ。まぶたが下がった人物では小さくする
 groove, total = np.zeros((N, N)), np.zeros((N, N))
 value = np.zeros(len(pos))
 for s in (-1, 1):
@@ -47,7 +48,7 @@ for s in (-1, 1):
     rim = np.stack([x] + [np.interp(x, rim[:, 0], rim[:, i]) for i in (1, 2)], 1)
     d, i = cKDTree(rim).query(pos)
     u = i / 199 if s > 0 else 1 - i / 199  # 0 が目がしら
-    high = 0.0011 + 0.0016 * np.sin(np.pi * np.clip(u * 0.80 + 0.06, 0, 1)) + 0.0004 * u
+    high = 0.0011 + LID * 0.0016 * np.sin(np.pi * np.clip(u * 0.80 + 0.06, 0, 1)) + 0.0004 * u
     strong = np.clip((u - 0.10) / 0.25, 0, 1) * np.clip((1.0 - u) / 0.08, 0.35, 1)  # 目がしら側は消えていく
     above = pos[:, 2] > rim[i, 2]
     value = np.maximum(value, above * (d < 0.006) * strong * np.exp(-(((d - high) / 0.00030) ** 2)))
@@ -105,11 +106,11 @@ for s in (-1, 1):
     c = z["front"][features.EYE[s]].mean(0)
     Y, X = np.mgrid[:height, :width]
     m = feat["brow"] * (np.abs(X - c[0]) < u * 0.5) * (Y < c[1])
-    m = np.where(m > 0.12, m, 0) ** float(os.environ.get("BROWPOW", 1.6))
+    m = np.where(m > 0.12, m, 0) ** float(os.environ.get("BROWPOW", P.person(ref).get("browpow", 1.6)))
     xs = np.nonzero(m.sum(0) > 0.5)[0]
     head = (X - xs.min()) / np.ptp(xs)
     m = m * np.clip((head if s > 0 else 1 - head) / 0.22, 0.12, 1)  # 眉がしらは毛を減らす
-    n = int(os.environ.get("BROWS", 750))
+    n = int(os.environ.get("BROWS", P.person(ref).get("brows", 750)))
     k = rng.choice(m.size, n, p=(m / m.sum()).ravel())
     q = np.stack([k % width, k // width], 1) + rng.uniform(-0.5, 0.5, (n, 2))
     along = (q[:, 0] - xs.min()) / np.ptp(xs)

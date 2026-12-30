@@ -28,7 +28,8 @@ CLAY, HAIR = np.array([0.68, 0.38, 0.234]), np.array([0.019, 0.011, 0.012])
 CONTRAST = 1.35  # 描画の色変換で差が弱まる分を戻す。paint.py と同じ値
 DELIGHT = 0.9
 EYES, FINISH = bool(os.environ.get("EYES")), bool(os.environ.get("FINISH"))
-MIDDLE = 0.6  # しわやくぼみの影を弱める割合
+AGE = bool(os.environ.get("AGE"))  # 年配の肌。しわ、目じり、涙袋の濃淡を残す
+MIDDLE = 0.1 if AGE else 0.6  # しわやくぼみの影を弱める割合
 family, ref, paint, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[5])
 D = np.load(sys.argv[4])
 out.mkdir(parents=True, exist_ok=True)
@@ -44,15 +45,26 @@ if family == "gnm":  # 微笑みの量は保存していないので、同じ計
 nn = normals(H.posed, H.tri)
 
 
+def art(view):
+    """肌の色を取る絵。しわを足した絵(skin/)があれば、そちらを使う"""
+    p = ref / "skin" / (view + ".png")
+    return p if p.exists() else ref / "hair" / (view + ".png")
+
+
 def picture(view):
     """絵を読み、髪・背景・着物・鼻の穴・目の中を除いた肌の範囲を決める"""
     path = ref / "hair" / (view + ".png")
-    im, feat = features.read(path, z[view], sides=(-1, 1) if view == "front" else (), unit=None if view == "front" else 144.2)
+    im, feat = features.read(art(view), z[view], sides=(-1, 1) if view == "front" else (), unit=None if view == "front" else 144.2)
     back, hair = P.regions(path)
     u = feat["unit"]
     lum = im.mean(2)
     fine = (ndimage.grey_closing(blur(lum, 0.5), 9) - blur(lum, 0.5)) > 9  # 肌にかかった細い毛
     near = ndimage.distance_transform_edt(~hair) < u * 0.45
+    if AGE:  # 目じりと額のしわを、ほつれ毛と取り違えない。横の絵では、目じりの後ろだけ
+        ey, ex = np.mgrid[: lum.shape[0], : lum.shape[1]]
+        e0 = z[view][features.EYE[-1]].mean(0)
+        ahead = True if view == "front" else (ex > e0[0] - u * 0.92) & (ey > e0[1] - u * 0.30) & (ey < e0[1] + u * 0.25)  # 目の高さの帯だけ。上下は、ほつれ毛やもみあげが写る
+        near &= (ndimage.distance_transform_edt(~hair) < u * (0.28 if view == "front" else 0.10)) | ~np.broadcast_to(ahead, near.shape)
     if EYES:  # 眉尻の薄い毛を、髪のほつれと取り違えて消すとまだらになる
         near &= ~ndimage.binary_dilation(feat["brow"] > 0.05, iterations=int(u * 0.14))
     bad = back | ndimage.binary_dilation(hair, iterations=9) | (ndimage.binary_dilation(fine, iterations=2) & near)
@@ -76,15 +88,22 @@ def picture(view):
         for s in (-1, 1):
             q = z[view][features.EYE[s] & (np.abs(features.P[:, 2] - features.EZ) < 0.0065)]
             m, half = q.mean(0), np.ptp(q[:, 0]) / 2
-            eyes |= ((xx - m[0]) / (half * 0.96)) ** 2 + ((yy - m[1]) / (u * 0.07)) ** 2 < 1
+            eyes |= ((xx - m[0]) / (half * (0.60 if AGE else 0.96))) ** 2 + ((yy - m[1]) / (u * 0.07)) ** 2 < 1
             if EYES:  # まぶたに残る、まつげ・二重の線・目じりの影。閉じたときに切れ端として見える
-                lid = (np.abs(xx - m[0]) < half * 1.35) & (yy > m[1] - u * 0.17) & (yy < m[1] + u * 0.13)
+                reach = np.where((xx - m[0]) * s > 0, 0.56, 1.2) if AGE else 1.35  # 年配の肌では、目じりより外のしわを残す
+                lid = (np.abs(xx - m[0]) < half * reach) & (yy > m[1] - u * 0.17) & (yy < m[1] + u * 0.13)
                 wide = ndimage.percentile_filter(lum, 70, size=int(u * 0.22) | 1)
                 eyes |= ndimage.binary_dilation(lid & (blur(lum, 0.7) < wide * 0.86), iterations=2)
     else:
         q = z[view][features.EYE[-1]] if np.isfinite(z[view]).all() else z[view]
         m = q.mean(0)
-        eyes |= (np.abs(xx - m[0]) < u * 0.40) & (np.abs(yy - m[1]) < u * 0.40)  # 横の目と眉は使わない
+        if AGE:  # 目じりより後ろのしわは、横の絵にしかはっきり写らないので残す
+            dx, dy = xx - m[0], yy - m[1]
+            eyes |= (dx > -u * 0.13) & (dx < u * 0.40) & (np.abs(dy) < u * 0.40)
+            eyes |= (dx > -u * 0.17) & (dx < u * 0.40) & (np.abs(dy - u * 0.02) < u * 0.08)  # 目じりの端
+            eyes |= (dx > -u * 0.52) & (dx < u * 0.40) & (dy > -u * 0.50) & (dy < -u * 0.16)  # 眉
+        else:
+            eyes |= (np.abs(xx - m[0]) < u * 0.40) & (np.abs(yy - m[1]) < u * 0.40)  # 横の目と眉は使わない
     return linear(im / 255), bad | eyes, feat, u
 
 
@@ -160,7 +179,7 @@ for v in ("front", "side"):
         for q in (z[v][features.EYE[e]] for e in (-1, 1)):
             m, half = q.mean(0), np.ptp(q[:, 0]) / 2
             d = ((xx - m[0]) / (half * 1.45)) ** 2 + ((yy - m[1] - u * 0.13) / (u * 0.15)) ** 2
-            k = np.clip((1.25 - d) / 0.5, 0, 1)[..., None] * 0.85
+            k = np.clip((1.25 - d) / 0.5, 0, 1)[..., None] * (0.35 if AGE else 0.85)
             l0, l1 = fill(flat, bad).mean(2), base.mean(2)
             soft = base * (np.clip(l0 / np.maximum(l1, 1e-3), 0.6, 1.3) ** 0.55)[..., None]
             flat = flat * (1 - k) + soft * k
@@ -200,6 +219,7 @@ p0 = np.arctan2((H.neutral - D["mid"]) @ D["e2"], (H.neutral - D["mid"]) @ D["e1
 pr = blur(D["pr"], (0.6, 1.5), mode=("nearest", "wrap"))
 line = np.array([D["A"][: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(len(D["B"]))])
 line = ndimage.gaussian_filter1d(ndimage.median_filter(line, 5, mode="wrap"), 1.5, mode="wrap")
+line = D["line"] if "line" in D else line
 gap = np.where(H.ears, -1.0, np.interp(p0, np.r_[D["B"], 2 * np.pi], np.r_[line, line[:1]]) - a0)
 nose_uv, brow_uv = np.zeros(N * N), np.zeros(N * N)
 if FINISH:  # 鼻の穴の奥の点。外側の肌に含まれない面のうち、鼻先の近くにあるもの
@@ -214,6 +234,14 @@ if FINISH:  # 鼻の穴の奥の点。外側の肌に含まれない面のうち
     hole = cKDTree(H.neutral[inside])
     np.save(out / "nostril.npy", H.neutral[inside])
     print("鼻の穴の点", len(inside))
+FOLD = bool(os.environ.get("FOLD")) and FINISH  # 正面の絵から、しわの筋も写す(fold.png)
+if FOLD:
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "kinu"))
+    import folds
+
+    raw_im = linear(np.asarray(Image.open(art("front")).convert("RGB")) / 255.0)
+    fold_im = folds.read(raw_im, front_feat, z["front"], "front", *P.regions(ref / "hair/front.png"))[0]
+    fold_uv = np.zeros(N * N)
 mark = np.maximum.reduce([front_feat["brow"], front_feat["lash"], blur(front_feat["lip"].astype(float), 1.5)])
 for k in np.unique(steps):
     t = (np.arange(k) + 0.5) / k
@@ -257,6 +285,9 @@ for k in np.unique(steps):
                         nose_uv += np.bincount(i[near_nose], np.clip(1.15 - d / 0.0017, 0, 1), N * N)
                     brow_uv += np.bincount(i, sample(front_feat["brow"], uv) * see * (c > 0), N * N)
                 feature_uv += np.bincount(i, sample(mark, uv) * see * (c > 0), N * N)
+                if FOLD:  # 輪郭の縁では影と区別できないので、正面を向いた面だけを使う
+                    ear = (H.ears[q] @ w.T).ravel() > 0.1
+                    fold_uv += np.bincount(i, sample(fold_im, uv) * see * ~ear * np.clip((c - 0.35) / 0.25, 0, 1), N * N)
 filled = count > 0
 near = ndimage.distance_transform_edt(~filled.reshape(N, N), return_distances=False, return_indices=True)
 grid = lambda a: (a / np.maximum(count, 1)).reshape(N, N)[near[0], near[1]]
@@ -360,6 +391,8 @@ for name, a in made.items():
     col = CLAY * a * (1 - x) + HAIR * x
     Image.fromarray((np.clip(encode(col), 0, 1)[::-1] * 255).round().astype("uint8")).save(out / f"{name}.png")
 raw = np.log(np.maximum(L[use], 1e-3))
+if FOLD:
+    Image.fromarray((np.clip(grid(fold_uv), 0, 1)[::-1] * 65535).round().astype("uint16")).save(out / "fold.png")
 info["light_range"] = np.exp(np.quantile(raw, [0.05, 0.95])).round(2).tolist()
 if FINISH:
     info["S0"] = info["S1"]
