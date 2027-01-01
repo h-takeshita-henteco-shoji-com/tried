@@ -81,6 +81,11 @@ def play(path):
     return {"kind": "clip", "path": path, "start": 0.0, "end": dur, "full": True}
 
 
+def loop(path):
+    """録画を、次の図に替わるまで、等速でくり返し流す(#278)。場面の長さは変えない。音は流さない。"""
+    return {**play(path), "full": False, "loop": True}
+
+
 def at(line, item):
     """場面の line 行目(1から)の台詞が始まる時に、この図や録画に切り替える(#276)。場面の項目すべてに付ける。
     前の項目が play なら、録画が終わるまで台詞を待たせる。付けない場面は、これまでどおり同じ長さで割る。"""
@@ -103,7 +108,7 @@ def configure(day):
     ISSUE = re.search(r"^issue: *(\d+)", open(f"{DAY}/log.md", encoding="utf-8").read(), re.M).group(1)
     WORK = os.path.expanduser(f"~/henrobo-video/{ISSUE}")
     ns = runpy.run_path(f"{DAY}/henrobo_scenes.py", init_globals={"A": A, "still": still, "card": card, "code": code,
-                                                                    "clip": clip, "play": play, "at": at, "voiced": voiced})
+                                                                    "clip": clip, "play": play, "loop": loop, "at": at, "voiced": voiced})
     SCENES, THUMB, SOUNDS = ns["SCENES"], ns["THUMB"], ns.get("SOUNDS", {})
     # 間を変える日は henrobo_scenes.py に GAP_SCALE を書く(#210。Irodori の声で間を1.5倍にした)
     k = ns.get("GAP_SCALE", 1.0)
@@ -301,6 +306,11 @@ def item_images(it):
 
 def clip_video(it, dur, out):
     """録画を、図の枠(CW×CH)に収め、dur 秒に縮めて(または延ばして)書き出す。"""
+    if it.get("loop"):
+        run(["-stream_loop", "-1", "-i", it["path"], "-an", "-vf",
+             f"scale={CW}:{CH}:force_original_aspect_ratio=decrease,pad={CW}:{CH}:(ow-iw)/2:(oh-ih)/2:color=0x{BG[0]:02x}{BG[1]:02x}{BG[2]:02x},fps={FPS},format=yuv420p",
+             "-frames:v", str(round(dur * FPS)), "-c:v", "h264_videotoolbox", "-b:v", "12M", out])
+        return
     k = 1.0 if it.get("full") else dur / (it["end"] - it["start"])
     hold = f"tpad=stop_mode=clone:stop_duration={dur:.3f}," if it.get("full") else ""
     bg = f"0x{BG[0]:02x}{BG[1]:02x}{BG[2]:02x}"

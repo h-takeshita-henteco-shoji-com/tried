@@ -1,5 +1,6 @@
 """python cloth.py 体の動き.npy C/kimono 出力.npz [設定=値 ...] : 直線の布を縫い合わせた着物を着せ、布の動きを計算する。Blender環境で実行する。
 
+knot=結び目.npz(knot_shell.py)で、帯の結び目の外側の面を布に当てる。mitten=1 で、手を凸包(指の間を埋めた丸い形)にして、布に当てる。obi_friction は、帯の輪の摩擦。負なら布と体の摩擦と同じ。floor_friction は、床の摩擦。
 内側から1枚ずつ着せる。under=襦袢.npz を付けると、先に計算した襦袢の上に着せる。cinch=1 で、帯の輪を縮めて締める。
 着物の寸法は PATTERN(m)。布の設定「Rest Shape Key」は Blender 4.5.18 で効かなかったため、型紙の形から計算を始める。型紙の座標は、横 x(背中の中心が0、着る人の左が正)と、肩の折り目からの下がり t。
 身頃と袖は、実物と同じく肩で折り返した1枚の布として作る。脇の開き(身八つ口)と、袖の内側の開き(振り)もある。
@@ -10,19 +11,23 @@ import sys
 import time
 from pathlib import Path
 
-import bpy
+import bpy  # bmesh より先に読み込む必要がある
+import bmesh
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 motion, work, target = [Path(p).resolve() for p in sys.argv[1:4]]
 PATTERN = dict(half=0.28, length=1.274, over=0.14, neck=0.056, slope=0.56, sleeve=0.266, drop=0.42, attach=0.196, side=0.336, mouth=0.20, collar=0.050, step=0.014)
-SET = dict(quality=12, mass=0.3, tension=15.0, shear=15.0, bending=0.5, damp=5.0, air=1.0, gap=0.004, self_gap=0.003, friction=5.0, self_friction=5.0, collision=6, turn=1.00, pre=10, cull=0, self=1, last=0, out=0.0, slack=0.0, cinch=0, skin=0.002, loose=0.0)
-under = None
+SET = dict(quality=12, mass=0.3, tension=15.0, shear=15.0, bending=0.5, damp=5.0, air=1.0, gap=0.004, self_gap=0.003, friction=5.0, self_friction=5.0, collision=6, turn=1.00, pre=10, cull=0, self=1, last=0, out=0.0, slack=0.0, cinch=0, skin=0.002, loose=0.0, mitten=0, obi_friction=-1.0, floor_friction=2.0)
+under = tie = None
 for a in sys.argv[4:]:
     k, x = a.split("=", 1)
     if k == "under":
         under = np.load(x)
+        continue
+    if k == "knot":
+        tie = np.load(x)
         continue
     (PATTERN if k in PATTERN else SET)[k] = type((PATTERN if k in PATTERN else SET)[k])(float(x))
 P, h = PATTERN, PATTERN["step"]
@@ -203,13 +208,34 @@ def solid(name, points, polygons, track_=None, start=None):
     return o
 
 
-def hit(o, outer_, inner_):
+def hit(o, outer_, inner_, rub=None):
     o.modifiers.new("Hit", "COLLISION")
     o.collision.thickness_outer, o.collision.thickness_inner = outer_, inner_
-    o.collision.cloth_friction, o.collision.use_culling = SET["friction"], bool(SET["cull"])
+    o.collision.cloth_friction, o.collision.use_culling = SET["friction"] if rub is None else rub, bool(SET["cull"])
 
 
 hit(solid("Body", v0[used], back[F].tolist(), seq[:, used]), SET["skin"], 0.02)
+
+
+def hull(points):
+    """凸包。(使う点の番号, 面, 面の向き)"""
+    b = bmesh.new()
+    made = [b.verts.new(p) for p in points]
+    b.verts.index_update()
+    made = [f for f in bmesh.ops.convex_hull(b, input=made)["geom"] if isinstance(f, bmesh.types.BMFace)]
+    b.normal_update()
+    shell, way = [[q.index for q in f.verts] for f in made], np.array([f.normal[:] for f in made])
+    b.free()
+    return sorted({i for f in shell for i in f}), shell, way
+
+
+note = json.loads((work / "frames.json").read_text()) if (work / "frames.json").exists() else {}
+HELD = note.get("hold")  # 手で裾の端をつまむ動作(move.py)。{"side": 手, "times": [[つまむコマ, 離すコマ], …]}。2回目からも、同じ所をつまむ
+if SET["mitten"]:  # 指が布を引っ掛けないよう、手を凸包にする。面の組は最初のコマで決め、点は手と一緒に動かす
+    for side in ("right", "left"):
+        ids = np.flatnonzero([p.startswith(side + "_hand") and not (HELD and HELD["side"] == side and "thumb" in p) for p in part])  # つまむ手の親指は、布に当てない
+        keep, shell, _ = hull(v0[ids])
+        hit(solid("Hand" + side, v0[ids[keep]], [[keep.index(i) for i in f] for f in shell], seq[:, ids[keep]]), SET["skin"], 0.02)
 if under is not None:  # 先に着せた布は、動きを固めて土台にする
     hit(solid("Under", under["x"][0].astype(float), [[int(i) for i in f if i >= 0] for f in under["faces"]], under["x"]), 0.001, 0.003)
 if SET["cinch"]:  # 帯の輪。放した後に縮めて、着物を締める
@@ -219,7 +245,23 @@ if SET["cinch"]:  # 帯の輪。放した後に縮めて、着物を締める
     loose_, fit = ringed(0.030), ringed(0.006 + SET["loose"])
     sizes = [loose_ + (fit - loose_) * smooth((f - 3) / 25) for f in range(len(seq))]
     ring = solid("Obi", loose_, [(k * 96 + j, k * 96 + (j + 1) % 96, (k + 1) * 96 + (j + 1) % 96, (k + 1) * 96 + j) for k in range(9) for j in range(96)], np.array([p @ b[:, :3].T + b[:, 3] for p, b in zip(sizes, BELT)]))
-    hit(ring, 0.001, 0.004)
+    hit(ring, 0.001, 0.004, SET["obi_friction"] if SET["obi_friction"] >= 0 else None)
+if tie is not None:  # 結び目。背中に食い込まないよう、凸包のうち外を向く面だけを使う。帯の輪が縮む間は、輪と一緒に寄せる
+    tied = tie["points"].astype(float)
+    centre = tied.mean(0)
+    keep, shell, way = hull(tied)
+    shell = [f for f, n in zip(shell, way) if n[1] > -0.15 and not (n[1] < 0.15 and (tied[f].mean(0) - centre)[1] < -0.02)]
+    keep = sorted({i for f in shell for i in f})
+    far_ = [p.reshape(10, 96, 3)[5, 0, 1] - sizes[-1].reshape(10, 96, 3)[5, 0, 1] for p in sizes] if SET["cinch"] else [0.0] * len(seq)
+    hit(solid("Knot", tied[keep], [[keep.index(i) for i in f] for f in shell], np.array([(tied[keep] + [0, d_, 0]) @ b[:, :3].T + b[:, 3] for d_, b in zip(far_, BELT)])), 0.002, 0.01, 0.5)
+
+if note.get("floor"):  # 床(move.py)。裾や袖が当たるようにする
+    hit(solid("Floor", np.array([(x, y, 0.0) for x in (-4, 4) for y in (-10, 4)]), [(0, 2, 3, 1)]), 0.002, 0.03, SET["floor_friction"])
+if (work / "props.npz").exists():  # 棚と器(move.py)。袖が当たるようにする
+    o = np.load(work / "props.npz")
+    hit(solid("Boards", o["boards"], o["board_faces"].tolist()), 0.002, 0.01, 0.5)
+    if "cup" in o:
+        hit(solid("Cup", o["cup"] + o["track"][0][:, 3], o["cup_faces"].tolist(), np.array([o["cup"] @ b[:, :3].T + b[:, 3] for b in o["track"]])), 0.002, 0.01, 0.5)
 
 # 着せる前に、体に入った点を外へ出す
 tree = BVHTree.FromPolygons([tuple(p) for p in v0[used]], back[F].tolist())
@@ -253,6 +295,41 @@ hold.default_weight_a = 0.0
 for f, x in ((PRE - 1, 1.0), (PRE, 0.0)):
     hold.mask_constant = x
     hold.keyframe_insert("mask_constant", frame=f)
+if HELD:  # つまむ所。左の前身頃の端のうち、つまむコマで親指と同じ高さにある点のまわり
+    thumb = np.flatnonzero(part == HELD["side"] + "_hand_thumb_3")
+    first_ = HELD["times"][0][0]
+    tall = (seq[first_][thumb].mean(0) - BELT[first_][:, 3]) @ BELT[first_][:, 2]
+    brim = np.array([i for i, x, y in ends["left"] if 0.45 < y])
+    centre_ = brim[abs(verts[brim, 2] - tall).argmin()]
+    PATCH = np.flatnonzero(outer & (tag != "sleeve") & (np.linalg.norm(rest - rest[centre_], axis=1) < 0.026))
+    kimono.vertex_groups.new(name="grip").add(PATCH.tolist(), 1.0, "REPLACE")
+    grip = kimono.modifiers.new("Grip", "VERTEX_WEIGHT_MIX")
+    grip.vertex_group_a, grip.vertex_group_b, grip.mix_mode, grip.mix_set = "pin", "grip", "SET", "B"
+    for f, x in [(0, 0.0), *(k for a, b in HELD["times"] for k in ((a, 0.0), (a + 2, 1.0), (b, 1.0), (b + 3, 0.0)))]:
+        grip.mask_constant = x
+        grip.keyframe_insert("mask_constant", frame=f + PRE + 1)
+    print("HOLD つまむ点", len(PATCH), "下がりcm", round(-rest[centre_, 2] * 100, 1), flush=True)
+
+
+def seize(k, last_, now):
+    """k コマ目につまんだ布の点を、離すまで親指と一緒に動かす。始めは今の位置、8コマで指の間に集める。留める先の位置は、着物の動きの PC2 に書き込む"""
+    base_ = seq[k][thumb].astype(float)
+    def turned_(f):
+        a, b = base_ - base_.mean(0), seq[f][thumb].astype(float)
+        u, _, vt = np.linalg.svd(a.T @ (b - b.mean(0)))
+        return (vt.T @ np.diag([1, 1, np.sign(np.linalg.det(vt.T @ u.T))]) @ u.T), b.mean(0)
+    loose_ = now[PATCH] - base_.mean(0)
+    tight_ = (loose_ - loose_.mean(0)) * 0.55
+    with target.with_suffix(".Kimono.pc2").open("r+b") as file:
+        for f in range(k, min(last_ + 6, len(seq))):
+            R, t = turned_(f)
+            u = smooth((f - k) / 8)
+            for i, p in zip(PATCH, ((1 - u) * loose_ + u * tight_) @ R.T + t):
+                file.seek(32 + ((f + PRE) * len(verts) + int(i)) * 12)
+                file.write(p.astype("<f4").tobytes())
+    print("HOLD つまんだ所と布の距離cm", round(float(np.linalg.norm(loose_.mean(0)) * 100), 1), flush=True)
+
+
 w = kimono.modifiers.new("Cloth", "CLOTH")
 q, k = w.settings, w.collision_settings
 q.quality, q.mass, q.air_damping = SET["quality"], SET["mass"], SET["air"]
@@ -286,10 +363,16 @@ for f in range(1, frames + 1):
     x = np.empty(len(e.vertices) * 3, "f4")
     e.vertices.foreach_get("co", x)
     track.append(x.reshape(-1, 3).copy())
+    for a, b in HELD["times"] if HELD else []:
+        if f - PRE - 1 == a:
+            seize(a, b, track[-1].astype(float))
     if not np.isfinite(track[-1]).all():
         sys.exit("布の計算が壊れた")
     if (f - PRE) % 16 == 1 or f == frames:
         g = np.linalg.norm(track[-1][E[:, 0]] - track[-1][E[:, 1]], axis=1) / np.maximum(L, 1e-9)
         ok = ~(band[E].any(1)) & (L > 0.004)
         print("FRAME", f - PRE, round(time.time() - t0), "秒", "伸び95%% %.3f 最大 %.2f" % (np.percentile(g[ok], 95), g[ok].max()), "z", track[-1][:, 2].min().round(3), track[-1][:, 2].max().round(3), "速さ最大mm/コマ", (np.linalg.norm(track[-1] - track[max(-2, -len(track))], axis=1).max() * 1000).round(1), flush=True)
+        if np.percentile(g[ok], 95) > 1.3:  # 裂けるように崩れると、計算が何倍も遅くなる。続けても使えないので止める
+            np.savez_compressed(target.with_name("broken.npz"), x=np.array(track), faces=np.array([f_ + [-1] * (4 - len(f_)) for f_ in faces]), rest=rest, tag=tag)
+            sys.exit("布が崩れたので止めた。途中までの形は broken.npz")
 np.savez_compressed(target, x=np.array(track), faces=np.array([f + [-1] * (4 - len(f)) for f in faces]), collar=collar_faces, band=band, rest=rest, tag=tag, outer=outer, obi=(ringed(0.006 + SET["loose"]) if SET["cinch"] else np.zeros((0, 3))), seconds=time.time() - t0, setting=json.dumps({**PATTERN, **SET}))
