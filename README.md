@@ -196,7 +196,7 @@ chrome-devtools MCP は、このリポジトリ専用のプロファイル(`~/.c
 2. `code/note/article_to_note_html.py` で、タイトルと本文の HTML を作る。画像の行は目印の段落 `[[FIG1]]` などに、音声の行 `[音声: タイトル](assets/….mp3)` は `[[AUDIO1]]` などに置き換わる。
 3. `https://note.com/notes/new` を開き、タイトルを入れる。
 4. 本文の HTML を、エディタ(`.ProseMirror`)に paste イベントとして渡す。`evaluate_script` で `ClipboardEvent('paste')` に `text/html` を載せて送る。スクリプトをファイルで渡すときは、作業フォルダの中に置く。chrome-devtools MCP は、作業フォルダの外(`/tmp` など)のファイルを読めないため。
-5. 画像を差し込む。目印の段落の文字を選んで消し、左の「メニューを開く」→「画像」で `assets/` の画像をアップロードする。図の直前に残る空の段落は消す。消し終えたあとに Backspace を余分に押すと、前の段落の文字が消えるので注意する。
+5. 画像を差し込む。目印の段落の文字を選んで消し、左の「メニューを開く」→「画像」で `assets/` の画像をアップロードする。図の直前に残る空の段落は消す。消し終えたあとに Backspace を余分に押すと、前の段落の文字が消えるので注意する。 枚数が多い日は、ページに一時的なファイル入力欄を作ってまとめて読み込み、目印の段落を選んで `ClipboardEvent('paste')` に画像を載せて送ると、図の説明文まで1回で入れられる(#278)。
 6. 音声がある日は、目印の段落 `[[AUDIO1]]` などを消し、「＋」→「音声」で `assets/` の MP3 をアップロードする。タイトル(`article.md` の `[音声: …]` の文)と作者(やってみ太郎)の入力が必須。note の記事に入れられる音声は MP3 と AAC だけなので、WAV は ffmpeg で MP3 に変換しておく(例: `code/music-theory/s0_1_note_audio.py`)。
 7. 動画がある日は、YouTube の URL の段落を消し、「メニューを開く」→「埋め込み」で URL を入れ直す。URL を段落に貼っただけでは、プレーヤーにならず、ただのリンクになるため。動画が非公開のうちは埋め込めない。公開後に youtu.be の URL で埋め込めないときは、`https://www.youtube.com/watch?v=<動画ID>` の形で試す(#135 で、失敗した結果を note が覚えていた)。
 8. 「公開に進む」で、ハッシュタグを付ける。同じ連載の前回の記事と同じタグにする。前回のタグは `https://note.com/api/v3/notes/<記事のキー>` で確かめられる。
@@ -311,6 +311,7 @@ noteの記事に動画を埋め込むため、動画の URL が先に要るか�
 2. 動画は非公開で上げ、サムネイルを付ける。記事と同時に公開する。
 3. API で上げるときは、許可のしるし(`~/.config/cutout-chronicles/youtube/token.json`)の期限を、動画を作り始める前に確かめる。切れていたら、先に取り直す。chrome-devtools の Chrome では Google にログインできないため、間に合わなければ人が YouTube Studio から上げる。
 4. noteの公開後、説明文に記事の URL を入れる。`code/henrobo/youtube_note_link.py` で足せる。
+5. API で公開に切り替えるときは、`embeddable` と `publicStatsViewable` も `true` と書く。省くとオフになり、noteに埋め込めない(#278)。
 
 動画の作り方は `code/henrobo/README.md` にまとめています。
 
