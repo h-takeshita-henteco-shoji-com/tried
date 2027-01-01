@@ -4,7 +4,7 @@ title: 着物姿の3D人物でいろいろな動作を試す
 issue: 278
 parent: 275
 ai: Claude Code、Irodori-TTS
-minutes:
+minutes: 60
 result: 15の動作を、着物が外れたり開いたまま戻らなくなったりせずに行えた。崩れた原因の多くは、体の2か所が布を挟んだことだった。不自然な動きは、映像を見て気づいた。
 status: 公開済
 url: https://note.com/tried_hs/n/n326a5e9e3fdb
