@@ -1,13 +1,15 @@
-"""python hand_on.py 動作のフォルダ 側 始め 終わり : 着物を計算した後で、手のひらを着物の上に乗せる(#278)。GNM環境で実行する。
+"""python hand_on.py 動作のフォルダ 側 始め 終わり [側 始め 終わり …] : 着物を計算した後で、手のひらを着物の上に乗せる(#278)。GNM環境で実行する。
 
 着物の計算では、布が挟まれないように、手をひざから浮かせておく。そのままでは手が空中にあるように見えるので、
 ひじから先と手首の角度だけを数度変えて、手のひらを着物の表面から3mmの所に置く。着物の形は変えない。
-始めと終わりの8コマは、元の動きになめらかにつなぐ。元の体は body.before.npy に残す。コマは動作の開始から数える。
+始めと終わりの8コマは、元の動きになめらかにつなぐ。環境変数 CALM(省くと0.05)を大きくすると、前のコマからの変化が小さくなり、手が急に動きにくい。元の体は body.before.npy に残す。コマは動作の開始から数える。
 このあと move_check.py で突き抜けを測り、変えたコマを描き直す。
 """
 
 import json
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,6 +20,15 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 
 work, side, a, b = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+CALM = float(os.environ.get("CALM", 0.05))
+if len(sys.argv) > 5:  # 2つ目からは、別々に求めて、変えた分を足し合わせる
+    before = work / "body.before.npy"
+    total = 0
+    for k in range(2, len(sys.argv), 3):
+        subprocess.run([sys.executable, __file__, sys.argv[1], *sys.argv[k : k + 3]], check=True)
+        total = total + np.load(work / "body.npy") - np.load(before)
+    np.save(work / "body.npy", np.load(before) + total)
+    sys.exit()
 if not (work / "body.before.npy").exists():
     shutil.copy(work / "body.npy", work / "body.before.npy")
 part, start = np.load(work / "part.npy").astype(str), json.loads((work / "frames.json").read_text())["start"]
@@ -90,7 +101,7 @@ def solve(f, u0):
         g = gap(w[palm])
         t = np.array([gap(w[i]).min() for i in tips])
         low = np.sort(g)[: len(g) // 5]
-        return np.r_[(low.mean() - 0.5) * 2, (low.min() - 0.2), np.minimum(t - 0.3, 0) * 2, np.maximum(t - 1.5, 0) * 0.25, np.maximum(inside(w) + 0.35, 0) * 1.0, u * 0.05, (u - u0) * 0.05]
+        return np.r_[(low.mean() - 0.5) * 2, (low.min() - 0.2), np.minimum(t - 0.3, 0) * 2, np.maximum(t - 1.5, 0) * 0.25, np.maximum(inside(w) + 0.35, 0) * 1.0, u * 0.05, (u - u0) * CALM]
 
     u = least_squares(error, u0, diff_step=1e-2, x_scale=5.0, max_nfev=30).x if np.any(u0) else least_squares(error, np.full(6, 0.5), diff_step=1e-2, x_scale=5.0, max_nfev=40).x
     w = moved(v, u)

@@ -16,6 +16,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -25,9 +26,12 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 
 here = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(here / "exp405"), str(here / "kimono")]
+sys.path[:0] = [str(here / "exp405"), str(here / "kimono"), str(here / "mocap")]
 import body
 import moves
+import track
+
+moves.MOVES.update({k: {"rest": {**moves.REST, **moves.both(**moves.SOFT)}, **m} for k, m in track.MOVES.items()})  # 動作データから作る動作(#284)
 
 name = sys.argv[1]
 numbers, finished, out, marks = [Path(p).resolve() for p in sys.argv[2:6]]
@@ -203,6 +207,9 @@ def legs(q, r):
             front = unit((turned * out_).apply(front)) + (0 if get("knee_free") > 0.5 else 1) * unit((yaw * out_).apply(front))
             if loose > 0:
                 front = (1 - loose) * unit(front) + loose * Rot.from_euler("y", get(f"{side}_aim"), degrees=True).apply([0, get(f"{side}_rise"), 1])
+            aimed = get(f"{side}_pole")  # 動作データから作る動作では、ひざの向く先を、上下も含めて向きで渡す(#284)
+            if aimed > 0:
+                front = (1 - aimed) * unit(front - (front @ down) * down) + aimed * np.array([get(f"{side}_pole_{k}") for k in "xyz"])
             front = unit(front - (front @ down) * down)
             cos = (L1**2 + long**2 - L2**2) / (2 * L1 * long)
             mid_ = top + down * L1 * cos + front * L1 * np.sqrt(max(1 - cos**2, 0))
@@ -277,6 +284,7 @@ def squash(v):
         a, b = unit(top - mid), unit(end - mid)
         if a @ b < np.cos(np.deg2rad(95)):
             continue
+        sure = np.clip((a @ b - np.cos(np.deg2rad(95))) / (np.cos(np.deg2rad(75)) - np.cos(np.deg2rad(95))), 0, 1)  # 95度で急に効き始めると、皮膚が1コマで8cm動く(#284)
         way, across = unit(a + b), unit(a - b)  # 二等分線と、すねからももへ向かう向き
         for names_, s in (((side + "_leg", "hips"), 1), ((side + "_knee",), -1)):
             i = np.flatnonzero(np.isin(part, names_))
@@ -286,7 +294,7 @@ def squash(v):
             t = np.clip((far_ - 0.045) / 0.06, 0, 1)
             need = FOLD / 2 * t * t * (3 - 2 * t) - s * ((v[i] - mid) @ across)
             soft_ = 0.004 * np.logaddexp(0, need / 0.004) * (far_ > 0.045)  # 角を丸めて押し込む
-            v[i] += s * (soft_ * t)[:, None] * across
+            v[i] += s * sure * (soft_ * t)[:, None] * across
     return v
 
 
@@ -430,11 +438,11 @@ def plant(q, side, knee, ankle=None):
 THIGH = float(np.linalg.norm(BONE[J.index("right_leg")] - BONE[J.index("right_knee")]) * size)
 
 
-def cap(q, side):
-    """ひざ頭の上に置く手の目標。布の厚み(約2.5cm)を残す"""
+def cap(q, side, back=0.02):
+    """ひざ頭の上に置く手の目標。布の厚み(約2.5cm)を残す。back は、ひざの関節から、ももの付け根の側へ寄せる長さ(m)"""
     v, a = stand(pose(q)), np.deg2rad(q.get("hips_turn", 0.0))
     ahead, k = np.array([np.sin(a), -np.cos(a)]), KNEE_AT[side][1]
-    x, y = k[:2] - 0.02 * ahead
+    x, y = k[:2] - back * ahead
     top = v[np.isin(part, (side + "_leg", side + "_knee")) & (np.linalg.norm(v[:, :2] - [x, y], axis=1) < 0.03), 2].max()
     return (x, y, top + 0.047), (0, 0, -1), (*(ahead * 0.9), -0.45)
 
@@ -508,7 +516,7 @@ def reach(q, goals):
         return {**reach(q, goals), **kept} if goals else q
     for k in [k for k in goals if k.endswith("_knee")]:
         q = plant(q, k.split("_")[0], *goals[k])
-    goals = {k: (*cap(q, k), *x[1:]) if x[0] == "cap" else x for k, x in goals.items() if not k.endswith("_knee")}
+    goals = {k: (*cap(q, k, M.get("cap_back", 0.02)), *x[1:]) if x[0] == "cap" else x for k, x in goals.items() if not k.endswith("_knee")}
     q, whole_ = {k: x for k, x in q.items() if k.split("_", 1)[-1] not in HAND}, q
     ARM = {**LIMIT, **({"dev": (-25, 20)} if M.get("dev") else {})}
     for side in [k for k, x in goals.items() if x[0] == "thigh"]:
@@ -537,11 +545,22 @@ spread, rest = [{**q, **M.get("always", {})} for q in (moves.SPREAD, M["rest"])]
 keys = [(0, spread), (30, spread), (78, rest), (start, rest)]
 now = dict(rest)
 intro = M.get("intro", 0)  # 動作の前に、始めの姿勢へ移る時間。映像には入れない
+if callable(M["keys"]):  # 動作データから作る動作は、さよの骨格の長さが分かってから変換する(#284)
+    def where(q, side):
+        """脚の付け根、ひざ、足首の位置(m)"""
+        legs(q, R0)
+        return np.array(KNEE_AT[side])
+
+    M["keys"] = M["keys"](SimpleNamespace(J=J, BONE=BONE, P0=P0, G0=G0, SOLE=SOLE, FLOOR=FLOOR, LEVEL=LEVEL, low=low, size=size, where=where, rest=rest, move=M))
+traced = {}  # 1コマごとの値を、データから直接決める項目
+if isinstance(M["keys"], tuple):
+    M["keys"], traced = M["keys"]
 for f, change, *goals in M["keys"]:
     now = {**now, **change}
     if goals:
         now = reach(now, goals[0])
     keys.append((start + f, dict(now)))
+INTRO_FROM = start
 total, start = keys[-1][0] + 1, start + intro
 names = sorted({k for _, q in keys for k in q})
 line = PchipInterpolator([f for f, _ in keys], [[q.get(k, 0.0) for k in names] for _, q in keys])  # 途中で行き過ぎない曲線
@@ -561,7 +580,7 @@ if WALK:  # 脚が届かないコマでは、腰を下げる
     line = lambda f: np.r_[line_(f), drop_[f]]
     over.clear()
 seq, turn, tight = [], {"head": [], "belt": [], "chest": []}, []
-pinned = {}  # 床に着けた手が滑らないように、コマごとに腕を求め直した値
+pinned = {INTRO_FROM + f: dict(q) for f, q in traced.items()}  # 床に着けた手が滑らないように、コマごとに腕を求め直した値
 for spot_, a, b in M.get("knee_on", []):  # [(ひざの点, 始め, 終わり)]。姿勢と姿勢の間や、脚の決め方が切り替わる間も、右ひざを床の点につけたままにする
     spot_ = np.array(spot_)
     KNEEL = {"hip_z": 0.1, "right_ankle_x": 0.1, "right_ankle_y": 0.1, "right_ankle_z": 0.1, "right_foot_x": 0.1, "right_foot_y": 0.1, "right_aim": 30, "right_rise": 0.4, "right_knee": 30}
@@ -594,6 +613,17 @@ for side, a, b, *spot in M.get("pinned", []):  # (側, 始め, 終わり, x, y, 
     for f, x in fixed.items():
         pinned.setdefault(f, {}).update(x)
     done.setdefault(side, {}).update(fixed)
+for side, a, b, *back in M.get("palm_on", []):  # (側, 始め, 終わり, 始めと終わりで、手をひざからももの付け根の側へ寄せる長さm)。ひざに置いた手を、コマごとに求め直す(#284)
+    ARMS = [f"{side}_{k}" for k in LIMIT]
+    fixed, was = {}, {}
+    for f in range(INTRO_FROM + a, INTRO_FROM + b + 1):
+        q_, u_ = {**line_of(f), **was}, (f - INTRO_FROM - a) / (b - a)
+        spot_, face_, way_ = cap(q_, side, back[0] + u_ * (back[1] - back[0]))
+        q_ = reach(q_, {side: (spot_, face_, way_, 4.5, 3)})
+        was = {k: q_[k] for k in ARMS}
+        fixed[f] = was
+    done.setdefault(side, {}).update(fixed)
+    pinned.update({f: {**pinned.get(f, {}), **x} for f, x in fixed.items()})
 for side, fixed in done.items():  # 着ける前と離した後は、8コマかけて元の動きに戻す
     ARMS = list(next(iter(fixed.values())))
     plain = lambda f: dict(zip(names, np.r_[line(f), np.zeros(len(names) - len(line(f)))]))
@@ -604,6 +634,25 @@ for side, fixed in done.items():  # 着ける前と離した後は、8コマか�
             base_, edge, w_ = plain(f), plain(near_), w_ * w_ * (3 - 2 * w_)
             pinned.setdefault(f, {}).update({k: base_[k] + w_ * (fixed[near_][k] - edge[k]) for k in ARMS})
     print("床に着けた手", side, "終わり")
+if traced:  # 手と脚・胴のすき間が2.5cmより狭いコマでは、腕を外へ開く。狭いと、手が布を突き抜けて引っ掛ける(#284)
+    for n_, (side, _) in enumerate(SIDES):
+        open_ = np.zeros(total)
+        rested = {f for s_, a, b, *_ in M.get("palm_on", []) if s_ == side for f in range(INTRO_FROM + a - 3, INTRO_FROM + b + 4)}  # ひざに手を置いている間は開かない
+        for f in range(start, total):
+            if f in rested:
+                continue
+            q_ = line_of(f)
+            for x in np.arange(0, 20, 1.5):
+                open_[f] = x
+                v = stand(pose({**q_, f"{side}_out": q_[f"{side}_out"] + x}))
+                if cKDTree(v[trunk]).query(v[palm_[side]])[0].min() > 0.025:
+                    break
+        print("腕を開いた角度", side, "最大", open_.max(), "コマ", (np.flatnonzero(open_ > 0) - start).tolist())
+        open_ = gaussian_filter1d(maximum_filter1d(open_, 7), 2.0)
+        if rested:
+            open_ *= np.clip(np.abs(np.arange(total)[:, None] - np.array(sorted(rested))).min(1) / 6, 0, 1)
+        for f in np.flatnonzero(open_ > 0.01):
+            pinned[int(f)] = {**pinned.get(int(f), {}), f"{side}_out": line_of(f)[f"{side}_out"] + open_[f]}
 at_ = line_of
 for f in range(total):
     v = stand(pose(at_(f)))
