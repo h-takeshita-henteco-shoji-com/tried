@@ -3,11 +3,11 @@ date: 2027-01-01
 title: 2026年の年表とカテゴリーを作る
 issue: 419
 parent: 418
-ai: Claude Code(Opus 5.6)
+ai: Claude Code(Opus 5.6、Sonnet 5.6)
 minutes:
 result: 2026年の出来事812件を年表にし、分野7つ×地域3つのカテゴリーを確定した。出来事、世の中の変化、日本人の意識の変化を1本の記事にまとめた
-status: 未公開
-url:
+status: 公開済
+url: https://note.com/tried_hs/n/n6e1c1dbad314
 qiita_url:
 ---
 
