@@ -18,4 +18,4 @@
 |9|`GPU=1 run ../kimono/draw.py Z/yome-act.blend S/body.npy S S/tied.npz collar Z/out talk bust`|映像を描く。`PART=0/2` と `PART=1/2` で手分けできる|
 |10|`run page.py Z 見本.png A/talk`|字幕を入れ、比較画面を作る|
 
-原本の表情は、空の物 `Yome` の独自の値で動かす。`brow_worry`、`brow_up`、`brow_down`、`smile`、`squint`、`press`、`A`、`I`、`U`、`E`、`O`、`blush`。
+原本の表情は、空の物 `Yome` の独自の値で動かす。`brow_worry`、`brow_up`、`brow_down`、`smile`、`squint`、`press`、`A`、`I`、`U`、`E`、`O`、`blush`。顔色の `pale`、`flush` と眉間のしわ `furrow` は [emotion](../emotion/README.md) で足した。
