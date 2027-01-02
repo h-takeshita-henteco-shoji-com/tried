@@ -1,4 +1,4 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn]|move [向き(度)] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
 turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
@@ -18,6 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import convex_hull_2d
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import knot
@@ -124,6 +125,10 @@ thick = kimono.modifiers.new("Thick", "SOLIDIFY")
 thick.thickness, thick.offset = 0.0012, 0
 # 帯: 締めた着物の外周に張る。コマごとに張り直す
 free = d["tag"] != "sleeve"
+if mode == "move":  # 立ち姿で帯の近くにある布だけを使う。ひざを高く上げると、裾の布が帯の高さまで上がり、帯が前掛けのようにふくらむ
+    B_ = np.load(work / "turn.npz")["belt"][at["settle"] + 20]
+    high = ((X[at["settle"] + 20].astype(float) - B_[:, 3]) @ B_[:, :3])[:, 2]
+    free &= (high > sash.LOW - 0.07) & (high < sash.HIGH + 0.07)
 
 
 def ring(f):
@@ -182,6 +187,8 @@ if STRIP:
         inner_.append(k_[np.hypot(rx[k_] - goal_[0], rt[k_] - goal_[1]).argmin()])
     inner_ = np.array(inner_)
     REACH = np.array([-0.030, -0.018, -0.008, 0.0, 0.004, 0.008, 0.0115])
+    if mode == "move":  # 寝た姿勢で、着物に隠れる側のふちが着物を突き抜けたので、隠れる側を短くする
+        REACH[:3] = -0.014, -0.010, -0.005
     used, wide_ = np.arange(len(path) * len(REACH)), len(REACH)
 
     def strip(f):
@@ -194,15 +201,20 @@ if STRIP:
         way /= np.linalg.norm(way, axis=1, keepdims=True)
         p = e[:, None] + way[:, None] * REACH[None, :, None]
         skin_ = BVHTree.FromPolygons([tuple(q) for q in np.array(seq[f], float)], torso_faces)
-        for q in p.reshape(-1, 3):
+        over_ = BVHTree.FromPolygons([tuple(q) for q in x], front_faces) if mode == "move" else None
+        for i_, q in enumerate(p.reshape(-1, 3)):
             near, normal, _, far = skin_.find_nearest(Vector(q), 0.05)
             if near is not None:  # 着物の裏へ2.5mm下げ、肌からは1.8mm以上離す
                 high = max((Vector(q) - near).dot(normal) - 0.0025, 0.0018)
+                roof = over_.ray_cast(near, normal, high + 0.004)[3] if over_ else None  # 寝た姿勢では、着物が肌に近づく。着物の裏に収める
+                if roof is not None:
+                    high = max(roof - 0.004, -0.002 if REACH[i_ % len(REACH)] < -0.007 else 0.0008)  # 内側のふちは、肌の中へ沈めてよい
                 q[:] = np.array(near + normal * high) + (q - np.array(near) - np.array(normal) * (Vector(q) - near).dot(normal))
         return p.reshape(-1, 3)
 
     chest_ = (rest_v[:, 2] > 1.02) & (rest_v[:, 2] < 1.40) & (abs(rest_v[:, 0]) < 0.17)
     torso_faces = [tuple(q.vertices) for q in body.data.polygons if all(chest_[i] for i in q.vertices)]
+    front_faces = [[int(i) for i in q if i >= 0] for q in d["faces"] if d["tag"][q[0]] != "sleeve"]
     n_ = len(path)
     j = bpy.data.meshes.new("Juban")
     j.from_pydata(strip(0).tolist(), [], [(i * wide_ + a_, (i + 1) * wide_ + a_, (i + 1) * wide_ + a_ + 1, i * wide_ + a_ + 1) for i in range(n_ - 1) for a_ in range(wide_ - 1)])
@@ -232,7 +244,147 @@ w.levels = w.render_levels = 1
 if STRIP:  # 首の皮膚が襟を突き抜けないよう、最後に肌の1.5mm外へ押し出す
     w = juban.modifiers.new("Clear", "SHRINKWRAP")
     w.target, w.wrap_method, w.wrap_mode, w.offset = body, "NEAREST_SURFACEPOINT", "OUTSIDE", 0.0015
+    if mode == "move":  # 着物に隠れる内側のふちは、押し出さない
+        juban.vertex_groups.new(name="seen").add([int(i) for i in used if REACH[i % wide_] > -0.007], 1.0, "REPLACE")
+        w.vertex_group = "seen"
 kf = [[int(i) for i in f if i >= 0] for f in d["faces"]]
+SHIRT = SLIP = None  # 襦袢の身頃と袖。体の表面から4mm外に張り、体と一緒に動かす。脇の開きと袖の奥から見える所だけに使う
+if mode == "move" and STRIP:
+    part_ = np.load(work / "part.npy")
+    x_, y_, z_ = rest_v.T
+    trunk = np.isin(part_, ("spine_1", "spine_2", "spine_3", "right_shoulder", "left_shoulder")) & (z_ < 1.345) & (z_ > 0.93) & ((y_ > -0.02) | (abs(x_) > 0.02 + 0.6 * np.maximum(z_ - 1.15, 0)))  # 襟の間は肌のまま残す
+    upper = np.zeros(len(rest_v), bool)
+    for s_ in ("right", "left"):  # 袖は、上腕の8割まで
+        a_, e_ = (rest_v[part_ == f"{s_}_{k_}"].mean(0) for k_ in ("shoulder", "elbow"))
+        arm_ = part_ == f"{s_}_arm"
+        along = (rest_v - a_) @ (e_ - a_) / ((e_ - a_) @ (e_ - a_))
+        upper |= arm_ & (along < np.quantile(along[arm_], 0.85))
+    leg_ = np.isin(part_, ("right_leg", "left_leg", "right_knee", "left_knee")) & (z_ > 0.175) & (z_ < 0.93)  # 裾よけの下で、脚にも同じ布を張る。包みきれない所の肌を隠す
+    wear_ = trunk | upper | leg_
+    shirt_f = [tuple(q.vertices) for q in body.data.polygons if all(wear_[i] for i in q.vertices)]
+    SHIRT_AT = np.unique([i for q in shirt_f for i in q])
+    place_ = np.full(len(rest_v), -1)
+    place_[SHIRT_AT] = np.arange(len(SHIRT_AT))
+    shirt_f = [[int(place_[i]) for i in q] for q in shirt_f]
+    TRI = np.array([(q[0], q[k_], q[k_ + 1]) for q in shirt_f for k_ in range(1, len(q) - 1)])
+    LINK = np.array(sorted({tuple(sorted((q[k_], q[(k_ + 1) % len(q)]))) for q in shirt_f for k_ in range(len(q))}))
+
+    def blur(x, times):
+        for _ in range(times):
+            total, count = np.zeros_like(x), np.zeros((len(x), 1))
+            for a_, b_ in (LINK.T, LINK.T[::-1]):
+                np.add.at(total, a_, x[b_])
+                np.add.at(count, a_, 1)
+            x = (x + total / np.maximum(count, 1)) / 2
+        return x
+
+    def shirt(f):
+        v = np.array(seq[f][SHIRT_AT], float)
+        n = np.zeros_like(v)
+        for k_ in range(3):
+            np.add.at(n, TRI[:, k_], np.cross(v[TRI[:, 1]] - v[TRI[:, 0]], v[TRI[:, 2]] - v[TRI[:, 0]]))
+        n = blur(n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12), 3)
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        flat = blur(v, 12) - v  # 体の細かい凹凸を、布らしくならす
+        out_ = (flat * n).sum(1, keepdims=True)
+        return v + n * (0.004 + np.clip(out_, 0, 0.004))
+
+    j2 = bpy.data.meshes.new("Shirt")
+    j2.from_pydata(shirt(0).tolist(), [], shirt_f)
+    j2.polygons.foreach_set("use_smooth", np.ones(len(shirt_f), bool))
+    j2.materials.append(cloth_material("ShirtCloth", (0.80, 0.78, 0.74)))
+    SHIRT = bpy.data.objects.new("Shirt", j2)
+    s.collection.objects.link(SHIRT)
+    w = SHIRT.modifiers.new("Thick", "SOLIDIFY")
+    w.thickness, w.offset = 0.0012, 1
+
+    # 裾よけ。腰から、すねまでを包む1枚の布。立ち姿で同じ高さにある両脚の輪をまとめて包み、着物より外へ出る所は着物の裏へ戻す
+    LEVEL, AROUND = np.linspace(0.94, 0.17, 56), 96
+    low_ = np.isin(part_, ("hips", "spine_1", "right_leg", "left_leg", "right_knee", "left_knee"))
+    near_ = [tuple(q.vertices) for q in body.data.polygons if all(low_[i] for i in q.vertices)]
+    near_ = np.array(sorted({tuple(sorted((q[k_], q[(k_ + 1) % len(q)]))) for q in near_ for k_ in range(len(q))}))
+    HOOP = []  # 高さごとに、輪を作る辺と、辺の上の位置
+    for h_ in LEVEL:
+        a_, b_ = z_[near_[:, 0]], z_[near_[:, 1]]
+        cut_ = near_[(a_ - h_) * (b_ - h_) < 0]
+        HOOP.append((cut_, ((h_ - z_[cut_[:, 0]]) / (z_[cut_[:, 1]] - z_[cut_[:, 0]]))[:, None], x_[cut_[:, 0]] > 0))
+
+    def exits(flat, angle):
+        """輪の中心から外へ向けた線が、点を包む輪から出る距離と、その位置を作る点の重み。輪に当たらなければ0"""
+        hull = convex_hull_2d([Vector(q) for q in flat])
+        hull = np.r_[hull, hull[:1]]
+        a_, b_ = flat[hull[:-1]], flat[hull[1:]]
+        far, spot = np.zeros(len(angle)), np.zeros((len(angle), len(flat)))
+        for k_, t_ in enumerate(angle):
+            e_, g_ = np.array([np.cos(t_), np.sin(t_)]), np.array([-np.sin(t_), np.cos(t_)])
+            p_, q_ = a_ @ g_, b_ @ g_
+            ok = np.flatnonzero((p_ * q_ <= 0) & (p_ != q_))
+            if len(ok):
+                part = p_[ok] / (p_[ok] - q_[ok])
+                d_ = (a_[ok] + (b_[ok] - a_[ok]) * part[:, None]) @ e_
+                j_ = d_.argmax()
+                if d_[j_] > 0:
+                    far[k_] = d_[j_]
+                    spot[k_, hull[ok[j_]]] += 1 - part[j_]
+                    spot[k_, hull[ok[j_] + 1]] += part[j_]
+        return far, spot
+
+    def slip(f):
+        v = np.array(seq[f], float)
+        rings = [v[e_[:, 0]] * (1 - w_) + v[e_[:, 1]] * w_ for e_, w_, _ in HOOP]
+        legs = np.array([[r_[s_].mean(0), r_[~s_].mean(0)] for r_, (_, _, s_) in zip(rings, HOOP)])
+        down = np.gradient(legs, axis=0)
+        down = (down / np.linalg.norm(down, axis=2, keepdims=True)).sum(1)
+        for _ in range(4):
+            down[1:-1] = (down[:-2] + 2 * down[1:-1] + down[2:]) / 4
+        down /= np.linalg.norm(down, axis=1, keepdims=True)
+        left = turned("belt", f)[0] @ np.array([1.0, 0, 0])
+        angle = np.arange(AROUND) / AROUND * 2 * np.pi
+        mid, out_, skin_at = legs.mean(1), np.empty((len(LEVEL), AROUND, 3)), np.zeros((len(LEVEL), AROUND))
+        for i, r_ in enumerate(rings):
+            u = left - down[i] * (left @ down[i])
+            u /= np.linalg.norm(u)
+            w = np.cross(down[i], u)
+            flat = np.c_[(r_ - mid[i]) @ u, (r_ - mid[i]) @ w]
+            far, spot = exits(flat, angle)
+            out_[i] = np.array([p_ @ r_ for p_ in spot]) + (np.cos(angle)[:, None] * u + np.sin(angle)[:, None] * w) * 0.006
+            for half in (HOOP[i][2], ~HOOP[i][2]):  # 片脚ずつの、外側の面までの距離
+                skin_at[i] = np.maximum(skin_at[i], exits(flat[half], angle)[0])
+        for _ in range(6):  # 布らしくならす
+            out_ = (np.roll(out_, 1, 1) + 2 * out_ + np.roll(out_, -1, 1)) / 4
+            out_[1:-1] = (out_[:-2] + 2 * out_[1:-1] + out_[2:]) / 4
+        tree = BVHTree.FromPolygons([tuple(q) for q in X[f].astype(float)], front_faces)
+        way = out_ - mid[:, None]
+        size_ = np.linalg.norm(way, axis=2)
+        way /= size_[..., None]
+        room = size_.copy()
+        for i in range(len(LEVEL)):
+            for k_ in range(AROUND):
+                from_ = skin_at[i, k_]
+                hit = tree.ray_cast(Vector(mid[i] + way[i, k_] * from_), Vector(way[i, k_]), size_[i, k_] + 0.006 - from_)[3]
+                if hit is not None:
+                    room[i, k_] = max(min(size_[i, k_], from_ + hit - 0.006), 0.005)
+        for _ in range(2):  # 1点だけ外へ残った所は、角になって見えるので、まわりの低いほうに合わせる
+            room = np.minimum.reduce([room, np.roll(room, 1, 1), np.roll(room, -1, 1)])
+            room[1:-1] = np.minimum.reduce([room[:-2], room[1:-1], room[2:]])
+        soft = room.copy()
+        for _ in range(40):  # なめらかに引き込む。脚の面より内側に入った所は、脚に張った布が見える
+            soft = (np.roll(soft, 1, 1) + 2 * soft + np.roll(soft, -1, 1)) / 4
+            soft[1:-1] = (soft[:-2] + 2 * soft[1:-1] + soft[2:]) / 4
+            soft = np.minimum(soft, room)
+        out_ = mid[:, None] + way * soft[..., None]
+        if at.get("floor"):
+            out_[..., 2] = np.maximum(out_[..., 2], 0.004)
+        return out_.reshape(-1, 3)
+
+    j3 = bpy.data.meshes.new("Slip")
+    j3.from_pydata(slip(0).tolist(), [], [(i * AROUND + k_, i * AROUND + (k_ + 1) % AROUND, (i + 1) * AROUND + (k_ + 1) % AROUND, (i + 1) * AROUND + k_) for i in range(len(LEVEL) - 1) for k_ in range(AROUND)])
+    j3.polygons.foreach_set("use_smooth", np.ones(len(j3.polygons), bool))
+    j3.materials.append(j2.materials[0])
+    SLIP = bpy.data.objects.new("Slip", j3)
+    s.collection.objects.link(SLIP)
+    w = SLIP.modifiers.new("Thick", "SOLIDIFY")
+    w.thickness, w.offset = 0.0012, -1
 
 
 def tucked(f):
@@ -267,7 +419,7 @@ bpy.ops.object.camera_add()
 cam = s.camera = bpy.context.object
 whole = bpy.data.objects.new("Whole", None)
 s.collection.objects.link(whole)
-for o in (root, kimono, obi, juban, *KNOT):
+for o in (root, kimono, obi, juban, *KNOT, *([SHIRT, SLIP] if SHIRT else [])):
     o.parent = whole
 
 
@@ -304,6 +456,11 @@ def show(f, blink=0.0, target=None, face=None):
     j_, moved = tucked(f)
     juban.data.vertices.foreach_set("co", j_.astype("f4").ravel())
     juban.data.update()
+    if SHIRT:
+        SHIRT.data.vertices.foreach_set("co", shirt(f).astype("f4").ravel())
+        SHIRT.data.update()
+        SLIP.data.vertices.foreach_set("co", slip(f).astype("f4").ravel())
+        SLIP.data.update()
     body.data.update()
     bpy.context.view_layer.update()
 
@@ -406,6 +563,46 @@ elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸�
     for n, f in enumerate(range(at["settle"], at["total"], int(os.environ.get("STEP", 1)))):
         show(f, float(L["blink"][f]), L["target"][f])
         shoot(f"{sys.argv[8]}{n:03d}", 8, *SHOT, 800, 800, 32)
+elif mode == "move":  # move.py で作った動作。向き(度)ごとに連番で描く。STEP で間引き、FRAMES="0,60" で決めたコマだけを描く
+    yaw, c_ = float(sys.argv[8]), at["camera"]
+    prop = np.load(work / "props.npz") if (work / "props.npz").exists() else None  # 棚と器
+    path_ = T["follow"] if "follow" in T else np.zeros((len(seq), 2))  # カメラが追う位置
+    turn_ = np.deg2rad(yaw)
+    rise_ = 0.6 if at.get("floor") else 0.0  # 床があるときは、少し上から見る
+    if at.get("floor"):  # 幅18cm、長さ1.8mの板を並べた床。歩いた距離が分かる
+        q_ = bpy.data.meshes.new("floor")
+        slab = [(x_, y_ + 0.9 * (i_ % 2) - 0.9) for i_, x_ in enumerate(np.arange(-6.3, 6.2, 0.18)) for y_ in np.arange(-9.9, 6.2, 1.8)]  # 1列おきに半分ずらす
+        planks = [(x_ + a_, min(max(y_ + b_, -9.9), 5.4), 0.0) for x_, y_ in slab for a_, b_ in ((0.001, 0.001), (0.179, 0.001), (0.179, 1.799), (0.001, 1.799))]
+        q_.from_pydata([*planks, (-6.3, -9.9, -0.004), (6.3, -9.9, -0.004), (6.3, 5.4, -0.004), (-6.3, 5.4, -0.004)], [], [tuple(range(i * 4, i * 4 + 4)) for i in range(len(slab) + 1)])
+        for k_, tone_ in enumerate((0.90, 1.0, 1.08, 0.35)):  # 最後は、板の間から見える下の面
+            q_.materials.append(cloth_material(f"floor{k_}", tuple(c * tone_ for c in (0.33, 0.24, 0.16))))
+        q_.polygons.foreach_set("material_index", np.array([(int(round(x_ / 0.18)) * 7 + int(round(y_ / 0.9)) * 5) % 3 for x_, y_ in slab] + [3]))
+        ground_ = bpy.data.objects.new("floor", q_)
+        s.collection.objects.link(ground_)
+        ground_.parent = whole
+    if prop is not None:
+        for name_, colour_, soft_ in (("boards", (0.36, 0.25, 0.16), False), ("cup", (0.52, 0.50, 0.42), True)):
+            if name_ not in prop:
+                continue
+            q_ = bpy.data.meshes.new(name_)
+            q_.from_pydata(prop[name_].tolist(), [], prop[name_[:-1] + "_faces" if name_ == "boards" else "cup_faces"].tolist())
+            q_.polygons.foreach_set("use_smooth", np.full(len(q_.polygons), soft_))
+            q_.materials.append(cloth_material(name_, colour_))
+            thing = bpy.data.objects.new(name_, q_)
+            s.collection.objects.link(thing)
+            thing.parent = whole
+            w = thing.modifiers.new("Edge", "BEVEL")
+            w.width, w.segments, w.limit_method, w.angle_limit = 0.0015, 3, "ANGLE", 0.6
+    picks = range(at["start"], at["total"], int(os.environ.get("STEP", 1)))
+    if "FRAMES" in os.environ:
+        picks = [at["start"] + int(x) for x in os.environ["FRAMES"].split(",")]
+    size = [int(x) for x in os.environ.get("SIZE", "640x744").split("x")]
+    for f in picks:
+        show(f, float(np.interp((f - at["start"]) % 84, [6, 9, 10, 14], [0, 1, 1, 0])))  # 3.5秒ごとにまばたきする
+        if prop is not None and "track" in prop:
+            thing.matrix_basis = Matrix(np.r_[prop["track"][f], [[0, 0, 0, 1]]].tolist())
+        whole.location = (-np.cos(turn_) * path_[f][0] + np.sin(turn_) * path_[f][1], -np.sin(turn_) * path_[f][0] - np.cos(turn_) * path_[f][1], 0)
+        shoot(f"v{yaw:.0f}-{f - at['start']:03d}", yaw, (0, 0, c_["z"]), (0, -5, c_["z"] + rise_), c_["wide"], *size, int(os.environ.get("SAMPLES", 20)))
 elif "down" in at:  # お辞儀
     YAW = {"front": 0, "angle": -35, "side": -90, "back": 150}
     top = at["hold"]
