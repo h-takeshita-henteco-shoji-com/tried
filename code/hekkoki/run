@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-export CACHE="$HOME/Library/Caches/tried/275-$(basename "$(cd ../..;pwd)")"
+export CACHE="${CACHE:-$HOME/Library/Caches/tried/275-$(basename "$(cd ../..;pwd)")}"  # 別の作業フォルダの環境を使うときは、CACHE を渡す
 exec "$CACHE/venv/bin/python" "$@"

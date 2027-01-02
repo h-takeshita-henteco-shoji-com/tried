@@ -1,0 +1,25 @@
+output: voice
+name: kinu-hoarse
+model: qwen
+text: さっきスーパーに行ったらお隣の奥さんにばったり会って、つい話し込んじゃったのよ。それでお昼はもう食べたの？
+instruct: An elderly woman in her 70s with an aged, husky, gravelly voice. Her voice is steady and full, with a rough, raspy texture. Slightly high-pitched for an elderly woman. She speaks a little faster than average, in smooth, connected phrases, in a natural, everyday conversational tone.
+seed: 1
+min_free_memory_percent: 15
+qwen:
+  generate:
+    language: Japanese
+    non_streaming_mode: true
+    do_sample: true
+    temperature: 0.9
+    top_k: 50
+    top_p: 1.0
+    repetition_penalty: 1.05
+    subtalker_dosample: true
+    subtalker_temperature: 0.9
+    subtalker_top_k: 50
+    subtalker_top_p: 1.0
+    max_new_tokens: 8192
+  load:
+    pretrained_model_name_or_path: Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+    device_map: mps
+    dtype: bfloat16

@@ -29,7 +29,8 @@ CONTRAST = 1.35  # 描画の色変換で差が弱まる分を戻す。paint.py �
 DELIGHT = 0.9
 EYES, FINISH = bool(os.environ.get("EYES")), bool(os.environ.get("FINISH"))
 AGE = bool(os.environ.get("AGE"))  # 年配の肌。しわ、目じり、涙袋の濃淡を残す
-MIDDLE = 0.1 if AGE else 0.6  # しわやくぼみの影を弱める割合
+MIDDLE = float(os.environ.get("MIDDLE", 0.1 if AGE else 0.6))  # しわやくぼみの影を弱める割合
+BROAD = float(os.environ.get("BROAD", 0))  # 頬のくぼみなど、広い影を弱める割合
 family, ref, paint, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[5])
 D = np.load(sys.argv[4])
 out.mkdir(parents=True, exist_ok=True)
@@ -187,6 +188,10 @@ for v in ("front", "side"):
     keep = np.clip(blur(np.maximum.reduce([feat["brow"], feat["lash"], feat["lip"].astype(float)]), 3) * 3, 0, 1)
     g = np.log(np.maximum(fill(flat, bad | (keep > 0.3)).mean(2), 1e-3))
     flat = flat * np.exp(-MIDDLE * (blur(g, 2.5) - blur(g, u * 0.35)) * (1 - keep))[..., None]
+    if BROAD:  # こけた頬のように広い影は、上の2つでは消えない。色みごと、まわりの肌に近づける
+        g = np.log(np.maximum(fill(flat, bad | (keep > 0.3)), 1e-3))
+        wide = np.stack([blur(g[..., i], u * 0.28) - blur(g[..., i], u * 1.1) for i in range(3)], -1)
+        flat = flat * np.exp(-BROAD * wide * (1 - keep)[..., None])
     photo[v], shade[v] = (fill(flat, bad), ndimage.minimum_filter((~bad).astype(float), 3) * trust, depth), light
 # 立体の特徴点と絵の特徴点のずれを、なめらかに広げておく。絵の色は、この分だけずらした所から取る
 warp = {}

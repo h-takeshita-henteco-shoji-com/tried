@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -39,6 +39,10 @@ def regions(path):
     if person(Path(path).parents[1]).get("gray"):  # 白髪: 明るくても、肌より色みの少ない所を髪とみなす
         soft = np.stack([ndimage.gaussian_filter(im[..., i].astype(float), 3) for i in range(3)], -1)
         dark |= (soft.max(2) < 150) & (soft[..., 0] - soft[..., 2] < 0.27 * soft[..., 0]) & ~back
+    for poly in person(Path(path).parents[1]).get("clear", {}).get(Path(path).stem, []):  # 髪ではないのに暗く写った所(剃った頭頂部、あごの影)を外す
+        area = Image.new("1", dark.shape[::-1])
+        ImageDraw.Draw(area).polygon([tuple(q) for q in poly], fill=1)
+        dark &= ~np.asarray(area)
     lab, n = ndimage.label(dark)
     size = np.bincount(lab.ravel())
     hair = (size > 0.012 * dark.size)[lab] & (lab > 0)

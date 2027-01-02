@@ -1,8 +1,11 @@
 """帯の形を、締めた着物の断面の外周に張って求める。輪ゴムを掛けたときと同じく、へこみはまたぐ。"""
 
+import os
+
 import numpy as np
 
-LOW, HIGH, TURNS = 0.892, 0.998, 144
+LOW, HIGH = (float(x) for x in os.environ.get("OBI_AT", "0.892,0.998").split(","))  # 帯の下と上の高さ(m)。男性の細い帯では変える
+TURNS = 144
 SOFT = 9.0  # 角を丸める幅(度)
 ANGLE = np.arange(TURNS) / TURNS * 2 * np.pi
 OUTWARD = np.stack([np.sin(ANGLE), np.cos(ANGLE)], 1)

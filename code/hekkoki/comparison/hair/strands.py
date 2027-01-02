@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -136,6 +137,30 @@ def bun_line(b0, q0, s, depth, turn=1.0, span=1.35):
     return CB + (e * HALF) @ axes
 
 
+STRAY = json.loads((ref / "hair.json").read_text()).get("stray", 0.02) if (ref / "hair.json").exists() else 0.02  # 浮いた毛の割合
+
+
+def queue(m, s):
+    """男性の髷。中心線に沿って束ねた毛。先はそろえず、少し広げる"""
+    c = D["queue"]
+    at_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]
+    at_ /= at_[-1]
+    fit = [PchipInterpolator(at_, c[:, i]) for i in range(4)]
+    v = s * rng.uniform(0.86, 1.03, (m, 1)).clip(0, 1)
+    x, r = np.stack([f(v) for f in fit[:3]], -1), fit[3](v)
+    t = np.stack([f.derivative()(v) for f in fit[:3]], -1)
+    t /= np.linalg.norm(t, axis=-1, keepdims=True)
+    wide = np.array([1.0, 0, 0])
+    up = np.cross(t, wide)
+    up /= np.linalg.norm(up, axis=-1, keepdims=True)
+    q0 = rng.uniform(0, 2 * np.pi, m)
+    near = np.round(q0 * 9) / 9  # 毛束に寄せて、筋を見せる
+    q = (q0 + (near - q0) * 0.6)[:, None] + 0.25 * s + wobble(m, s.shape[1], 1, 0.05)
+    rho = np.sqrt(rng.uniform(0.15, 1, (m, 1))) * (1 - 0.10 * np.abs(np.sin(near * 4.5)))[:, None] * r
+    rho = rho + (rng.random(m) < 0.03)[:, None] * rng.uniform(0.001, 0.006, (m, 1)) * s**2
+    return x + (rho * np.cos(q))[..., None] * wide + (rho * np.sin(q))[..., None] * up
+
+
 def strands(n, m, w, k=22):
     s = np.linspace(0, 1, k)[None]
     a0, p0 = roots(n)
@@ -155,7 +180,7 @@ def strands(n, m, w, k=22):
     gw = wobble(len(group), k, 1, 0.012)[gid]
     gl = (rng.normal(0, 0.0011, len(group))[gid])[:, None] * np.sin(np.pi * s)
     wave = c * (0.55 * dp1 + 0.42 * dp2)[:, None] + gw + wobble(n, k, 1, 0.006)
-    stray = (rng.random(n) < 0.02)[:, None] * rng.uniform(0.001, 0.006, (n, 1)) * np.sin(np.pi * s)
+    stray = (rng.random(n) < STRAY)[:, None] * rng.uniform(0.001, 0.006 if STRAY == 0.02 else 0.010, (n, 1)) * np.sin(np.pi * s)
     main = path(a0[:, None], p0[:, None], s, lift=gl + stray + rng.normal(0, 0.0004, (n, 1)), sag=SAG, wave=wave)[0]
     # まげ
     b0 = np.arcsin(rng.uniform(-0.75, 1, m)) + 0.35
@@ -163,7 +188,7 @@ def strands(n, m, w, k=22):
     near = np.round(q0 * 14) / 14
     q = (q0 + (near - q0) * 0.5)[:, None] + wobble(m, k, 1, 0.03)
     depth = 1 - 0.28 * rng.random(m)[:, None] ** 2.2 + (rng.random(m) < 0.02)[:, None] * 0.09 * np.sin(np.pi * s) + 0.02 * np.sin(near * 23)[:, None]
-    knot = bun_line(b0[:, None], q, s, depth)
+    knot = queue(m, s) if "queue" in D else bun_line(b0[:, None], q, s, depth)
     return main, knot, wisps(w)
 
 

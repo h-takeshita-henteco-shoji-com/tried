@@ -115,7 +115,8 @@ m = bpy.data.meshes.new("Kimono")
 m.from_pydata(X[0].tolist(), [], [[int(i) for i in f if i >= 0] for f in d["faces"]])
 m.polygons.foreach_set("use_smooth", np.ones(len(m.polygons), bool))
 P = json.loads(str(d["setting"]))
-m.materials.append(cloth_material("Cotton", (0.035, 0.060, 0.115), P["collar"]))
+dye = lambda key, plain: tuple(float(x) for x in os.environ[key].split(",")) if key in os.environ else plain  # 人物ごとの着物と帯の色
+m.materials.append(cloth_material("Cotton", dye("COTTON", (0.035, 0.060, 0.115)), P["collar"]))
 rx, rt = d["rest"][:, 0], -d["rest"][:, 2]
 edge = P["neck"] - (P["neck"] + P["over"]) * np.minimum(rt / P["slope"], 1)
 lean = np.where(rt < P["slope"], P["slope"] / np.hypot(P["slope"], P["neck"] + P["over"]), 1.0)
@@ -149,7 +150,7 @@ f = [(k * turns + j, k * turns + (j + 1) % turns, (k + 1) * turns + (j + 1) % tu
 o = bpy.data.meshes.new("Obi")
 o.from_pydata(R0.reshape(-1, 3).tolist(), [], f)
 o.polygons.foreach_set("use_smooth", np.ones(len(f), bool))
-o.materials.append(cloth_material("ObiCloth", (0.23, 0.055, 0.035)))
+o.materials.append(cloth_material("ObiCloth", dye("OBI", (0.23, 0.055, 0.035))))
 obi = bpy.data.objects.new("Obi", o)
 s.collection.objects.link(obi)
 w = obi.modifiers.new("Thick", "SOLIDIFY")
@@ -551,6 +552,17 @@ elif mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まば�
         show(f, float(K["blink"][f]), K["target"][f], {k_[5:]: K[k_][f] for k_ in K.files if k_.startswith("face_")})
         print("POSE", f, round(time.time() - begin_, 3), flush=True)
         shoot(f"{sys.argv[8]}{f - at['talk']:03d}", 6, at_, frm, wide, *size, s.get("samples", 28))
+elif mode == "cast":  # 会話の場面(#281)。1人ずつ、背景を透明にして描き、あとで重ねる。カメラと光は世界に置き、人物を動かす
+    K, view = np.load(work / "tracks.npz"), json.loads(os.environ["VIEW"])  # {"place": [x, y, 向き], "at": [...], "from": [...], "wide": m, "size": [横, 縦]}
+    s.world.color = (0.46, 0.42, 0.37)
+    s.render.film_transparent = not view.get("wall")
+    s.render.image_settings.color_mode = "RGBA"
+    x_, y_, yaw_ = view["place"]
+    whole.location, whole.scale = (x_, y_, 0), [view.get("scale", 1)] * 3
+    picks = range(*(int(x) for x in os.environ["FRAMES"].split("-"))) if "-" in os.environ.get("FRAMES", "") else [int(x) for x in os.environ["FRAMES"].split(",")] if "FRAMES" in os.environ else range(at["total"])
+    for f in list(picks)[:: int(os.environ.get("STEP", 1))]:
+        show(f, float(K["blink"][f]), K["target"][f], {k_[5:]: K[k_][f] for k_ in K.files if k_.startswith("face_")})
+        shoot(f"{view['name']}{f:04d}", yaw_, view["at"], view["from"], view["wide"], *view["size"], int(os.environ.get("SAMPLES", 24)))
 elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸ばし、相手に目を戻す
     clay, wood = cloth_material("BowlClay", (0.20, 0.085, 0.045)), cloth_material("Board", (0.36, 0.25, 0.16))
     ring_ = [(0.030, 1.020), (0.052, 1.036), (0.062, 1.060), (0.065, 1.080), (0.062, 1.080), (0.058, 1.060), (0.048, 1.040), (0.0, 1.032)]

@@ -34,3 +34,26 @@ K は `~/Library/Caches/tried/277`。見本は `run kinu/crop.py 第3回の asse
 |`lid`|二重の線の高さ|
 |`brows`、`browpow`|眉の本数と、濃い所への偏り|
 |`fine`、`soft`、`even_out`、`whole`|生え際を絵から細かく読む、生え際のばらつき(額、こめかみ。度)、厚みの山をならす強さ、前髪を左右に分けない|
+
+## 茂作を作る(#281)
+
+同じプログラムで、男性の茂作を作る。見本は第7回の `assets/mosaku` にある。`hair-mosaku.json` を `K/face/yome/hair.json` に置く。
+
+```sh
+export K=~/Library/Caches/tried/281/mo CODE=F2mosaku WHO=mosaku
+BROAD=0.75 MIDDLE=0.3 sh kinu/build.sh
+GAIN=0.50,0.415,0.245 sh kinu/build.sh master act
+```
+
+`CODE` を渡さずに動かすと、きぬの体を上書きする。
+
+|項目|内容|
+|---|---|
+|`clear`|絵の中で、髪ではないのに暗く写った所(剃った頭頂部、あごの影)を髪から外す|
+|`small`、`start`|髷のように小さい束を探すための、大きさの下限と始まりの値|
+|`crown`、`pate`|月代の縁。横の絵の点で決める|
+|`queue`|髷の中心線と太さ|
+|`shaved`、`calm`|剃った所の短い毛の範囲(`stubble.py`)と、肌のむらをならす強さ|
+|`stray`|浮いた毛の割合|
+
+`BROAD` は、こけた頬のように広い影を弱める割合。
