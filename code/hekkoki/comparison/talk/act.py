@@ -12,6 +12,9 @@ import bpy
 import numpy as np
 from mathutils.kdtree import KDTree
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tint import driven, tinted
+
 source, shapes, target = [Path(p).resolve() for p in sys.argv[1:4]]
 MEET = float(os.environ.get("MEET", 0.28))
 BLUSH = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
@@ -96,6 +99,63 @@ d = amount.inputs[1].driver_add("default_value").driver
 d.type = "AVERAGE"
 v = d.variables.new()
 v.targets[0].id, v.targets[0].data_path = root, '["blush"]'
+
+
+def node(kind, **more):
+    n = t.nodes.new(kind)
+    for k, x in more.items():
+        setattr(n, k, x)
+    return n
+
+
+# 顔色(#279。tint.py)と、眉間のしわ: 元の位置を点に持たせ、眉の間に縦2本の溝を作る
+for n in ("pale", "flush", "furrow"):
+    root[n] = 0.0
+    root.id_properties_ui(n).update(min=0.0, max=1.5)
+
+body.data.attributes.new("upper", "FLOAT", "POINT").data.foreach_set("value", np.clip((base[:, 2] - 1.24) / 0.10, 0, 1).astype("f4"))
+dark = node("ShaderNodeMixRGB", blend_type="MULTIPLY")
+done = tinted(t, mix.outputs[0], root)
+body.data.attributes.new("still", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", base.astype("f4").ravel())
+where = node("ShaderNodeAttribute", attribute_name="still")
+xyz = node("ShaderNodeSeparateXYZ")
+t.links.new(where.outputs["Vector"], xyz.inputs[0])
+
+
+def math(op, a, b=None, c=None):
+    n = node("ShaderNodeMath", operation=op)
+    for i, q in enumerate((a, b, c)):
+        if q is None:
+            continue
+        if isinstance(q, (int, float)):
+            n.inputs[i].default_value = q
+        else:
+            t.links.new(q, n.inputs[i])
+    return n.outputs[0]
+
+
+def hill(a, middle, wide):  # middle を頂点とする山
+    q = math("DIVIDE", math("SUBTRACT", a, middle), wide)
+    return math("EXPONENT", math("MULTIPLY", math("MULTIPLY", q, q), -1.0))
+
+
+lines = math("MULTIPLY", hill(math("ABSOLUTE", xyz.outputs["X"]), 0.0062, 0.0011), hill(xyz.outputs["Z"], 1.4365, 0.0075))
+front = math("LESS_THAN", xyz.outputs["Y"], -0.06)
+lines = math("MULTIPLY", lines, front)
+level = node("ShaderNodeValue")
+driven(level.outputs[0], root, "furrow")
+lines = math("MULTIPLY", lines, level.outputs[0])
+dark.inputs["Color2"].default_value = (0.50, 0.36, 0.30, 1)
+t.links.new(math("MULTIPLY", lines, 0.55), dark.inputs["Fac"])
+t.links.new(done, dark.inputs["Color1"])
+t.links.new(dark.outputs[0], shader.inputs["Base Color"])
+bump = node("ShaderNodeBump")
+bump.invert = True
+bump.inputs["Distance"].default_value, bump.inputs["Strength"].default_value = 0.0012, 1.0
+t.links.new(lines, bump.inputs["Height"])
+if shader.inputs["Normal"].links:
+    t.links.new(shader.inputs["Normal"].links[0].from_socket, bump.inputs["Normal"])
+t.links.new(bump.outputs[0], shader.inputs["Normal"])
 bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=str(target), compress=True)
 print("ACT", json.dumps({"表情の数": len(names), "眉の毛と皮膚の動きの差 最大mm": round(apart, 3), "MB": round(target.stat().st_size / 1e6, 1)}, ensure_ascii=False))
