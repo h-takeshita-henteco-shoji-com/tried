@@ -75,6 +75,13 @@ def cloth_material(name, colour, trim=None):
 
 names = [m.name.split(".")[0] for m in body.data.materials]
 tone.match(body, [i for i, n in enumerate(names) if n in ("Clay", "Indigo", "Hair", "Sash", "Pants", "Jade")])  # 体に塗っていた仮の服と靴も、肌に戻す
+if "pale" in root.keys():  # 顔色を変えられる原本(#279)では、首・耳・手の色も一緒に変える
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "talk"))
+    import tint
+
+    t_ = bpy.data.materials["BodySkin"].node_tree
+    q_ = next(n for n in t_.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    t_.links.new(tint.tinted(t_, q_.links[0].from_socket, root), q_)
 keys = body.data.shape_keys.key_blocks
 basis = np.empty(len(keys[0].data) * 3, "f4")
 keys[0].data.foreach_get("co", basis)
@@ -93,8 +100,8 @@ if LIVE:
     fallen = co.reshape(-1, 3) - rest_v
 faces = {}  # 表情の形(元の向きでの移動量)
 if LIVE and "smile" in root.keys():
-    for n in ("brow_up", "brow_worry", "brow_down", "smile", "squint", "wide", "stretch", "clench", "press", "A", "I", "U", "E", "O"):
-        if n not in keys:  # wide、stretch、clench は、#280 で足した
+    for n in ("brow_up", "brow_worry", "brow_down", "smile", "squint", "wide", "stretch", "clench", "sad", "wince", "press", "A", "I", "U", "E", "O"):
+        if n not in keys:  # wide、stretch、clench は #280、sad、wince は #279 で足した
             continue
         keys[n].data.foreach_get("co", co)
         faces[n] = co.reshape(-1, 3) - rest_v
@@ -516,7 +523,7 @@ if mode == "score":  # 採点に使う画像。立ち姿・お辞儀・顔の3�
             shoot(f"head{n:03d}", n * 3.75, (0.0, -0.02, 1.405), (0.0, -2.4, 1.415), 0.40, 640, 640, 32)
 elif mode == "talk":  # 時刻表 tracks.npz のとおりに、視線、まばたき、表情を動かす
     K = np.load(work / "tracks.npz")
-    size, at_, frm, wide = {"bust": ((1280, 720), (-0.005, -0.03, 1.358), (-0.005, -2.4, 1.388), 0.78), "face": ((720, 720), (-0.02, -0.06, 1.405), (-0.02, -2.4, 1.43), 0.36)}[sys.argv[8]]
+    size, at_, frm, wide = {"bust": ((1280, 720), (-0.005, -0.03, 1.358), (-0.005, -2.4, 1.388), 0.78), "face": ((720, 720), (-0.02, -0.06, 1.405), (-0.02, -2.4, 1.43), 0.36), "chest": ((720, 720), (-0.01, -0.03, 1.338), (-0.01, -2.4, 1.373), 0.49)}[sys.argv[8]]
     s.world.color = (0.46, 0.42, 0.37)
     picks = range(at["talk"], at["total"], int(os.environ.get("STEP", 1)))
     if "PART" in os.environ:  # 手分けして描くとき。「何番目/いくつ」
@@ -597,12 +604,19 @@ elif mode == "move":  # move.py で作った動作。向き(度)ごとに連番�
     if "FRAMES" in os.environ:
         picks = [at["start"] + int(x) for x in os.environ["FRAMES"].split(",")]
     size = [int(x) for x in os.environ.get("SIZE", "640x744").split("x")]
+    LOOKS = np.load(work / "tracks.npz") if (work / "tracks.npz").exists() else None
+    near_ = [float(x) for x in os.environ["NEAR"].split(",")] if "NEAR" in os.environ else None  # 寄りの画面。写す所の高さと幅(m)。頭の横の動きは追わない
+    if near_:
+        c_ = {**c_, "z": near_[0], "wide": near_[1]}
     for f in picks:
-        show(f, float(np.interp((f - at["start"]) % 84, [6, 9, 10, 14], [0, 1, 1, 0])))  # 3.5秒ごとにまばたきする
+        if LOOKS is not None:  # 全身の演技(emotion/face.py)。表情・視線・まばたきの時刻表を使う
+            show(f, float(LOOKS["blink"][f]), LOOKS["target"][f], {k_[5:]: LOOKS[k_][f] for k_ in LOOKS.files if k_.startswith("face_")})
+        else:
+            show(f, float(np.interp((f - at["start"]) % 84, [6, 9, 10, 14], [0, 1, 1, 0])))  # 3.5秒ごとにまばたきする
         if prop is not None and "track" in prop:
             thing.matrix_basis = Matrix(np.r_[prop["track"][f], [[0, 0, 0, 1]]].tolist())
         whole.location = (-np.cos(turn_) * path_[f][0] + np.sin(turn_) * path_[f][1], -np.sin(turn_) * path_[f][0] - np.cos(turn_) * path_[f][1], 0)
-        shoot(f"v{yaw:.0f}-{f - at['start']:03d}", yaw, (0, 0, c_["z"]), (0, -5, c_["z"] + rise_), c_["wide"], *size, int(os.environ.get("SAMPLES", 20)))
+        shoot(f"{os.environ.get('TAG', 'v')}{yaw:.0f}-{f - at['start']:03d}", yaw, (0, 0, c_["z"]), (0, -5, c_["z"] + rise_), c_["wide"], *size, int(os.environ.get("SAMPLES", 20)))
 elif "down" in at:  # お辞儀
     YAW = {"front": 0, "angle": -35, "side": -90, "back": 150}
     top = at["hold"]

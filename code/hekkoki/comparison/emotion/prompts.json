@@ -1,0 +1,92 @@
+[
+ {
+  "name": "toilet",
+  "frames": 210,
+  "prompts": [
+   "A person urgently needs to use the bathroom. They stand with their knees pressed together, hold their lower belly with both hands, and fidget in place."
+  ]
+ },
+ {
+  "name": "ache",
+  "frames": 210,
+  "prompts": [
+   "A person standing with a stomach ache holds their belly with both hands, squeezes their thighs together, and bends forward slightly in discomfort."
+  ]
+ },
+ {
+  "name": "hidelaugh",
+  "frames": 210,
+  "prompts": [
+   "A person standing tries to hold back laughter, covering their mouth with one hand while their shoulders shake."
+  ]
+ },
+ {
+  "name": "giggle",
+  "frames": 210,
+  "prompts": [
+   "A person standing giggles quietly, hunching over slightly with shoulders shaking, trying not to laugh out loud."
+  ]
+ },
+ {
+  "name": "fartA",
+  "multi": true,
+  "frames": [
+   45,
+   75,
+   75,
+   60
+  ],
+  "prompts": [
+   "A person stands still and relaxed with hands resting together in front of their waist.",
+   "A person standing suddenly tenses up, presses their hand on their lower belly and squeezes their knees together.",
+   "A person standing with a stomach ache holds their lower belly with both hands, bends forward slightly and rubs their knees together.",
+   "A person straightens up, stands stiffly with hands on their lower belly and looks around nervously."
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "fartB",
+  "multi": true,
+  "frames": [
+   45,
+   90,
+   105
+  ],
+  "prompts": [
+   "A person stands still with hands resting together in front of their waist.",
+   "A person stands uncomfortably with both hands on their lower belly, shifting weight from one foot to the other with knees pressed together.",
+   "A person in stomach pain clenches, holding their belly with both hands, standing with knees together and back slightly hunched."
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "laughA",
+  "multi": true,
+  "frames": [
+   45,
+   105,
+   90
+  ],
+  "prompts": [
+   "A person stands still with hands resting together in front of their waist.",
+   "A person covers their mouth with one hand and giggles, shoulders shaking, trying not to laugh.",
+   "A person turns their head away, covering their mouth with one hand, and then lowers the hand and stands straight again."
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ]
+ }
+]

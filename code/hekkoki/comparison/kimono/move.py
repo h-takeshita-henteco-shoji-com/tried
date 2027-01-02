@@ -26,12 +26,13 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 
 here = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(here / "exp405"), str(here / "kimono"), str(here / "mocap")]
+sys.path[:0] = [str(here / "exp405"), str(here / "kimono"), str(here / "mocap"), str(here / "emotion")]
+import acts
 import body
 import moves
 import track
 
-moves.MOVES.update({k: {"rest": {**moves.REST, **moves.both(**moves.SOFT)}, **m} for k, m in track.MOVES.items()})  # 動作データから作る動作(#284)
+moves.MOVES.update({k: {"rest": {**moves.REST, **moves.both(**moves.SOFT)}, **m} for k, m in {**track.MOVES, **acts.MOVES}.items()})  # 動作データから作る動作(#284、#279)
 
 name = sys.argv[1]
 numbers, finished, out, marks = [Path(p).resolve() for p in sys.argv[2:6]]
@@ -516,12 +517,17 @@ def reach(q, goals):
         return {**reach(q, goals), **kept} if goals else q
     for k in [k for k in goals if k.endswith("_knee")]:
         q = plant(q, k.split("_")[0], *goals[k])
-    goals = {k: (*cap(q, k, M.get("cap_back", 0.02)), *x[1:]) if x[0] == "cap" else x for k, x in goals.items() if not k.endswith("_knee")}
+    for k, x in goals.items():  # 体に付いた所。立ち姿での位置と向きを、腰・胸・頭と一緒に回す(#279)
+        if x[0] == "on":
+            i_ = {"belt": girdle, "chest": strong[J.index("spine_3")], "head": strong[J.index("head")]}[x[1]]
+            R_, t_ = rigid(ground[i_], stand(pose(q))[i_])
+            goals[k] = (R_ @ np.array(x[2]) + t_, R_ @ np.array(x[3]), R_ @ np.array(x[4]), *x[5:])
+    goals = {k: (*cap(q, k, M.get("cap_back", 0.02)), *x[1:]) if isinstance(x[0], str) and x[0] == "cap" else x for k, x in goals.items() if not k.endswith("_knee")}
     q, whole_ = {k: x for k, x in q.items() if k.split("_", 1)[-1] not in HAND}, q
     ARM = {**LIMIT, **({"dev": (-25, 20)} if M.get("dev") else {})}
-    for side in [k for k, x in goals.items() if x[0] == "thigh"]:
+    for side in [k for k, x in goals.items() if isinstance(x[0], str) and x[0] == "thigh"]:
         whole_ = q = beside(whole_ | q, side, *goals[side][1:])
-    for side, (spot, face_, finger, *wide) in ((k, x) for k, x in goals.items() if x[0] != "thigh"):
+    for side, (spot, face_, finger, *wide) in ((k, x) for k, x in goals.items() if not (isinstance(x[0], str) and x[0] == "thigh")):
         start_, lo, hi = np.array([[q.get(f"{side}_{k}", 0.0), *ARM[k]] for k in ARM]).T
 
         def error(u):
@@ -530,6 +536,8 @@ def reach(q, goals):
             under_ = [max(0.034 - v[limb[side], 2].min(), 0) * 300, max(0.006 - v[palm_[side], 2].min(), 0) * 300] if M.get("intro") else []  # 床に寝る動作では、腕を、下に敷く袖の厚み分だけ床から離す。近いと、布が床の下へ押し出される
             if wide:  # 前腕と胴のすき間(cm)。近いと、袖の角が帯との間に挟まれる
                 under_ = [*under_, max(wide[0] - cKDTree(v[belly]).query(v[MIDDLE[side][1]])[0].min() * 100, 0), *((max(x - cKDTree(v[torso]).query(v[UPPER[side]])[0].min() * 100, 0) * 1.5 for x in wide[1:]))]  # 2つ目の数は、ひじに近い上腕と胴のすき間
+            if M.get("elbow_low"):  # ひじを、肩の付け根よりこの長さ(m)以上低く保つ(#279)
+                under_ = [*under_, max(v[part == f"{side}_elbow"][:, 2].min() - v[part == f"{side}_shoulder"][:, 2].mean() + M["elbow_low"], 0) * 60]
             return np.r_[under_, (p - spot) * 100, (f_ * sign[side] - unit(np.array(face_))) * 3, (w_ - unit(np.array(finger))) * 2, (lo + u * (hi - lo) - start_) * 0.006]
 
         best = least_squares(error, np.clip((start_ - lo) / (hi - lo), 0.02, 0.98), diff_step=3e-3, bounds=(0, 1), max_nfev=80)
@@ -634,7 +642,7 @@ for side, fixed in done.items():  # 着ける前と離した後は、8コマか�
             base_, edge, w_ = plain(f), plain(near_), w_ * w_ * (3 - 2 * w_)
             pinned.setdefault(f, {}).update({k: base_[k] + w_ * (fixed[near_][k] - edge[k]) for k in ARMS})
     print("床に着けた手", side, "終わり")
-if traced:  # 手と脚・胴のすき間が2.5cmより狭いコマでは、腕を外へ開く。狭いと、手が布を突き抜けて引っ掛ける(#284)
+if traced and not M.get("touching"):  # 手と脚・胴のすき間が2.5cmより狭いコマでは、腕を外へ開く。狭いと、手が布を突き抜けて引っ掛ける(#284)
     for n_, (side, _) in enumerate(SIDES):
         open_ = np.zeros(total)
         rested = {f for s_, a, b, *_ in M.get("palm_on", []) if s_ == side for f in range(INTRO_FROM + a - 3, INTRO_FROM + b + 4)}  # ひざに手を置いている間は開かない
