@@ -1,4 +1,4 @@
-"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn]|move [向き(度)] : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
+"""python draw.py 原本.blend 体の動き.npy C/kimono 着物.npz 襦袢.npz 出力先 still|movie [front|angle|side|back]|gaze [wide|face]|talk [bust|face]|score [still|turn]|move [向き(度)]|village : 仕上げた嫁に着物を着せて描く。Blender環境で実行する。
 
 布の計算の結果をコマごとに読み込む。描くときだけ、計算の目の粗さをならし、厚みを付ける。帯は obi.py で、締めた着物の外周に張る。
 turn.npz があれば、髪・眉・まつげ・瞳を頭に、帯を腰に、襦袢の襟を胸に合わせて動かす。
@@ -563,6 +563,11 @@ elif mode == "cast":  # 会話の場面(#281)。1人ずつ、背景を透明に�
     for f in list(picks)[:: int(os.environ.get("STEP", 1))]:
         show(f, float(K["blink"][f]), K["target"][f], {k_[5:]: K[k_][f] for k_ in K.files if k_.startswith("face_")})
         shoot(f"{view['name']}{f:04d}", yaw_, view["at"], view["from"], view["wide"], *view["size"], int(os.environ.get("SAMPLES", 24)))
+elif mode == "village":  # 村の中に立たせる(#282)。光、カメラ、地面は village/walk.py が置く
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "village"))
+    import walk
+
+    walk.run(s, whole, cam, show, seq, T, at, out)
 elif mode == "gaze":  # 相手を見て、器に目を移してから手を伸ばし、相手に目を戻す
     clay, wood = cloth_material("BowlClay", (0.20, 0.085, 0.045)), cloth_material("Board", (0.36, 0.25, 0.16))
     ring_ = [(0.030, 1.020), (0.052, 1.036), (0.062, 1.060), (0.065, 1.080), (0.062, 1.080), (0.058, 1.060), (0.048, 1.040), (0.0, 1.032)]
