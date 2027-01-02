@@ -1,0 +1,14 @@
+月	米国の点	中国の点	点差	月数	米国モデル名	中国モデル名
+2025-12	157.2	146.0	11.2	8.5	GPT-5.2 Pro	DeepSeek-V3.2
+2026-01	157.2	148.5	8.7	5.8	GPT-5.2 Pro	Kimi K2.5
+2026-02	157.2	149.9	7.4	6.7	GPT-5.2 Pro	Doubao-Seed-2.0 Pro
+2026-03	161.0	149.9	11.1	7.8	GPT-5.4 Pro	Doubao-Seed-2.0 Pro
+2026-04	163.1	151.5	11.6	5.4	GPT-5.5 Pro	Kimi K2.6
+2026-05	163.1	154.4	8.7	5.6	GPT-5.5 Pro	Qwen3.7-Max
+2026-06	163.8	154.4	9.4	6.6	Claude Fable 5	Qwen3.7-Max
+2026-07	164.5	158.5	6.0	4.9	Claude Opus 5	Kimi K3
+2026-08	164.5	158.5	6.0	5.9	Claude Opus 5	Kimi K3
+2026-09	169.7	158.5	11.2	6.9	GPT-6 Astra	Kimi K3
+2026-10	169.7	161.2	8.5	6.3	GPT-6 Astra	Kimi K3.1 Pro
+2026-11	172.6	161.2	11.4	7.3	Claude Fable 5.2	Kimi K3.1 Pro
+2026-12	177.7	161.2	16.5	8.3	GPT-Ada	Kimi K3.1 Pro
