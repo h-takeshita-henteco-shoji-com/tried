@@ -35,6 +35,12 @@ def bent(p, angle, pivot=np.array([0, -0.03, 0.97])):
     return np.c_[q[:, 0], c * q[:, 1] - s * q[:, 2], s * q[:, 1] + c * q[:, 2]] + pivot
 
 
+def slim(p, wide):
+    """首から下を、横と前後に細くする。体と着物に同じ式を使う(#281 の茂作)"""
+    k = (1 - up(p[:, 2], 1.25, 1.36))[:, None]
+    return p * (1 + k * np.array([wide - 1, (wide - 1) * 0.8, 0]))
+
+
 def moved(p, w, lung, shrug, lean):
     chest, arms = w
     p = p + np.c_[np.sign(p[:, 0]) * chest * lung * 0.0010, -chest * lung * 0.0052, chest * lung * 0.0026 + arms * (lung * 0.0024 + shrug * 0.001)]
@@ -63,12 +69,14 @@ def join():
     still = np.array(old[0], float)
     a, b = shape(still), shape(cloth)
     turn = {k: np.load(neck / "turn.npz")[k].copy() for k in ("head", "belt", "chest")}
+    wide = float(K["slim"]) if "slim" in K else 1.0
+    cloth = slim(cloth, wide)
     n = len(old)
     body = np.lib.format.open_memmap(out / "body.npy", "w+", "f4", old.shape)
     x = np.empty((n, *cloth.shape), "f4")
     for f in range(n):
         q = K["lung"][f], K["shrug"][f], K["lean"][f]
-        body[f] = moved(np.array(old[f], float), a, *q)
+        body[f] = moved(slim(np.array(old[f], float), wide), a, *q)
         x[f] = moved(cloth, b, *q)
         for k in ("head", "chest"):  # 頭と胸は、傾きのぶんだけ、まるごと回す
             R, t = turn[k][f][:, :3], turn[k][f][:, 3]

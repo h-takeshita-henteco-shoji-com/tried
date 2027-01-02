@@ -115,8 +115,11 @@ shown = (grid[:, 0] - low[0]) * seam[1] - (grid[:, 1] - low[1]) * seam[0] > -8 *
 top = np.array(OUTLINE["front"], float)
 
 
+SMALL, START = MINE.get("small", 0.03), MINE.get("start", (0.047, 0.055))  # まげの半径の下限と、探し始める大きさ(m)
+
+
 def bun_cost(b):
-    if min(b[3:6]) < 0.03 or max(b[3:6]) > 0.08 or b[5] > b[4]:
+    if min(b[3:6]) < SMALL or max(b[3:6]) > 0.08 or b[5] > b[4]:
         return 9.0
     x = bun_points(b)
     a = within(pixel(x, "side")[0])
@@ -135,8 +138,8 @@ m = side.mean(0)
 at = np.array([(m[0] - size["side"][0] / 2) / F * depth, depth, -(m[1] - size["side"][1] / 2) / F * depth])
 at = (at - pose["side"][3:]) @ R
 # 傾きは横の画像の長い向き(約53度)から始める
-step = np.vstack([np.zeros(7), np.diag([0.02, 0.02, 0.3, 0.012, 0.012, 0.012, 0.01])])
-best = min((minimize(bun_cost, x0, method="Nelder-Mead", options={"maxiter": 2500, "initial_simplex": x0 + step}) for t in (1.9, 2.2, 2.5) for w in (0.034, 0.042) for x0 in [np.array([at[1], at[2], t, 0.047, 0.055, w, 0.0])]), key=lambda r: r.fun)
+step = np.vstack([np.zeros(7), np.diag([0.02, 0.02, 0.3, 0.012, 0.012, 0.012, 0.01])]) * (1 if SMALL == 0.03 else 0.4)
+best = min((minimize(bun_cost, x0, method="Nelder-Mead", options={"maxiter": 2500, "initial_simplex": x0 + step}) for t in (1.9, 2.2, 2.5) for w in ((0.034, 0.042) if SMALL == 0.03 else (START[0], START[0] * 1.2)) for x0 in [np.array([at[1], at[2], t, *START, w, 0.0])]), key=lambda r: r.fun)
 print("まげの中心の初期値", at.round(4))
 bun = best.x
 x = bun_points(bun)
@@ -190,11 +193,12 @@ for v in VIEWS:
         bunny = ConvexHull(OUTLINE[v]).equations
         e = e[(e @ bunny[:, :2].T + bunny[:, 2]).max(1) > (30 if v == "front" else 8)]
     edge_px[v] = e[e[:, 1] < (MINE.get("bottom", 560) if v == "side" else 340)]  # 着物と、正面の耳より下は除く
-LINE = np.array([A[: np.argmax(np.r_[pr[8:, j], 0] < 0.5) + 8][-1] for j in range(nb)])  # 生え際の角度
+NEAR = 3 if "crown" in MINE else 8  # 月代では、まげのすぐ前まで肌が来る
+LINE = np.array([A[: np.argmax(np.r_[pr[NEAR:, j], 0] < 0.5) + NEAR][-1] for j in range(nb)])  # 生え際の角度
 LINE = ndimage.gaussian_filter1d(ndimage.median_filter(LINE, 5, mode="wrap"), 1.5, mode="wrap")
 extra = {}
 if MINE.get("fine"):  # 生え際を、なめらかにする前の絵から1度の細かさで読む。中央のとがりや、こめかみの後退を残す
-    fine = np.deg2rad(np.arange(25, 135, 0.25))
+    fine = np.deg2rad(np.arange(MINE.get("crown", 25), 135, 0.25))  # crown: まげから生え際までの、いちばん近い角度(度)
     total, share = np.zeros(nb), np.zeros(nb)
     for v in VIEWS:
         soft = ndimage.gaussian_filter(mask[v][1].astype(float), 1.5)
@@ -218,6 +222,24 @@ if MINE.get("fine"):  # 生え際を、なめらかにする前の絵から1度�
     LINE = np.where(share > 0.02, total / np.maximum(share, 1e-9), LINE)
     LINE = (LINE + LINE[(-np.arange(nb) + nb // 2) % nb]) / 2 if MINE.get("even") else LINE
     LINE = ndimage.gaussian_filter1d(ndimage.median_filter(LINE, 5, mode="wrap"), 1.8, mode="wrap")
+    if "pate" in MINE:  # 月代: 剃った所の縁を、横の画像の点(px)と、中央からの距離(mm)で直接決める。左右対称とする
+        R = Rotation.from_rotvec(pose["side"][:3]).as_matrix()
+        got = []
+        for half, u, w in MINE["pate"]:
+            ray = np.array([(u - size["side"][0] / 2) / F, 1.0, -(w - size["side"][1] / 2) / F]) @ R
+            base = -pose["side"][3:] @ R
+            q = base + ray * (half / 1000 - base[0]) / ray[0] - mid
+            for k in (-1, 1):
+                v = q * [k, 1, 1] / np.linalg.norm(q)
+                got.append((np.arctan2(v @ e2, v @ e1) % (2 * np.pi), np.arccos(v @ pole)))
+        got = np.array(sorted(got))
+        ahead = np.arctan2(np.array([0, -1.0, 0]) @ e2, np.array([0, -1.0, 0]) @ e1) % (2 * np.pi)  # 顔の正面の向き
+        turn = lambda q: (q - ahead + np.pi) % (2 * np.pi) - np.pi
+        o = np.argsort(turn(got[:, 0]))
+        put = np.interp(turn(B), turn(got[o, 0]), got[o, 1])
+        LINE = np.where(np.abs(turn(B)) <= np.abs(turn(got[:, 0])).max(), put, LINE)
+        LINE = ndimage.gaussian_filter1d(LINE, 1.2, mode="wrap")
+        print("月代の縁 度", [(int(np.rad2deg(turn(B))[j]), int(np.rad2deg(LINE[j]))) for j in np.argsort(turn(B))[::6]])
     pr = 1 / (1 + np.exp(-(LINE[None] - aa) / np.deg2rad(1.2)))
     bald = pr.ravel() < 0.45
     extra = {"line": LINE, "soft": np.array(MINE.get("soft", [1.6, 1.6]))}
@@ -259,6 +281,15 @@ for step in range(14):
 if MINE.get("even_out"):  # 厚みの急な山をならす。山があると、毛先が折れて逆立つ
     t = ndimage.gaussian_filter(t, (MINE["even_out"], MINE["even_out"] * 3.5), mode=("nearest", "wrap")) * np.clip((LINE[None] - aa) / np.deg2rad(5), 0, 1)
 print("外形との差 平均mm", {k: round(v, 2) for k, v in gaps.items()}, "厚みmm 中央/最大", np.median(t[pr > 0.5] * 1000).round(1), (t.max() * 1000).round(1))
+
+if "queue" in MINE:  # 髷: 束の中心線を横の画像の点(px)と太さ(半径mm)で決める。strands.py が、まげの代わりに使う
+    R = Rotation.from_rotvec(pose["side"][:3]).as_matrix()
+    base = -pose["side"][3:] @ R
+    line3 = []
+    for u, w, r in MINE["queue"]:
+        ray = np.array([(u - size["side"][0] / 2) / F, 1.0, -(w - size["side"][1] / 2) / F]) @ R
+        line3.append([*(base + ray * (bun[6] - base[0]) / ray[0]), r / 1000])
+    extra["queue"] = np.array(line3)
 
 # 採点用に、斜めの画像のカメラの向きだけを、顔の特徴点から求める。髪の設計には使わない
 marks = H0.mark @ neutral

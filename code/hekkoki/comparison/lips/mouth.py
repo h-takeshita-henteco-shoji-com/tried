@@ -125,7 +125,7 @@ for name, phones in T.items():
     t = np.arange(int(n / FPS * FINE)) / FINE - PAD
     db = level(y, sr, t)
     F = volume(t, db, db.max()) if METHOD == "volume" else phone(t, db, phones)
-    F = {k: F.get(k, np.zeros(len(t))) * (GAIN[name] if k != "press" else 1) for k in KEYS}
+    F = {k: F.get(k, np.zeros(len(t))) * (GAIN.get(name, 0.95) if k != "press" else 1) for k in KEYS}
     f = (np.arange(n) + 0.5) / FPS - PAD  # コマが映っている時間の真ん中
     if name in WIDEST:  # 形ごとの差と、唇を閉じる動きは変えない
         wide = WIDEST[name] / sum(np.interp(f, t, F[k]) * lift[k] for k in KEYS).max()

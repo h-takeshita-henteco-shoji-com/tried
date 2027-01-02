@@ -7,9 +7,13 @@ IN=$1 O=$2
 mkdir -p "$O/corpus"
 export MFA_ROOT_DIR="$B/mfa-root" PATH="$B/mfa-env/bin:$PATH"
 put() { cp "$IN/$1.wav" "$O/corpus/$1.wav"; printf '%s' "$2" > "$O/corpus/$1.lab"; }
-put sayo-2 'この、一番下の'
-put sayo-4 '実家じゃ、このくらいの柱を一本、折りました'
-put sayo-5 'おっかさん、柱につかまって'
+if [ -f "$IN/lines.tsv" ]; then  # 「名前<TAB>台詞」の表があれば、それを使う(#281)
+  while IFS="$(printf '\t')" read -r name text; do put "$name" "$text"; done < "$IN/lines.tsv"
+else
+  put sayo-2 'この、一番下の'
+  put sayo-4 '実家じゃ、このくらいの柱を一本、折りました'
+  put sayo-5 'おっかさん、柱につかまって'
+fi
 printf "beam: 100\nretry_beam: 400\n" > "$O/config.yaml"
 mfa align --config_path "$O/config.yaml" --clean --single_speaker --output_format json "$O/corpus" "$B/mfa-models/japanese_mfa.dict" "$B/mfa-models/acoustic.zip" "$O/aligned"
 python - "$O" <<'P'
